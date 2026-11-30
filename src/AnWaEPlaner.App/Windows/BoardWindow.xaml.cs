@@ -1,4 +1,8 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Threading;
 
 using AnWaEPlaner.Core.Planning;
 using AnWaEPlaner.Core.Services;
@@ -15,6 +19,7 @@ public partial class BoardWindow : ChromeWindow
 {
     private readonly BoardViewModel _board;
     private readonly ICableTableStore _cables;
+    private bool _arrangePending;
 
     public BoardWindow(BoardViewModel board, ICableTableStore cables, ISettingsService settings)
     {
@@ -23,6 +28,38 @@ public partial class BoardWindow : ChromeWindow
         InitializeComponent();
         DataContext = board;
         PaneLayout.Attach(this, settings, "Board", RcdColumn, CircuitColumn);
+
+        // The circuits are shown in groups by RCD; the order within the groups is the order of the list.
+        CollectionViewSource.GetDefaultView(board.Circuits).GroupDescriptions.Add(new PropertyGroupDescription(nameof(CircuitViewModel.Group)));
+        board.ArrangeRequested += OnArrangeRequested;
+        Closed += (_, _) => board.ArrangeRequested -= OnArrangeRequested;
+    }
+
+    /// <summary>
+    /// Sorts and regroups the circuits after the current edit: a cell that is still being edited is committed first,
+    /// because the list cannot be regrouped during an edit.
+    /// </summary>
+    private void OnArrangeRequested(object? sender, EventArgs e)
+    {
+        if (_arrangePending)
+        {
+            return;
+        }
+
+        _arrangePending = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
+        {
+            _arrangePending = false;
+            CircuitGrid.CommitEdit(DataGridEditingUnit.Row, true);
+            ICollectionView view = CollectionViewSource.GetDefaultView(_board.Circuits);
+            if (view is IEditableCollectionView { IsEditingItem: true } or IEditableCollectionView { IsAddingNew: true })
+            {
+                return;
+            }
+
+            _board.Arrange();
+            view.Refresh();
+        });
     }
 
     private void OnAddRcdClick(object sender, RoutedEventArgs e) => _board.AddRcd();

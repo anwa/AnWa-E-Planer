@@ -87,8 +87,9 @@
                                                 Click="OnRemoveRcdClick" ToolTip="FI löschen" AutomationProperties.Name="FI löschen">
                                             <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18" />
                                         </Button>
-                                        <TextBox DockPanel.Dock="Left" Width="70" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                                 materialDesign:HintAssist.Hint="Name" Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                                        <TextBox DockPanel.Dock="Left" Width="90" Text="{Binding Name, UpdateSourceTrigger=LostFocus}"
+                                                 ToolTip="Kennzeichen im Verteiler, z. B. FI 1"
+                                                 materialDesign:HintAssist.Hint="Kennzeichen" Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
                                         <ComboBox ItemsSource="{Binding DataContext.RcdArticles, RelativeSource={RelativeSource AncestorType=Window}}"
                                                   SelectedItem="{Binding Article}"
                                                   DisplayMemberPath="DisplayName"
@@ -126,13 +127,24 @@
                 </DockPanel>
                 <TextBlock DockPanel.Dock="Bottom" Text="{Binding CableTableHint}" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,0" />
                 <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
-                    <DataGrid ItemsSource="{Binding Circuits}"
+                    <DataGrid x:Name="CircuitGrid"
+                              ItemsSource="{Binding Circuits}"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
                               CanUserDeleteRows="False"
                               HeadersVisibility="Column"
                               RowDetailsVisibilityMode="Visible"
+                              VirtualizingPanel.IsVirtualizingWhenGrouping="True"
                               AutomationProperties.Name="Stromkreise">
+                        <DataGrid.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Name.GroupHeader}" Style="{StaticResource AnWaSoft.Text.SectionLabel}" Margin="8,14,8,6" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </DataGrid.GroupStyle>
                         <DataGrid.Columns>
                             <DataGridTemplateColumn Width="52" MinWidth="52">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -141,6 +153,14 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Kennzeichen" Binding="{Binding Designation}" Width="124" MinWidth="110">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                        <Setter Property="AutomationProperties.Name" Value="Kennzeichen des LS-Schalters" />
+                                        <Setter Property="ToolTip" Value="Kennzeichen des LS-Schalters im Verteiler, z. B. F3; die Liste ist danach sortiert" />
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
                             <DataGridTextColumn Header="Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="160" />
                             <DataGridTemplateColumn Header="FI" Width="110">
                                 <DataGridTemplateColumn.CellTemplate>
@@ -151,7 +171,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="LS-Schalter" Width="240">
+                            <DataGridTemplateColumn Header="LS-Schalter" Width="210">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <ComboBox ItemsSource="{Binding DataContext.Breakers, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -161,7 +181,7 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Kabel" Width="150">
+                            <DataGridTemplateColumn Header="Kabel" Width="136">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <ComboBox ItemsSource="{Binding DataContext.CableTypes, RelativeSource={RelativeSource AncestorType=Window}}"

@@ -2,6 +2,12 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.7 (2026-11-30)
+
+- Changed: the field Name of an RCD is now called Kennzeichen; existing names are kept as designations.
+- New: a Kennzeichen for every LS-Schalter (first column of the circuits). New circuits get the next number of the highest designation, for example F11 after F10.
+- New: the circuits are grouped by RCD (header with designation and type, the circuits without RCD last) and sorted by LS designation within a group, F2 before F10. The RCDs are sorted by designation. The order is saved and also used for the circuit selection in the rooms, which now shows designation and name, as do the findings and the material list.
+
 ## v0.8.6 (2026-11-30)
 
 - New: Daten exportieren und importieren, for working on another PC. The button in the title bar and Daten… in the project dialog at start write the master data (own catalog entries, Mein Bestand, minimum equipment, cable table) and, if chosen, the projects into one ZIP file, and import such a file: the master data are replaced, projects are added or replace the project with the same file name. The file is checked before anything is written, and the current data are saved first as a backup in the folder Backups. Settings stay on each PC.

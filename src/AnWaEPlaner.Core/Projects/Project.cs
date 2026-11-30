@@ -54,6 +54,7 @@ public sealed class Project
         Board ??= new Board();
         Board.Rcds ??= [];
         Board.Circuits ??= [];
+        Board.Sort();
         Floors = [.. (Floors ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.CurrentCultureIgnoreCase)];
         if (Floors.Count == 0)
         {
@@ -214,6 +215,127 @@ public sealed class Board
     public List<RcdSlot> Rcds { get; set; } = [];
 
     public List<Circuit> Circuits { get; set; } = [];
+
+    /// <summary>
+    /// Puts the RCDs in the order of their designations and the circuits grouped by RCD, in the order of the RCDs, with
+    /// the circuits without RCD last; within a group the circuits follow their designations. Equal designations keep
+    /// their order.
+    /// </summary>
+    /// <returns>True when the order changed.</returns>
+    public bool Sort()
+    {
+        List<RcdSlot> rcds = [.. Rcds.OrderBy(r => r.Name, Designation.Comparer)];
+        var rank = new Dictionary<string, int>(StringComparer.Ordinal);
+        for (int i = 0; i < rcds.Count; i++)
+        {
+            rank.TryAdd(rcds[i].Id, i);
+        }
+
+        List<Circuit> circuits = [.. Circuits
+            .OrderBy(c => c.RcdId is not null && rank.TryGetValue(c.RcdId, out int r) ? r : int.MaxValue)
+            .ThenBy(c => c.Designation, Designation.Comparer)];
+        bool changed = !rcds.SequenceEqual(Rcds) || !circuits.SequenceEqual(Circuits);
+        Rcds = rcds;
+        Circuits = circuits;
+        return changed;
+    }
+}
+
+/// <summary>Designations of devices in the board, for example "FI 1", "F3" or "-Q12".</summary>
+public static class Designation
+{
+    /// <summary>
+    /// Compares designations naturally: numbers by their value ("F2" before "F10"), text ignoring case; an empty
+    /// designation comes last.
+    /// </summary>
+    public static IComparer<string?> Comparer { get; } = Comparer<string?>.Create(Compare);
+
+    /// <summary>The next designation after the given ones: the highest trailing number plus one, with its prefix.</summary>
+    public static string Next(IEnumerable<string?> existing, string fallbackPrefix)
+    {
+        string prefix = fallbackPrefix;
+        int highest = 0;
+        foreach (string? designation in existing)
+        {
+            string text = designation?.Trim() ?? string.Empty;
+            int start = text.Length;
+            while (start > 0 && char.IsAsciiDigit(text[start - 1]))
+            {
+                start--;
+            }
+
+            if (start < text.Length && int.TryParse(text[start..], out int number) && number >= highest)
+            {
+                highest = number;
+                prefix = text[..start];
+            }
+        }
+
+        return $"{prefix}{highest + 1}";
+    }
+
+    private static int Compare(string? a, string? b)
+    {
+        string x = a?.Trim() ?? string.Empty;
+        string y = b?.Trim() ?? string.Empty;
+        if (x.Length == 0 || y.Length == 0)
+        {
+            return (x.Length == 0).CompareTo(y.Length == 0);
+        }
+
+        int i = 0, j = 0;
+        while (i < x.Length && j < y.Length)
+        {
+            if (char.IsAsciiDigit(x[i]) && char.IsAsciiDigit(y[j]))
+            {
+                int si = i, sj = j;
+                while (i < x.Length && char.IsAsciiDigit(x[i]))
+                {
+                    i++;
+                }
+
+                while (j < y.Length && char.IsAsciiDigit(y[j]))
+                {
+                    j++;
+                }
+
+                string nx = x[si..i].TrimStart('0'), ny = y[sj..j].TrimStart('0');
+                int byNumber = nx.Length != ny.Length ? nx.Length.CompareTo(ny.Length) : string.CompareOrdinal(nx, ny);
+                if (byNumber != 0)
+                {
+                    return byNumber;
+                }
+            }
+            else
+            {
+                int si = i, sj = j;
+                while (i < x.Length && !char.IsAsciiDigit(x[i]))
+                {
+                    i++;
+                }
+
+                while (j < y.Length && !char.IsAsciiDigit(y[j]))
+                {
+                    j++;
+                }
+
+                int byText = string.Compare(x[si..i], y[sj..j], StringComparison.CurrentCultureIgnoreCase);
+                if (byText != 0)
+                {
+                    return byText;
+                }
+            }
+        }
+
+        return (x.Length - i).CompareTo(y.Length - j);
+    }
+
+    /// <summary>Designation and name for lists and findings, for example "F3 Steckdosen Küche".</summary>
+    public static string Label(string? designation, string? name, string fallback)
+    {
+        string label = $"{designation?.Trim()} {name?.Trim()}".Trim();
+        return label.Length == 0 ? fallback : label;
+    }
 }
 
 /// <summary>A residual current device in the board; circuits refer to it by <see cref="Id"/>.</summary>
@@ -221,7 +343,7 @@ public sealed class RcdSlot
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
-    /// <summary>Name in the board, for example "FI 1".</summary>
+    /// <summary>Designation in the board, for example "FI 1" (stored as Name, as before).</summary>
     public string Name { get; set; } = string.Empty;
 
     public string? ArticleNumber { get; set; }
@@ -232,8 +354,15 @@ public sealed class Circuit
 {
     public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
+    /// <summary>Designation of the MCB in the board, for example "F3"; empty when not set.</summary>
+    public string Designation { get; set; } = string.Empty;
+
     /// <summary>Name, for example "Steckdosen Küche".</summary>
     public string Name { get; set; } = string.Empty;
+
+    /// <summary>Designation and name, for example "F3 Steckdosen Küche".</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Label => Projects.Designation.Label(Designation, Name, "Stromkreis");
 
     /// <summary>The RCD the circuit is behind (<see cref="RcdSlot.Id"/>), when assigned.</summary>
     public string? RcdId { get; set; }

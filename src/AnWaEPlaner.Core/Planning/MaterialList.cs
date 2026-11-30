@@ -133,12 +133,12 @@ public sealed class MaterialList
 
         foreach (Circuit circuit in board.Circuits)
         {
-            AddBoard(circuit.BreakerArticleNumber, circuit.Name, "Leitungsschutzschalter");
+            AddBoard(circuit.BreakerArticleNumber, circuit.Label, "Leitungsschutzschalter");
             if (!string.IsNullOrWhiteSpace(circuit.CableType) && circuit.CableLengthM is > 0 and { } length)
             {
                 string cable = circuit.CableType.Trim();
                 equipment[(EquipmentKind.Cable, cable)] = equipment.GetValueOrDefault((EquipmentKind.Cable, cable)) + length;
-                roomRows.Add(new RoomListRow(string.Empty, BoardRoom, circuit.Name, 0, EquipmentItem.KindName(EquipmentKind.Cable), string.Empty, null, cable, length, "m"));
+                roomRows.Add(new RoomListRow(string.Empty, BoardRoom, circuit.Label, 0, EquipmentItem.KindName(EquipmentKind.Cable), string.Empty, null, cable, length, "m"));
             }
         }
 
