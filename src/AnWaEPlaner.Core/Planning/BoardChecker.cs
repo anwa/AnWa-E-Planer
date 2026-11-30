@@ -211,7 +211,7 @@ public static class BoardChecker
 
     private static Article? CheckCircuit(Circuit circuit, Board board, ICatalogStore catalog, CableTable cables, List<BoardIssue> issues)
     {
-        string name = Name(circuit.Name, "Stromkreis");
+        string name = circuit.Label;
         void Add(CheckState state, string text) => issues.Add(new(state, $"{name}: {text}", circuit.Id));
 
         Article? breaker = catalog.Find(circuit.BreakerArticleNumber);

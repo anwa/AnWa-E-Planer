@@ -139,7 +139,7 @@ public sealed class PlanningViewModel : ObservableObject
         Boxes = [.. Catalog.Articles.Where(a => a.Kind == ArticleKind.Box)];
         OnPropertyChanged(nameof(Boxes));
         OnPropertyChanged(nameof(DeviceBox));
-        CircuitOptions = [new CircuitOption(null, "kein Stromkreis"), .. Project.Board.Circuits.Select(c => new CircuitOption(c.Id, string.IsNullOrWhiteSpace(c.Name) ? "Stromkreis" : c.Name))];
+        CircuitOptions = [new CircuitOption(null, "kein Stromkreis"), .. Project.Board.Circuits.Select(c => new CircuitOption(c.Id, c.Label))];
         OnPropertyChanged(nameof(CircuitOptions));
         OnPropertyChanged(nameof(Frames));
         OnPropertyChanged(nameof(RoomTypes));

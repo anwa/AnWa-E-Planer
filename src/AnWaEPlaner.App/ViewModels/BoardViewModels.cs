@@ -31,6 +31,15 @@ public sealed class BoardViewModel : ObservableObject
 
     public event EventHandler? Changed;
 
+    /// <summary>
+    /// A designation or an RCD assignment changed; the window calls <see cref="Arrange"/> once the edit is committed,
+    /// so that rows do not move while they are edited.
+    /// </summary>
+    public event EventHandler? ArrangeRequested;
+
+    /// <summary>Group of the circuits without RCD.</summary>
+    public NoRcdGroup NoRcd { get; } = new();
+
     public Board Board => _project.Board;
 
     public IReadOnlyList<Article> Enclosures { get; private set; } = [];
@@ -46,7 +55,7 @@ public sealed class BoardViewModel : ObservableObject
     public ObservableCollection<CircuitViewModel> Circuits { get; } = [];
 
     /// <summary>RCDs for the circuit list, with "none" first.</summary>
-    public ObservableCollection<CircuitRcdOption> RcdOptions { get; } = [];
+    public ObservableCollection<CircuitRcdOption> RcdOptions { get; } = [new CircuitRcdOption(null, "kein FI")];
 
     public Article? Enclosure
     {
@@ -106,6 +115,8 @@ public sealed class BoardViewModel : ObservableObject
             Circuits.Add(new CircuitViewModel(circuit, this));
         }
 
+        RcdOptions.Clear();
+        RcdOptions.Add(new CircuitRcdOption(null, "kein FI"));
         RefreshRcdOptions();
         Recheck();
     }
@@ -114,13 +125,14 @@ public sealed class BoardViewModel : ObservableObject
     {
         var rcd = new RcdSlot
         {
-            Name = $"FI {Board.Rcds.Count + 1}",
+            Name = Designation.Next(Board.Rcds.Select(r => r.Name), "FI "),
             ArticleNumber = RcdArticles.FirstOrDefault(a => a.Type == "CDA440D")?.ArticleNumber ?? RcdArticles.FirstOrDefault()?.ArticleNumber,
         };
         Board.Rcds.Add(rcd);
         Rcds.Add(new RcdViewModel(rcd, this));
         RefreshRcdOptions();
         Update();
+        RequestArrange();
     }
 
     public void RemoveRcd(RcdViewModel rcd)
@@ -139,12 +151,14 @@ public sealed class BoardViewModel : ObservableObject
         }
 
         Update();
+        RequestArrange();
     }
 
     public void AddCircuit()
     {
         var circuit = new Circuit
         {
+            Designation = Designation.Next(Board.Circuits.Select(c => c.Designation), "LS "),
             Name = $"Stromkreis {Board.Circuits.Count + 1}",
             RcdId = Board.Rcds.FirstOrDefault()?.Id,
             BreakerArticleNumber = Breakers.FirstOrDefault(a => a.Type == "MBN116")?.ArticleNumber,
@@ -152,6 +166,7 @@ public sealed class BoardViewModel : ObservableObject
         Board.Circuits.Add(circuit);
         Circuits.Add(new CircuitViewModel(circuit, this));
         Update();
+        RequestArrange();
     }
 
     public void RemoveCircuit(CircuitViewModel circuit)
@@ -183,6 +198,60 @@ public sealed class BoardViewModel : ObservableObject
 
     internal Article? Find(string? articleNumber) => _catalog.Find(articleNumber);
 
+    /// <summary>The RCD view model with the given id, or <see cref="NoRcd"/>.</summary>
+    internal object GroupOf(string? rcdId) => Rcds.FirstOrDefault(r => r.Model.Id == rcdId) ?? (object)NoRcd;
+
+    internal void RequestArrange() => ArrangeRequested?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>
+    /// Sorts the RCDs by designation and the circuits by RCD and designation (<see cref="Board.Sort"/>) and puts the
+    /// lists in that order.
+    /// </summary>
+    public void Arrange()
+    {
+        bool changed = Board.Sort();
+        Order(Rcds, Board.Rcds, r => r.Model);
+        // The grouped list view of WPF fails on a move between groups, so the circuits are put in again instead.
+        if (!Circuits.Select(c => c.Model).SequenceEqual(Board.Circuits))
+        {
+            List<CircuitViewModel> circuits = [.. Board.Circuits.Select(m => Circuits.First(c => ReferenceEquals(c.Model, m)))];
+            Circuits.Clear();
+            foreach (CircuitViewModel circuit in circuits)
+            {
+                Circuits.Add(circuit);
+            }
+        }
+
+        RefreshRcdOptions();
+        foreach (CircuitViewModel circuit in Circuits)
+        {
+            circuit.GroupChanged();
+        }
+
+        if (changed)
+        {
+            Changed?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    private static void Order<TView, TModel>(ObservableCollection<TView> views, List<TModel> models, Func<TView, TModel> model)
+        where TModel : class
+    {
+        for (int target = 0; target < models.Count; target++)
+        {
+            int current = target;
+            while (current < views.Count && !ReferenceEquals(model(views[current]), models[target]))
+            {
+                current++;
+            }
+
+            if (current < views.Count && current != target)
+            {
+                views.Move(current, target);
+            }
+        }
+    }
+
     internal IEnumerable<BoardIssue> IssuesOf(string circuitId) => _result.Of(circuitId);
 
     internal void Update()
@@ -191,13 +260,45 @@ public sealed class BoardViewModel : ObservableObject
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    /// <summary>
+    /// Brings the RCD options in line with the board. The options are kept and moved rather than replaced, so that the
+    /// selection of the circuits is not lost.
+    /// </summary>
     internal void RefreshRcdOptions()
     {
-        RcdOptions.Clear();
-        RcdOptions.Add(new CircuitRcdOption(null, "kein FI"));
-        foreach (RcdSlot rcd in Board.Rcds)
+        for (int i = RcdOptions.Count - 1; i > 0; i--)
         {
-            RcdOptions.Add(new CircuitRcdOption(rcd.Id, string.IsNullOrWhiteSpace(rcd.Name) ? "FI" : rcd.Name));
+            if (!Board.Rcds.Any(r => r.Id == RcdOptions[i].Id))
+            {
+                RcdOptions.RemoveAt(i);
+            }
+        }
+
+        for (int i = 0; i < Board.Rcds.Count; i++)
+        {
+            RcdSlot rcd = Board.Rcds[i];
+            string name = string.IsNullOrWhiteSpace(rcd.Name) ? "FI" : rcd.Name;
+            int index = -1;
+            for (int j = 1; j < RcdOptions.Count; j++)
+            {
+                if (RcdOptions[j].Id == rcd.Id)
+                {
+                    index = j;
+                    break;
+                }
+            }
+
+            if (index < 0)
+            {
+                RcdOptions.Insert(i + 1, new CircuitRcdOption(rcd.Id, name));
+                continue;
+            }
+
+            RcdOptions[index].Name = name;
+            if (index != i + 1)
+            {
+                RcdOptions.Move(index, i + 1);
+            }
         }
     }
 
@@ -216,13 +317,31 @@ public sealed class BoardViewModel : ObservableObject
 }
 
 /// <summary>An RCD in the circuit list; <see cref="Id"/> null stands for "no RCD".</summary>
-public sealed record CircuitRcdOption(string? Id, string Name);
+public sealed class CircuitRcdOption(string? id, string name) : ObservableObject
+{
+    private string _name = name;
+
+    public string? Id { get; } = id;
+
+    public string Name
+    {
+        get => _name;
+        set => SetProperty(ref _name, value);
+    }
+}
+
+/// <summary>The group of the circuits that are behind no RCD.</summary>
+public sealed class NoRcdGroup
+{
+    public string GroupHeader => "Ohne FI";
+}
 
 /// <summary>A residual current device of the board.</summary>
 public sealed class RcdViewModel(RcdSlot model, BoardViewModel board) : ObservableObject
 {
     public RcdSlot Model { get; } = model;
 
+    /// <summary>Designation of the RCD in the board, for example "FI 1" (stored as its name).</summary>
     public string Name
     {
         get => Model.Name;
@@ -232,16 +351,18 @@ public sealed class RcdViewModel(RcdSlot model, BoardViewModel board) : Observab
             {
                 Model.Name = value;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(GroupHeader));
                 board.RefreshRcdOptions();
-                foreach (CircuitViewModel circuit in board.Circuits)
-                {
-                    circuit.RcdChanged();
-                }
-
                 board.Update();
+                board.RequestArrange();
             }
         }
     }
+
+    /// <summary>Header of the circuit group behind this RCD: designation and article.</summary>
+    public string GroupHeader => Article is { } article
+        ? $"{Designation.Label(Model.Name, null, "FI")} · {article.Brand} {article.Type}"
+        : Designation.Label(Model.Name, null, "FI");
 
     public Article? Article
     {
@@ -252,6 +373,7 @@ public sealed class RcdViewModel(RcdSlot model, BoardViewModel board) : Observab
             {
                 Model.ArticleNumber = value.ArticleNumber;
                 OnPropertyChanged();
+                OnPropertyChanged(nameof(GroupHeader));
                 board.Update();
             }
         }
@@ -277,6 +399,26 @@ public sealed class CircuitViewModel : ObservableObject
 
     public BoardViewModel Board => _board;
 
+    /// <summary>Designation of the MCB in the board, for example "F3"; the list is sorted by it.</summary>
+    public string Designation
+    {
+        get => Model.Designation;
+        set
+        {
+            string designation = value?.Trim() ?? string.Empty;
+            if (Model.Designation != designation)
+            {
+                Model.Designation = designation;
+                OnPropertyChanged();
+                _board.Update();
+                _board.RequestArrange();
+            }
+        }
+    }
+
+    /// <summary>The RCD the circuit is grouped under, or the group of circuits without RCD.</summary>
+    public object Group => _board.GroupOf(Model.RcdId);
+
     public string Name
     {
         get => Model.Name;
@@ -301,6 +443,7 @@ public sealed class CircuitViewModel : ObservableObject
                 Model.RcdId = value;
                 OnPropertyChanged();
                 _board.Update();
+                _board.RequestArrange();
             }
         }
     }
@@ -369,6 +512,8 @@ public sealed class CircuitViewModel : ObservableObject
     public string IssueText => string.Join("\n", _board.IssuesOf(Model.Id).Select(i => i.Text));
 
     internal void RcdChanged() => OnPropertyChanged(nameof(RcdId));
+
+    internal void GroupChanged() => OnPropertyChanged(nameof(Group));
 
     internal void Rechecked()
     {
