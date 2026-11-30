@@ -10,6 +10,9 @@ namespace AnWaEPlaner.ViewModels;
 /// <summary>A kind with its German name, for the selection list.</summary>
 public sealed record KindOption(ArticleKind Kind, string Text);
 
+/// <summary>A device function with its German name, for the selection list.</summary>
+public sealed record FunctionOption(DeviceFunction Function, string Text);
+
 /// <summary>An insert in the compatibility list of a cover.</summary>
 public sealed class InsertChoice(Article insert, bool selected) : ObservableObject
 {
@@ -62,6 +65,8 @@ public sealed class ArticleEditor : ObservableObject
         ResidualCurrent = source.ResidualCurrentMa?.ToString(s_german) ?? string.Empty;
         RcdType = source.RcdType ?? string.Empty;
         CableType = source.CableType ?? string.Empty;
+        Function = source.Function;
+        Outlets = source.Outlets?.ToString(s_german) ?? string.Empty;
         PackageQuantity = source.PackageQuantity?.ToString("0.##", s_german) ?? string.Empty;
         IncludesCover = source.IncludesCover;
         CompatibilitySource = source.CompatibilitySource ?? string.Empty;
@@ -80,6 +85,20 @@ public sealed class ArticleEditor : ObservableObject
 
     public static IReadOnlyList<KindOption> Kinds { get; } =
         [.. Enum.GetValues<ArticleKind>().Select(k => new KindOption(k, Article.KindName(k)))];
+
+    public static IReadOnlyList<FunctionOption> Functions { get; } =
+    [
+        new(DeviceFunction.Socket, "Steckdose"),
+        new(DeviceFunction.Switch, "Schalter/Taster"),
+        new(DeviceFunction.Data, "Datenanschluss (LAN)"),
+        new(DeviceFunction.Other, "Sonstiges"),
+    ];
+
+    /// <summary>What an insert provides; counted by the minimum equipment check.</summary>
+    public DeviceFunction Function { get; set; }
+
+    /// <summary>Number of outlets of an insert as text, for example 2 for a double data outlet.</summary>
+    public string Outlets { get; set; } = string.Empty;
 
     public bool IsNew => _original is null;
 
@@ -247,6 +266,7 @@ public sealed class ArticleEditor : ObservableObject
         }
 
         int? modules = Whole(Modules, IsEnclosure, "Die Anzahl der Teilungseinheiten");
+        int? outlets = Whole(Outlets, IsInsert, "Die Anzahl der Anschlüsse");
         int? moduleWidth = Whole(ModuleWidth, IsRailDevice, "Die Breite in TE");
         int? poles = Whole(Poles, IsRailDevice, "Die Polzahl");
         int? residual = Whole(ResidualCurrent, IsRcd, "Der Fehlerstrom");
@@ -304,6 +324,8 @@ public sealed class ArticleEditor : ObservableObject
             Kind = Kind,
             DesignLine = Optional(DesignLine),
             Gangs = gangs,
+            Function = IsInsert ? Function : DeviceFunction.Other,
+            Outlets = outlets,
             Modules = modules,
             ModuleWidth = moduleWidth,
             Poles = poles,

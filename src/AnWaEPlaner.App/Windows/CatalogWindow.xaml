@@ -140,6 +140,16 @@
                                          Visibility="{Binding IsCable, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource EditableCombo}" />
                                 <TextBox Text="{Binding PackageQuantity}" materialDesign:HintAssist.Hint="Packungsgröße (Stück je Pack bzw. Meter je Ring, 1 = Meterware)"
                                          Visibility="{Binding HasPackage, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <StackPanel Visibility="{Binding IsInsert, Converter={StaticResource BoolToVisibility}}">
+                                    <ComboBox ItemsSource="{x:Static vm:ArticleEditor.Functions}"
+                                              SelectedValue="{Binding Function}"
+                                              SelectedValuePath="Function"
+                                              DisplayMemberPath="Text"
+                                              materialDesign:HintAssist.Hint="Funktion (für die Mindestausstattung)"
+                                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                              Margin="0,0,0,10" />
+                                    <TextBox Text="{Binding Outlets}" materialDesign:HintAssist.Hint="Anschlüsse (z. B. 2 bei Doppel-Datendose; leer = 1)" Style="{StaticResource Input}" />
+                                </StackPanel>
                                 <CheckBox IsChecked="{Binding IncludesCover}" Content="Bringt die Abdeckung mit (z. B. Steckdose)" Margin="0,4,0,10"
                                           Visibility="{Binding IsInsert, Converter={StaticResource BoolToVisibility}}" />
                                 <StackPanel Visibility="{Binding IsCover, Converter={StaticResource BoolToVisibility}}" Margin="0,4,0,10">

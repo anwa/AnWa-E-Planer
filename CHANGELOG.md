@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.3 (2026-11-30)
+
+- Fixed: Sockets and data outlets were not counted in the minimum equipment once an article had been saved in the device database, because the editor did not keep the device function and the number of outlets. The editor now shows and saves Funktion (Steckdose, Schalter/Taster, Datenanschluss, Sonstiges) and Anschlüsse for inserts, and own entries saved by earlier versions take function and outlets from the shipped article with the same article number.
+
 ## v0.8.2 (2026-11-30)
 
 - Fixed: Started at the end of the setup ("AnWa-E-Planer starten"), the project dialog opened behind the setup and other windows and had no taskbar button, so the application seemed not to start. The project dialog at start now has a taskbar button and comes to the front.
