@@ -21,7 +21,6 @@ public sealed class SettingsServiceTests : IDisposable
     {
         AppSettings settings = CreateService().Load();
 
-        Assert.Null(settings.Language);
         Assert.Equal(AppTheme.System, settings.Theme);
     }
 
@@ -30,10 +29,9 @@ public sealed class SettingsServiceTests : IDisposable
     {
         SettingsService service = CreateService();
 
-        Assert.True(service.Save(new AppSettings { Language = "de", Theme = AppTheme.Dark }));
+        Assert.True(service.Save(new AppSettings { Theme = AppTheme.Dark }));
         AppSettings loaded = service.Load();
 
-        Assert.Equal("de", loaded.Language);
         Assert.Equal(AppTheme.Dark, loaded.Theme);
         Assert.Equal([service.SettingsFilePath], Directory.GetFiles(_folder));
     }

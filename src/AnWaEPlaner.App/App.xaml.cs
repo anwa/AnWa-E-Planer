@@ -4,7 +4,9 @@ using System.Windows;
 using System.Windows.Markup;
 
 using AnWaEPlaner.Core;
+using AnWaEPlaner.Core.Catalog;
 using AnWaEPlaner.Core.Logging;
+using AnWaEPlaner.Core.Projects;
 using AnWaEPlaner.Core.Services;
 using AnWaEPlaner.Services;
 using AnWaEPlaner.Windows;
@@ -51,25 +53,29 @@ public partial class App : Application
 
         builder.Services.AddSingleton<IUserDataLocation, UserDataLocation>();
         builder.Services.AddSingleton<ISettingsService, SettingsService>();
+        builder.Services.AddSingleton<ICatalogLocation, CatalogLocation>();
+        builder.Services.AddSingleton<ICatalogStore, CatalogStore>();
+        builder.Services.AddSingleton<IProjectService, ProjectService>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddTransient<MainWindow>();
 
         _host = builder.Build();
 
-        // Language and number format (default: the Windows display language), before any window.
+        // The user interface is German only; numbers, prices and dates use de-DE, before any window.
         AppSettings settings = _host.Services.GetRequiredService<ISettingsService>().Load();
-        L.SetLanguage(settings.Language ?? (CultureInfo.InstalledUICulture.TwoLetterISOLanguageName == L.German ? L.German : L.English));
-        CultureInfo culture = L.Culture;
+        CultureInfo culture = CultureInfo.GetCultureInfo("de-DE");
         CultureInfo.DefaultThreadCurrentCulture = culture;
         CultureInfo.DefaultThreadCurrentUICulture = culture;
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
         FrameworkElement.LanguageProperty.OverrideMetadata(typeof(FrameworkElement),
             new FrameworkPropertyMetadata(XmlLanguage.GetLanguage(culture.IetfLanguageTag)));
-        UiTranslator.Register();
 
         // Apply the saved theme before the first window is shown.
         _host.Services.GetRequiredService<ThemeService>().Apply(ThemeMapping.ToPreference(settings.Theme));
+
+        // The catalog is loaded before the main window; problems are shown by the main window.
+        _host.Services.GetRequiredService<ICatalogStore>().Load();
 
         _host.Services.GetRequiredService<ILogger<App>>().LogInformation("AnWa-E-Planer started. Version {Version}", AppVersion.Current);
 

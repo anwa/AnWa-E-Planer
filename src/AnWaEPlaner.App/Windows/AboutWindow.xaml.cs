@@ -27,7 +27,7 @@ public partial class AboutWindow : ChromeWindow
             BuildDate: AppInfo.BuildInfo(app, "BuildDate"),
             Framework: RuntimeInformation.FrameworkDescription,
             OperatingSystem: $"{RuntimeInformation.OSDescription} ({RuntimeInformation.OSArchitecture})",
-            MaterialDesignVersion: typeof(MaterialDesignThemes.Wpf.PackIcon).Assembly.GetName().Version?.ToString(3) ?? L.T("unknown"),
+            MaterialDesignVersion: typeof(MaterialDesignThemes.Wpf.PackIcon).Assembly.GetName().Version?.ToString(3) ?? "unbekannt",
             InstallationFolder: AppContext.BaseDirectory.TrimEnd('\\'),
             SettingsFile: settings.SettingsFilePath,
             LogFolder: Path.GetDirectoryName(logPaths.GetCurrentLogFilePath()) ?? string.Empty,
@@ -43,11 +43,11 @@ public partial class AboutWindow : ChromeWindow
         try
         {
             Clipboard.SetText(AboutContent.ToText(_facts));
-            CopiedText.Text = L.T("Copied to the clipboard.");
+            CopiedText.Text = "In die Zwischenablage kopiert.";
         }
         catch (COMException)
         {
-            CopiedText.Text = L.T("The clipboard is in use; try again.");
+            CopiedText.Text = "Die Zwischenablage ist belegt; bitte erneut versuchen.";
         }
     }
 

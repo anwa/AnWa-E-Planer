@@ -6,18 +6,22 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 
 - [x] Solution with `src/AnWaEPlaner.Core`, `src/AnWaEPlaner.App` and `tests/AnWaEPlaner.Core.Tests`; `Directory.Build.props` with the single version, central package versions, `.editorconfig`, `global.json`, `nuget.config`
 - [x] AnWa-Soft design library: main window, title bar with theme toggle and About window, application icon
-- [x] German and English texts (`Localization/de.json`, `UiTranslator`)
+- [x] User interface texts (German only since v0.2.0)
 - [x] Settings written atomically in `%LOCALAPPDATA%\AnWa-E-Planer`, JSONL logs
 - [x] Checks `dotnet build -warnaserror`, `dotnet test`, `dotnet format --verify-no-changes` pass
 
-## M2 – Projects and rooms (v0.2.0)
+## M2 – Rooms, switch combinations and device database (`feature/rooms-catalog`, v0.2.0)
 
-- [ ] Project file per house in `%LOCALAPPDATA%\AnWa-E-Planer\Projects`, start dialog with new, open and recent projects
-- [ ] Building structure: floors and rooms with name and type
+- [x] German-only user interface
+- [x] Rooms with switch combinations: frame with fields, insert and cover per field, inserts with their own cover
+- [x] Compatibility in the catalog (`FitsInserts`, `IncludesCover`, design line) with source and confirmation; check per combination and field
+- [x] Device database window: shipped Busch-balance® SI articles from Elektro-Wandelt, own entries, stock, product images
+- [x] Material list with stock and order value; CSV export of material list and room list
+- [ ] Several projects: start dialog with new, open and recent projects (the project is `Projects\Projekt.json`)
 
-## M3 – Room equipment (v0.3.0)
+## M3 – Further room equipment (v0.3.0)
 
-- [ ] Equipment per room: outlets, switches, lights, network, other connections, with quantity and position note
+- [ ] Floors; further equipment per room (lights, network, other connections) with quantity and position note
 - [ ] Equipment levels or minimum equipment per room type as user-confirmed data with source
 
 ## M4 – Circuits and distribution board (v0.4.0)

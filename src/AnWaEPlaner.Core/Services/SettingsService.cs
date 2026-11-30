@@ -1,4 +1,3 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
 
 using Microsoft.Extensions.Logging;
@@ -19,9 +18,6 @@ public enum AppTheme
 /// <summary>User settings, stored in <c>settings.json</c> in the per-user data folder.</summary>
 public sealed class AppSettings
 {
-    /// <summary>"de" or "en"; null follows the Windows display language.</summary>
-    public string? Language { get; set; }
-
     /// <summary>Theme of the windows.</summary>
     public AppTheme Theme { get; set; } = AppTheme.System;
 }
@@ -59,13 +55,6 @@ public sealed class SettingsService : ISettingsService
 {
     public const string FileName = "settings.json";
 
-    private static readonly JsonSerializerOptions s_jsonOptions = new()
-    {
-        WriteIndented = true,
-        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
-        Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() },
-    };
-
     private readonly ILogger<SettingsService> _logger;
 
     public SettingsService(ILogger<SettingsService> logger, IUserDataLocation location)
@@ -86,8 +75,7 @@ public sealed class SettingsService : ISettingsService
 
         try
         {
-            using FileStream stream = File.OpenRead(SettingsFilePath);
-            return JsonSerializer.Deserialize<AppSettings>(stream, s_jsonOptions) ?? new AppSettings();
+            return JsonFile.Read<AppSettings>(SettingsFilePath) ?? new AppSettings();
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -101,10 +89,7 @@ public sealed class SettingsService : ISettingsService
         ArgumentNullException.ThrowIfNull(settings);
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(SettingsFilePath)!);
-            string temp = SettingsFilePath + ".tmp";
-            File.WriteAllText(temp, JsonSerializer.Serialize(settings, s_jsonOptions));
-            File.Move(temp, SettingsFilePath, overwrite: true);
+            JsonFile.WriteAtomically(SettingsFilePath, settings);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
