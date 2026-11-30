@@ -1,0 +1,20 @@
+<Project Sdk="WixToolset.Sdk/5.0.2">
+  <!--
+    Builds the MSI from the self-contained publish output of the application.
+    Use tools/Build-Installer.ps1; it publishes the app and passes PublishDir.
+  -->
+  <PropertyGroup>
+    <OutputName>AnWaEPlaner-Setup-$(Version)</OutputName>
+    <Platform>x64</Platform>
+    <InstallerPlatform>x64</InstallerPlatform>
+    <PublishDir Condition="'$(PublishDir)' == ''">$(MSBuildThisFileDirectory)..\..\dist\publish\</PublishDir>
+    <DefineConstants>ProductVersion=$(Version);PublishDir=$(PublishDir);AppIconPath=$(MSBuildThisFileDirectory)..\..\src\AnWaEPlaner.App\Resources\AppIcon.ico</DefineConstants>
+    <SuppressValidation>false</SuppressValidation>
+    <Cultures>de-DE</Cultures>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="WixToolset.UI.wixext" />
+    <PackageReference Include="WixToolset.Util.wixext" />
+  </ItemGroup>
+</Project>

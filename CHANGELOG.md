@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.7.0 (2026-11-30)
+
+- New: Windows installer (MSI, German setup): per machine into `C:\Program Files\AnWa-E-Planer` with a Start menu shortcut and the option to start AnWa-E-Planer at the end; a newer version replaces the installed one, and the data in `%LOCALAPPDATA%\AnWa-E-Planer` stays on update and uninstall.
+
 ## v0.6.0 (2026-11-30)
 
 - New: Order list (title bar, cart icon). The articles to order, quantity minus *Mein Bestand*, grouped by supplier with line and supplier sums; below, the equipment without article still to procure and planned articles that are not in the catalog.
