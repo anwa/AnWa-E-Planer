@@ -218,6 +218,146 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
+    private Point _dragStart;
+    private CombinationViewModel? _dragCandidate;
+
+    private void OnCombinationHandleMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragStart = e.GetPosition(this);
+        _dragCandidate = (sender as FrameworkElement)?.DataContext as CombinationViewModel;
+        if (_dragCandidate is not null && sender is UIElement handle)
+        {
+            // The handle is small; the capture keeps the mouse moves coming when the mouse leaves it.
+            handle.CaptureMouse();
+            e.Handled = true;
+        }
+    }
+
+    private void OnCombinationHandleMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        _dragCandidate = null;
+        (sender as UIElement)?.ReleaseMouseCapture();
+    }
+
+    /// <summary>Starts dragging a combination once the mouse has moved far enough with the button pressed.</summary>
+    private void OnCombinationHandleMouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragCandidate is not { } combination || e.LeftButton != MouseButtonState.Pressed)
+        {
+            return;
+        }
+
+        Vector moved = e.GetPosition(this) - _dragStart;
+        if (Math.Abs(moved.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(moved.Y) < SystemParameters.MinimumVerticalDragDistance)
+        {
+            return;
+        }
+
+        _dragCandidate = null;
+        ((UIElement)sender).ReleaseMouseCapture();
+        combination.IsDragged = true;
+        try
+        {
+            DragDrop.DoDragDrop((DependencyObject)sender, new DataObject(typeof(CombinationViewModel), combination), DragDropEffects.Move);
+        }
+        finally
+        {
+            combination.IsDragged = false;
+            foreach (CombinationViewModel other in combination.Room.Combinations)
+            {
+                other.DropAbove = false;
+                other.DropBelow = false;
+            }
+        }
+    }
+
+    /// <summary>The dragged combination and the combination under the mouse, when both belong to the same room.</summary>
+    private static (CombinationViewModel Dragged, CombinationViewModel Target)? DropPair(object sender, DragEventArgs e) =>
+        e.Data.GetData(typeof(CombinationViewModel)) is CombinationViewModel dragged
+        && (sender as FrameworkElement)?.DataContext is CombinationViewModel target
+        && dragged.Room == target.Room
+            ? (dragged, target)
+            : null;
+
+    private void OnCombinationDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = DragDropEffects.None;
+        if (DropPair(sender, e) is var (dragged, target))
+        {
+            e.Effects = DragDropEffects.Move;
+            int from = dragged.Room.Combinations.IndexOf(dragged);
+            int to = dragged.Room.Combinations.IndexOf(target);
+            target.DropAbove = to < from;
+            target.DropBelow = to > from;
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnCombinationDragLeave(object sender, DragEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is CombinationViewModel target)
+        {
+            target.DropAbove = false;
+            target.DropBelow = false;
+        }
+    }
+
+    private void OnCombinationDrop(object sender, DragEventArgs e)
+    {
+        if (DropPair(sender, e) is var (dragged, target))
+        {
+            target.DropAbove = false;
+            target.DropBelow = false;
+            dragged.Room.MoveCombination(dragged, target);
+        }
+
+        e.Handled = true;
+    }
+
+    /// <summary>Scrolls the room while a combination is dragged near its upper or lower edge.</summary>
+    private void OnRoomScrollDragOver(object sender, DragEventArgs e)
+    {
+        if (sender is not System.Windows.Controls.ScrollViewer scroll || !e.Data.GetDataPresent(typeof(CombinationViewModel)))
+        {
+            return;
+        }
+
+        const double edge = 48;
+        double y = e.GetPosition(scroll).Y;
+        if (y < edge)
+        {
+            scroll.ScrollToVerticalOffset(scroll.VerticalOffset - ((edge - y) / 2));
+        }
+        else if (y > scroll.ViewportHeight - edge)
+        {
+            scroll.ScrollToVerticalOffset(scroll.VerticalOffset + ((y - (scroll.ViewportHeight - edge)) / 2));
+        }
+    }
+
+    /// <summary>Outside a combination card nothing is dropped.</summary>
+    private void OnRoomScrollDragOverEmpty(object sender, DragEventArgs e)
+    {
+        e.Effects = DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void OnMoveCombinationUpClick(object sender, RoutedEventArgs e) => MoveCombinationBy(sender, -1);
+
+    private void OnMoveCombinationDownClick(object sender, RoutedEventArgs e) => MoveCombinationBy(sender, 1);
+
+    private static void MoveCombinationBy(object sender, int step)
+    {
+        if ((sender as FrameworkElement)?.DataContext is CombinationViewModel combination)
+        {
+            int to = combination.Room.Combinations.IndexOf(combination) + step;
+            if (to >= 0 && to < combination.Room.Combinations.Count)
+            {
+                combination.Room.MoveCombination(combination, combination.Room.Combinations[to]);
+            }
+        }
+    }
+
     private void OnRemoveCombinationClick(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is CombinationViewModel combination

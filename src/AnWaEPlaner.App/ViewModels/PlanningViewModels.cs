@@ -429,6 +429,18 @@ public sealed class RoomViewModel : ObservableObject
         ContentChanged();
     }
 
+    /// <summary>Moves a combination to the position of <paramref name="target"/>, for drag and drop.</summary>
+    public void MoveCombination(CombinationViewModel combination, CombinationViewModel target)
+    {
+        int from = Combinations.IndexOf(combination);
+        int to = Combinations.IndexOf(target);
+        if (from >= 0 && to >= 0 && Model.MoveCombination(from, to))
+        {
+            Combinations.Move(from, to);
+            ContentChanged();
+        }
+    }
+
     public void AddEquipment(EquipmentKind kind)
     {
         var item = new EquipmentItem { Kind = kind, Quantity = kind == EquipmentKind.Cable ? 10 : 1 };
@@ -569,6 +581,27 @@ public sealed class CombinationViewModel : ObservableObject
     public Combination Model { get; }
 
     public RoomViewModel Room => _room;
+
+    /// <summary>True while this combination is dragged to another position.</summary>
+    public bool IsDragged
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
+    /// <summary>The dragged combination would be dropped above this one.</summary>
+    public bool DropAbove
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
+
+    /// <summary>The dragged combination would be dropped below this one.</summary>
+    public bool DropBelow
+    {
+        get;
+        set => SetProperty(ref field, value);
+    }
 
     public ICatalogStore Catalog => _owner.Catalog;
 
