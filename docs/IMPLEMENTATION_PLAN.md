@@ -17,27 +17,32 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] Compatibility in the catalog (`FitsInserts`, `IncludesCover`, design line) with source and confirmation; check per combination and field
 - [x] Device database window: shipped Busch-balance® SI articles from Elektro-Wandelt, own entries, stock, product images
 - [x] Material list with stock and order value; CSV export of material list and room list
-- [ ] Several projects: start dialog with new, open and recent projects (the project is `Projects\Projekt.json`)
 
-## M3 – Further room equipment (v0.3.0)
+## M3 – Projects (`feature/projects`, v0.3.0)
+
+- [x] One project file per house in `%LOCALAPPDATA%\AnWa-E-Planer\Projects`, name, address and notes
+- [x] Start dialog with the last and recent projects, another project file and a new project; project switch in the title bar
+
+## M4 – Further room equipment (v0.4.0)
 
 - [ ] Floors; further equipment per room (lights, network, other connections) with quantity and position note
 - [ ] Equipment levels or minimum equipment per room type as user-confirmed data with source
 
-## M4 – Circuits and distribution board (v0.4.0)
+## M5 – Circuits and distribution board (v0.5.0)
 
 - [ ] Assignment of the equipment to circuits; protective devices and cables per circuit from user-confirmed tables
 - [ ] Overview of the distribution board
 
-## M5 – Catalog and material list (v0.5.0)
+## M6 – Catalog and material list (v0.6.0)
 
-- [ ] Article catalog (manufacturer, article number, unit, price) from supplier data, own entries in the per-user folder
-- [ ] Material list derived from the planning, with quantities per article and missing articles shown as missing
+- [x] Article catalog (manufacturer, article number, price, source) from supplier data, own entries in the per-user folder (v0.2.0)
+- [x] Material list derived from the planning, with quantities per article and missing articles shown as missing (v0.2.0)
+- [ ] Units and further article kinds for the equipment of M4 and M5 (boxes, cables, protective devices)
 
-## M6 – Order list and export (v0.6.0)
+## M7 – Order list and export (v0.7.0)
 
 - [ ] Order list per supplier, export as CSV and PDF or Markdown; orders are never sent by the application
 
-## M7 – Installer and release
+## M8 – Installer and release
 
 - [ ] WiX 5 installer and build recipe as in AnWa-Solar, `docs/DEPLOYMENT.md`

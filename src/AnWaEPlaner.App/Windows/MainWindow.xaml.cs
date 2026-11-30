@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -31,7 +30,8 @@ public partial class MainWindow : ChromeWindow
     private readonly ICatalogStore _catalog;
     private readonly IProjectService _projects;
     private readonly DispatcherTimer _saveTimer;
-    private readonly PlanningViewModel _planning;
+    private PlanningViewModel? _planning;
+    private string? _projectPath;
     private bool _saveFailedReported;
 
     public MainWindow(ILogger<MainWindow> logger, ISettingsService settings, ILogFilePathProvider logPaths, ThemeService theme,
@@ -47,24 +47,10 @@ public partial class MainWindow : ChromeWindow
         InitializeComponent();
         Subtitle = Core.AppVersion.Current;
 
-        // Changes are saved after a short pause, and at the latest when the window closes.
+        // Changes are saved after a short pause, and at the latest when the project is switched or the window closes.
         _saveTimer = new DispatcherTimer { Interval = s_saveDelay };
         _saveTimer.Tick += (_, _) => SaveProject();
-
-        _planning = new PlanningViewModel(LoadProject(), catalog);
-        _planning.ProjectChanged += (_, _) =>
-        {
-            _saveTimer.Stop();
-            _saveTimer.Start();
-        };
-        DataContext = _planning;
-        Closing += (_, _) =>
-        {
-            if (_saveTimer.IsEnabled)
-            {
-                SaveProject();
-            }
-        };
+        Closing += (_, _) => FlushPendingSave();
 
         _catalog.Changed += OnCatalogChanged;
         Closed += (_, _) => _catalog.Changed -= OnCatalogChanged;
@@ -75,38 +61,52 @@ public partial class MainWindow : ChromeWindow
         UpdateThemeButton();
     }
 
-    // A project file that cannot be read is kept under another name, so that it is not overwritten.
-    private Project LoadProject()
+    /// <summary>Shows a project; the previous one is saved first. Called before the window is shown and on a switch.</summary>
+    public void OpenProject(string path, Project project)
     {
-        try
+        FlushPendingSave();
+        if (_planning is not null)
         {
-            return _projects.Load();
+            _planning.ProjectChanged -= OnProjectChanged;
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            _logger.LogError(ex, "The project {Path} could not be read.", _projects.ProjectPath);
-            string kept = $"{_projects.ProjectPath}.unlesbar-{DateTime.Now:yyyyMMdd-HHmmss}";
-            try
-            {
-                File.Move(_projects.ProjectPath, kept);
-            }
-            catch (Exception moveError) when (moveError is IOException or UnauthorizedAccessException)
-            {
-                _logger.LogError(moveError, "The unreadable project could not be renamed.");
-                kept = _projects.ProjectPath;
-            }
 
-            Dispatcher.BeginInvoke(() => MessageDialog.Show(this,
-                $"Das Projekt konnte nicht gelesen werden und wurde als\n{kept}\nbeiseitegelegt. Es beginnt ein leeres Projekt.\n\n{ex.Message}",
-                "Projekt", StatusKind.Error));
-            return new Project();
+        _projectPath = path;
+        _saveFailedReported = false;
+        _planning = new PlanningViewModel(project, _catalog);
+        _planning.ProjectChanged += OnProjectChanged;
+        DataContext = _planning;
+        UpdateTitle();
+
+        AppSettings settings = _settings.Load();
+        settings.AddRecentProject(path);
+        if (!_settings.Save(settings))
+        {
+            _logger.LogWarning("The recent projects could not be saved.");
+        }
+
+        _logger.LogInformation("Project {Path} opened.", path);
+    }
+
+    private void UpdateTitle() => Title = _planning is null ? "AnWa-E-Planer" : $"AnWa-E-Planer – {_planning.Project.Name}";
+
+    private void OnProjectChanged(object? sender, EventArgs e)
+    {
+        _saveTimer.Stop();
+        _saveTimer.Start();
+    }
+
+    private void FlushPendingSave()
+    {
+        if (_saveTimer.IsEnabled)
+        {
+            SaveProject();
         }
     }
 
     private void SaveProject()
     {
         _saveTimer.Stop();
-        if (_projects.Save(_planning.Project))
+        if (_planning is null || _projectPath is null || _projects.Save(_projectPath, _planning.Project))
         {
             _saveFailedReported = false;
             return;
@@ -115,7 +115,7 @@ public partial class MainWindow : ChromeWindow
         if (!_saveFailedReported)
         {
             _saveFailedReported = true;
-            MessageDialog.Show(this, $"Das Projekt konnte nicht gespeichert werden:\n{_projects.ProjectPath}\n\nDetails stehen im Protokoll.", "Projekt", StatusKind.Error);
+            MessageDialog.Show(this, $"Das Projekt konnte nicht gespeichert werden:\n{_projectPath}\n\nDetails stehen im Protokoll.", "Projekt", StatusKind.Error);
         }
     }
 
@@ -128,7 +128,7 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
-    private void OnCatalogChanged(object? sender, EventArgs e) => _planning.Reload();
+    private void OnCatalogChanged(object? sender, EventArgs e) => _planning?.Reload();
 
     #region Rooms and combinations
 
@@ -145,6 +145,11 @@ public partial class MainWindow : ChromeWindow
 
     private void AddRoom()
     {
+        if (_planning is null)
+        {
+            return;
+        }
+
         string name = NewRoomBox.Text.Trim();
         if (name.Length == 0)
         {
@@ -158,7 +163,7 @@ public partial class MainWindow : ChromeWindow
 
     private void OnRemoveRoomClick(object sender, RoutedEventArgs e)
     {
-        if (_planning.SelectedRoom is not { } room)
+        if (_planning?.SelectedRoom is not { } room)
         {
             return;
         }
@@ -172,7 +177,7 @@ public partial class MainWindow : ChromeWindow
         }
     }
 
-    private void OnAddCombinationClick(object sender, RoutedEventArgs e) => _planning.SelectedRoom?.AddCombination();
+    private void OnAddCombinationClick(object sender, RoutedEventArgs e) => _planning?.SelectedRoom?.AddCombination();
 
     private void OnRemoveCombinationClick(object sender, RoutedEventArgs e)
     {
@@ -193,8 +198,43 @@ public partial class MainWindow : ChromeWindow
         window.ShowDialog();
     }
 
+    private void OnSwitchProjectClick(object sender, RoutedEventArgs e)
+    {
+        FlushPendingSave();
+        if (StartProjectWindow.Choose(this, _projects, _settings, _logger) is { } chosen)
+        {
+            OpenProject(chosen.Path, chosen.Project);
+        }
+    }
+
+    private void OnProjectInfoClick(object sender, RoutedEventArgs e)
+    {
+        if (_planning is null)
+        {
+            return;
+        }
+
+        Project project = _planning.Project;
+        var window = new ProjectInfoWindow("Projektdaten", project.Name, project.Address, project.Notes, isNew: false) { Owner = this };
+        if (window.ShowDialog() != true)
+        {
+            return;
+        }
+
+        project.Name = window.ProjectName;
+        project.Address = window.Address;
+        project.Notes = window.Notes;
+        UpdateTitle();
+        SaveProject();
+    }
+
     private void OnExportClick(object sender, RoutedEventArgs e)
     {
+        if (_planning is null)
+        {
+            return;
+        }
+
         var dialog = new OpenFolderDialog { Title = "Ordner für Materialliste.csv und Raumliste.csv" };
         if (dialog.ShowDialog(this) != true)
         {

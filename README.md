@@ -4,10 +4,11 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.2.0 plans the switch and socket combinations of a house room by room and produces the material list; circuits, the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.3.0 plans the switch and socket combinations of a house room by room and produces the material list; circuits, the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
+- **Projects**: one project per house. At start the project dialog opens the last project (Enter), one of the recent projects, another project file, or creates a new one; the title bar switches the project and edits name, address and notes.
 - **Rooms**: create, rename and delete rooms.
 - **Switch combinations**: every combination is a frame with 1 to n fields. Each field gets a device insert and a cover, for example *Wippschalter-Einsatz Kreuzschaltung* (2000/7 US) with *Wippe 1-fach* (2506-914). Inserts that bring their own cover, such as the socket 20 EUC-914, need no cover.
 - **Compatibility**: the cover list of a field offers only covers that fit the insert and the design line of the frame. Every combination shows whether it is complete; missing parts, unfitting covers and unconfirmed compatibility are named per field.
@@ -32,8 +33,8 @@ Which cover fits which insert is taken from the product texts and the product bu
 
 | What | Where |
 |---|---|
-| Settings | `%LOCALAPPDATA%\AnWa-E-Planer\settings.json` |
-| Project | `%LOCALAPPDATA%\AnWa-E-Planer\Projects\Projekt.json` |
+| Settings (theme, recent projects) | `%LOCALAPPDATA%\AnWa-E-Planer\settings.json` |
+| Projects | `%LOCALAPPDATA%\AnWa-E-Planer\Projects\<Projektname>.json` |
 | Own catalog entries and stock | `%LOCALAPPDATA%\AnWa-E-Planer\Catalog\own-articles.json`, `inventory.json` |
 | Logs | `%LOCALAPPDATA%\AnWa-E-Planer\logs\log-<date>.jsonl` |
 

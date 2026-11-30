@@ -79,8 +79,19 @@ public partial class App : Application
 
         _host.Services.GetRequiredService<ILogger<App>>().LogInformation("AnWa-E-Planer started. Version {Version}", AppVersion.Current);
 
+        // The project dialog comes first; closing it ends the application.
+        ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        if (StartProjectWindow.Choose(null, _host.Services.GetRequiredService<IProjectService>(), _host.Services.GetRequiredService<ISettingsService>(),
+                _host.Services.GetRequiredService<ILogger<App>>()) is not { } chosen)
+        {
+            Shutdown();
+            return;
+        }
+
         var main = _host.Services.GetRequiredService<MainWindow>();
+        main.OpenProject(chosen.Path, chosen.Project);
         MainWindow = main;
+        ShutdownMode = ShutdownMode.OnMainWindowClose;
         main.Show();
     }
 
