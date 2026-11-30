@@ -124,7 +124,10 @@ public sealed class BoardTests
 
         Assert.Equal(2, list.Rows.Single(r => r.ArticleNumber == B16).Quantity);
         Assert.Equal(1, list.Rows.Single(r => r.ArticleNumber == Vu36).Quantity);
-        Assert.Contains(new EquipmentRow("Kabel", "NYM-J 3×1,5", 28m, "m"), list.Equipment);
+        // 28 m NYM-J 3×1,5: one 50 m ring is the cheapest whole-ring choice.
+        MaterialRow cable = list.Rows.Single(r => r.ArticleNumber == "00318");
+        Assert.Equal((1, "28 m benötigt"), (cable.Quantity, cable.Note));
+        Assert.DoesNotContain(list.Equipment, e => e.KindText == "Kabel");
         Assert.Contains(list.RoomRows, r => r.Room == MaterialList.BoardRoom && r.Part == "FI-Schutzschalter" && r.Location == "FI 1");
     }
 

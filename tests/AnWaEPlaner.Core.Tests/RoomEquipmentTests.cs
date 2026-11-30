@@ -79,14 +79,16 @@ public sealed class RoomEquipmentTests
 
         MaterialList list = MaterialList.Build(project, catalog.Store);
 
-        Assert.Equal(new EquipmentRow("UP-Dose", MaterialList.DeviceBoxText, 3, "Stk."), list.Equipment[0]);
-        Assert.Contains(new EquipmentRow("Leuchtenauslass", "Decke", 2, "Stk."), list.Equipment);
-        Assert.Contains(new EquipmentRow("Kabel", "NYM-J 3×1,5", 20m, "m"), list.Equipment);
+        MaterialRow boxes = list.Rows.Single(r => r.Article?.Kind == ArticleKind.Box);
+        Assert.Equal((1, "3 Stk. benötigt (3 Gerätedosen, 1 je Feld, + 0 UP-Dosen)"), (boxes.Quantity, boxes.Note));
+        Assert.Equal(new EquipmentRow("Leuchtenauslass", "Decke", 2, "Stk."), Assert.Single(list.Equipment));
+        Assert.Equal(1, list.Rows.Single(r => r.ArticleNumber == "00318").Quantity);
         Assert.Equal("Keller", list.RoomRows[0].Floor);
 
         string material = CsvExport.MaterialList(list);
         string rooms = CsvExport.RoomList(list);
-        Assert.Contains("Kabel;;;;NYM-J 3×1,5;20;m;;20;;;;", material, StringComparison.Ordinal);
+        Assert.Contains(";00318;NYM-J 3x1,5;Mantelleitung PVC grau NYM-J 3x1,5 mm² 50 Meter;1;Stk.;0;1;47,88;47,88;2026-11-30;", material, StringComparison.Ordinal);
+        Assert.Contains("20 m benötigt", material, StringComparison.Ordinal);
         Assert.StartsWith("Geschoss;Raum;Kombination;", rooms, StringComparison.Ordinal);
         Assert.Contains("Erdgeschoss;Wohnen;;;Kabel;;;;NYM-J 3×1,5;12,5;m", rooms, StringComparison.Ordinal);
     }
@@ -177,7 +179,7 @@ public sealed class MinimumEquipmentTests
     }
 
     [Fact]
-    public void Shipped_table_lists_room_types_without_values_and_the_users_copy_replaces_it()
+    public void Shipped_table_has_the_values_of_the_source_unconfirmed_and_the_users_copy_replaces_it()
     {
         string folder = Path.Combine(Path.GetTempPath(), "AnWaEPlaner.Tests", Guid.NewGuid().ToString("N"));
         try
@@ -187,8 +189,17 @@ public sealed class MinimumEquipmentTests
 
             Assert.False(store.IsOwn);
             Assert.False(store.Table.Confirmed);
-            Assert.Contains("Küche", store.Table.RoomTypes);
-            Assert.All(store.Table.Rows, r => Assert.True(r.Sockets is null && r.LightOutlets is null && r.Data is null && r.Tv is null && r.Telephone is null && r.UpToAreaM2 is null));
+            Assert.Contains("DIN 18015-2:2021-10", store.Table.Source, StringComparison.Ordinal);
+            Assert.Contains("elektrofachkraft.de", store.Table.Source, StringComparison.Ordinal);
+            MinimumRow kitchen = store.Table.Rows.Single(r => r.RoomType == "Küche");
+            Assert.Equal((4, 2), (kitchen.Sockets!.Value, kitchen.LightOutlets!.Value));
+            Assert.Equal([7, 10], store.Table.Rows.Where(r => r.RoomType == "Wohnzimmer").OrderBy(r => r.UpToAreaM2 ?? double.MaxValue).Select(r => r.Sockets!.Value));
+            Assert.Equal([8, 10], store.Table.Rows.Where(r => r.RoomType == "Schlaf-/Kinder-/Gästezimmer").OrderBy(r => r.UpToAreaM2 ?? double.MaxValue).Select(r => r.Sockets!.Value));
+            // Room types the source does not show stay without values; no row has data, TV or telephone values.
+            MinimumRow hall = store.Table.Rows.Single(r => r.RoomType == "Flur");
+            Assert.True(hall.Sockets is null && hall.LightOutlets is null);
+            Assert.All(store.Table.Rows, r => Assert.True(r.Data is null && r.Tv is null && r.Telephone is null));
+            Assert.Empty(store.Table.Validate());
 
             Assert.True(store.Save(Table()));
             var reloaded = new MinimumEquipmentStore(NullLogger<MinimumEquipmentStore>.Instance, new FixedLocation(folder));

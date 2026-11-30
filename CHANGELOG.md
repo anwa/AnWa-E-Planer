@@ -2,6 +2,14 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.0 (2026-11-30)
+
+- New: Boxes and cables are catalog articles with price and package size: Kaiser 1555-05 Geräte-Verbindungsdose (25 pieces) and NYM-J 3×1,5 to 5×10 as rings of 50/100 m or by the metre, from Elektro-Wandelt.
+- New: The material list and the order list order the device boxes (one per field) and the extra flush-mounted boxes as whole packs of the chosen box, and the cable metres per cable type as the cheapest whole rings; the needed quantity is named per line. The device box is chosen below the material list.
+- New: The minimum equipment table contains the values of DIN 18015-2:2021-10 from the excerpt on elektrofachkraft.de (kitchen, living room, dining room, bedroom, bathroom) and "Sonstiger Raum"; they are marked as not confirmed. Room types without values in the source stay unchecked.
+- Changed: The room types of the minimum equipment table follow the standard's table (Wohnzimmer, Esszimmer, Schlaf-/Kinder-/Gästezimmer instead of Wohn-/Schlafraum); rooms with the old type "Wohn-/Schlafraum" need a new room type.
+- New: The device database edits cable type and package size; CSV files and the printed order list contain the note per line.
+
 ## v0.7.0 (2026-11-30)
 
 - New: Windows installer (MSI, German setup): per machine into `C:\Program Files\AnWa-E-Planer` with a Start menu shortcut and the option to start AnWa-E-Planer at the end; a newer version replaces the installed one, and the data in `%LOCALAPPDATA%\AnWa-E-Planer` stays on update and uninstall.

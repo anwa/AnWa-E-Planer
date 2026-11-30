@@ -4,7 +4,7 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.7.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -14,10 +14,10 @@ The user interface is German and uses the AnWa-Soft design (the look and feel of
 - **Compatibility**: the cover list of a field offers only covers that fit the insert and the design line of the frame. Every combination shows whether it is complete; missing parts, unfitting covers and unconfirmed compatibility are named per field.
 - **Device database** (title bar, database icon): frames, inserts and covers with brand, article number, type designation, text, EAN, product image, price with price date, source and *Mein Bestand* (stock). Shipped entries can be changed (saved as own entries) and own articles added, including the inserts a cover fits.
 - **Further equipment** per room without catalog article: light outlets, network outlets, TV/SAT, telephone, extra flush-mounted boxes and cables in metres.
-- **Minimum equipment after DIN 18015-2**: a table of room types (title bar, clipboard icon) with the minimum numbers of sockets, light outlets, data, TV/SAT and telephone outlets, optionally split by floor area. The values are entered and confirmed by the user from the standard; the shipped table contains the room types only. Every room shows planned against required.
+- **Minimum equipment after DIN 18015-2**: a table of room types (title bar, clipboard icon) with the minimum numbers of sockets, light outlets, data, TV/SAT and telephone outlets, optionally split by floor area. The shipped table contains the values of DIN 18015-2:2021-10 that the excerpt on [elektrofachkraft.de](https://www.elektrofachkraft.de/sicheres-arbeiten/beleuchtungsschaltungen-in-mehrparteienwohnanlagen) shows (kitchen, living room up to and over 20 m², dining room up to 16 m², bedroom/children's/guest room up to and over 16 m², bathroom; sockets = general + IuK/RuK) and a row "Sonstiger Raum" with 1 light outlet and 1 socket for rooms the standard's table does not list; other room types have no values. The values are marked as not confirmed until the user has checked them against the standard. Every room shows planned against required.
 - **Distribution board and circuits** (title bar, switch icon): Hager enclosure, RCDs (FI) and circuits with MCB (LS), cable type and cable length entered by hand. Devices and equipment items of the rooms are assigned to circuits. The check names circuits without MCB or RCD, a multi-pole MCB behind a 2-pole RCD, an MCB above the value of the cable table, and more modules than the enclosure has.
 - **Cable table**: cable types with the highest MCB rating for the laying method, entered and confirmed by the user (DIN VDE 0298-4); shipped without values.
-- **Material list**: quantities over all rooms, stock, quantity to order and order value; below, the equipment without article and the device boxes (one per field of the combinations).
+- **Material list**: quantities over all rooms, stock, quantity to order and order value. Device boxes (one per field) and extra flush-mounted boxes are ordered as whole packs of the chosen box; the cable metres of the circuits and rooms as the cheapest whole rings or by the metre per cable type. The note of a line names the needed quantity. Equipment without article stays below.
 - **Order list** (title bar, cart icon): the articles to order (quantity minus *Mein Bestand*) grouped by supplier with sums, the equipment without article that still has to be procured, and planned articles missing in the catalog. A CSV file per supplier (`Bestellliste <Lieferant>.csv`, article number and quantity first) and printing, also as PDF with "Microsoft Print to PDF". A double click opens the product page. AnWa-E-Planer never sends orders.
 - **CSV export**: `Materialliste.csv` and `Raumliste.csv` (with floor and equipment) for spreadsheets (semicolon, decimal comma, UTF-8).
 
@@ -35,6 +35,9 @@ Busch-Jaeger Busch-balance® SI in alpine white, the LAN data outlets Elektro-Wa
 | Insert (Wandelt) | NET1U, NET2U | Netzwerk-Anschlussdose RJ45 Cat. 6a, 1 and 2 sockets |
 | Enclosure (Hager) | VU24NC, VU36NC, VU48NC | Kleinverteiler volta 2, 3 and 4 × 12 TE |
 | RCD (Hager) | CDA225D, CDA240D, CDA425D, CDA440D, CDA463D | FI-Schutzschalter Typ A 30 mA, 2- and 4-polig, 25 to 63 A |
+| Box (Kaiser) | 1555-05 | Unterputz-Geräte-Verbindungsdose, 66 mm deep, 25 pieces |
+| Cable | NYM-J 3×1,5, 3×2,5, 5×1,5, 5×2,5 | Mantelleitung, rings of 50 and 100 m |
+| Cable | NYM-J 5×4, 5×6, 5×10 | Mantelleitung, by the metre and rings of 50 m |
 | MCB (Hager) | MBN106 … MBN132, MCN116, MBN316, MBN320 | Leitungsschutzschalter 6 kA, B 6 to 32 A, C 16 A, 3-polig B 16/20 A |
 
 Which cover fits which insert is taken from the product texts and the product bundles of the supplier. It is marked as not confirmed until the user has checked it in the device database. Prices change; the price date is stored with every article.

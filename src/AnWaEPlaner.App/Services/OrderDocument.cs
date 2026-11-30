@@ -49,7 +49,7 @@ public static class OrderDocument
             AddRow(table, true, "Art.-Nr.", "Menge", "Bez.", "Text", "Einzelpreis", "Summe");
             foreach (OrderLine line in supplier.Lines)
             {
-                AddRow(table, false, line.ArticleNumber, line.Quantity.ToString(s_german), line.Type, line.Name, Money(line.UnitPrice), Money(line.Total));
+                AddRow(table, false, line.ArticleNumber, line.Quantity.ToString(s_german), line.Type, line.Note is null ? line.Name : $"{line.Name} ({line.Note})", Money(line.UnitPrice), Money(line.Total));
             }
 
             AddRow(table, true, string.Empty, string.Empty, string.Empty, supplier.MissingPrices > 0 ? $"Summe ({supplier.MissingPrices} ohne Preis)" : "Summe", string.Empty, Money(supplier.Total));

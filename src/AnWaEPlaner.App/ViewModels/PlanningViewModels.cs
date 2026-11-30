@@ -80,6 +80,24 @@ public sealed class PlanningViewModel : ObservableObject
     /// <summary>Room types of the minimum equipment table, with an empty entry for "no type".</summary>
     public IReadOnlyList<string> RoomTypes { get; private set; } = [];
 
+    /// <summary>Box articles of the catalog for the device boxes.</summary>
+    public IReadOnlyList<Article> Boxes { get; private set; } = [];
+
+    /// <summary>Box article the device boxes are ordered as; the first box of the catalog when none is chosen.</summary>
+    public Article? DeviceBox
+    {
+        get => Catalog.Find(Project.DeviceBoxArticleNumber) ?? Boxes.FirstOrDefault();
+        set
+        {
+            if (value is not null && value.ArticleNumber != Project.DeviceBoxArticleNumber)
+            {
+                Project.DeviceBoxArticleNumber = value.ArticleNumber;
+                OnPropertyChanged();
+                Changed();
+            }
+        }
+    }
+
     /// <summary>The circuits of the board, with "not assigned" first.</summary>
     public IReadOnlyList<CircuitOption> CircuitOptions { get; private set; } = [];
 
@@ -118,6 +136,9 @@ public sealed class PlanningViewModel : ObservableObject
         Room? selected = _selectedRoom?.Model;
         Frames = [.. Catalog.Articles.Where(a => a.Kind == ArticleKind.Frame)];
         RoomTypes = [string.Empty, .. Minimum.Table.RoomTypes];
+        Boxes = [.. Catalog.Articles.Where(a => a.Kind == ArticleKind.Box)];
+        OnPropertyChanged(nameof(Boxes));
+        OnPropertyChanged(nameof(DeviceBox));
         CircuitOptions = [new CircuitOption(null, "kein Stromkreis"), .. Project.Board.Circuits.Select(c => new CircuitOption(c.Id, string.IsNullOrWhiteSpace(c.Name) ? "Stromkreis" : c.Name))];
         OnPropertyChanged(nameof(CircuitOptions));
         OnPropertyChanged(nameof(Frames));

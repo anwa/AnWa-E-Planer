@@ -41,6 +41,9 @@ public sealed class Project
     /// <summary>The distribution board with its RCDs and circuits.</summary>
     public Board Board { get; set; } = new();
 
+    /// <summary>Box article for the device boxes and the extra flush-mounted boxes; null uses the first box of the catalog.</summary>
+    public string? DeviceBoxArticleNumber { get; set; }
+
     /// <summary>
     /// Completes a project after loading: missing lists are created, schema 1 gets the default floor, and a room on an
     /// unknown floor is put on that floor's name, which is added to <see cref="Floors"/>.

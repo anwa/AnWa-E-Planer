@@ -48,12 +48,13 @@ public sealed class OrderListTests
         SupplierOrder shop = orders.Suppliers[0];
         Assert.DoesNotContain(shop.Lines, l => l.ArticleNumber == TestCatalog.Rocker);
         Assert.Equal(1, shop.Lines.Single(l => l.ArticleNumber == TestCatalog.Socket).Quantity);
-        // 3.18 + 1.88 + 5.98 + 3.88
-        Assert.Equal(14.92m, shop.Total);
+        // 3.18 + 1.88 + 5.98 + 3.88 + box pack 7.18 + 50 m ring NYM-J 3×1,5 47.88
+        Assert.Equal(69.98m, shop.Total);
         Assert.Equal(1, orders.Suppliers[1].MissingPrices);
         Assert.Equal("GONE", Assert.Single(orders.NotInCatalog).ArticleNumber);
-        Assert.Contains(orders.ToProcure, r => r.KindText == "Kabel" && r.Quantity == 20);
-        Assert.Equal(14.92m, orders.Total);
+        Assert.Empty(orders.ToProcure);
+        Assert.Equal("20 m benötigt", shop.Lines.Single(l => l.ArticleNumber == "00318").Note);
+        Assert.Equal(69.98m, orders.Total);
     }
 
     [Fact]
@@ -64,7 +65,7 @@ public sealed class OrderListTests
 
         string csv = OrderList.Csv(orders.Suppliers[0]);
 
-        Assert.StartsWith("Art.-Nr.;Menge;Marke;Bez.;Text;Einzelpreis (€);Summe (€);Preisstand;Produktseite\r\n", csv, StringComparison.Ordinal);
+        Assert.StartsWith("Art.-Nr.;Menge;Marke;Bez.;Text;Einzelpreis (€);Summe (€);Preisstand;Produktseite;Hinweis\r\n", csv, StringComparison.Ordinal);
         Assert.Contains("02.2CKA002011A6232;1;Busch-Jaeger;20 EUC-914;SCHUKO® Steckdosen-Einsatz mit Steckanschluss alpinweiß;3,88;3,88;2026-11-30;https://", csv, StringComparison.Ordinal);
     }
 

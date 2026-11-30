@@ -11,7 +11,8 @@ public sealed record MaterialRow(
     string ArticleNumber,
     Article? Article,
     int Quantity,
-    int Stock)
+    int Stock,
+    string? Note = null)
 {
     /// <summary>Quantity that is not covered by the stock.</summary>
     public int ToOrder => Math.Max(0, Quantity - Stock);
@@ -141,6 +142,45 @@ public sealed class MaterialList
             }
         }
 
+        // Boxes and cables with a catalog article are ordered as whole packs or rings; the rest stays without article.
+        var notes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        decimal flushBoxes = equipment.Where(e => e.Key.Kind == EquipmentKind.FlushBox).Sum(e => e.Value);
+        Article? box = catalog.Find(project.DeviceBoxArticleNumber) is { Kind: ArticleKind.Box } chosen
+            ? chosen
+            : catalog.Articles.FirstOrDefault(a => a.Kind == ArticleKind.Box);
+        if (box is not null && deviceBoxes + flushBoxes > 0)
+        {
+            decimal needed = deviceBoxes + flushBoxes;
+            int packs = Packs(needed, box);
+            counts[box.ArticleNumber] = counts.GetValueOrDefault(box.ArticleNumber) + packs;
+            notes[box.ArticleNumber] = $"{needed:0.##} Stk. benötigt ({deviceBoxes} Gerätedosen, 1 je Feld, + {flushBoxes:0.##} UP-Dosen)";
+            deviceBoxes = 0;
+            foreach ((EquipmentKind, string) key in equipment.Keys.Where(k => k.Kind == EquipmentKind.FlushBox).ToList())
+            {
+                equipment.Remove(key);
+            }
+        }
+
+        foreach (IGrouping<string, KeyValuePair<(EquipmentKind Kind, string Description), decimal>> cable in equipment
+                     .Where(e => e.Key.Kind == EquipmentKind.Cable)
+                     .GroupBy(e => CableKey(e.Key.Description))
+                     .ToList())
+        {
+            decimal metres = cable.Sum(e => e.Value);
+            if (CheapestCable(cable.Key, metres, catalog) is not { } article)
+            {
+                continue;
+            }
+
+            int rings = Packs(metres, article);
+            counts[article.ArticleNumber] = counts.GetValueOrDefault(article.ArticleNumber) + rings;
+            notes[article.ArticleNumber] = $"{metres:0.##} m benötigt";
+            foreach (KeyValuePair<(EquipmentKind, string), decimal> entry in cable)
+            {
+                equipment.Remove(entry.Key);
+            }
+        }
+
         List<EquipmentRow> equipmentRows = [];
         if (deviceBoxes > 0)
         {
@@ -153,11 +193,38 @@ public sealed class MaterialList
             .Select(e => new EquipmentRow(EquipmentItem.KindName(e.Key.Kind), e.Key.Description, e.Value, EquipmentItem.UnitOf(e.Key.Kind))));
 
         List<MaterialRow> rows = [.. counts
-            .Select(c => new MaterialRow(c.Key, catalog.Find(c.Key), c.Value, catalog.StockOf(c.Key)))
+            .Select(c => new MaterialRow(c.Key, catalog.Find(c.Key), c.Value, catalog.StockOf(c.Key), notes.GetValueOrDefault(c.Key)))
             .OrderBy(r => r.Article?.Kind ?? ArticleKind.Cover)
             .ThenBy(r => r.Article?.Gangs ?? 0)
             .ThenBy(r => r.Type, StringComparer.CurrentCulture)];
         return new MaterialList(rows, equipmentRows, roomRows);
+    }
+
+    /// <summary>Comparable form of a cable type: "NYM-J 3x1,5 mm²" and "NYM-J 3×1,5" are the same.</summary>
+    public static string CableKey(string cableType)
+        => new string([.. cableType.Replace("mm²", string.Empty, StringComparison.OrdinalIgnoreCase).Replace("mm2", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace('x', '×').Replace('X', '×').Where(c => !char.IsWhiteSpace(c))]).ToUpperInvariant().Replace(",0", string.Empty, StringComparison.Ordinal);
+
+    /// <summary>Whole packs or rings for a needed quantity.</summary>
+    public static int Packs(decimal needed, Article article)
+    {
+        decimal size = article.PackageQuantity is > 0 and { } quantity ? quantity : 1m;
+        return (int)Math.Ceiling(needed / size);
+    }
+
+    /// <summary>
+    /// The cable article of the type that gives the lowest price for the metres (whole rings); articles without price
+    /// are used only when no article of the type has a price.
+    /// </summary>
+    public static Article? CheapestCable(string cableKey, decimal metres, ICatalogStore catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+        List<Article> candidates = [.. catalog.Articles.Where(a => a.Kind == ArticleKind.Cable && a.CableType is not null && CableKey(a.CableType) == cableKey)];
+        return candidates
+            .OrderBy(a => a.PriceEur is null ? 1 : 0)
+            .ThenBy(a => a.PriceEur is { } price ? price * Packs(metres, a) : 0m)
+            .ThenByDescending(a => a.PackageQuantity ?? 1m)
+            .FirstOrDefault();
     }
 
     private static int FloorIndex(Project project, string floor)
@@ -179,18 +246,18 @@ public static class CsvExport
     {
         ArgumentNullException.ThrowIfNull(list);
         var csv = new StringBuilder();
-        Line(csv, "Art", "Marke", "Art.-Nr.", "Bez.", "Text", "Menge", "Einheit", "Mein Bestand", "Zu bestellen", "Einzelpreis (€)", "Summe Bestellung (€)", "Preisstand", "Quelle");
+        Line(csv, "Art", "Marke", "Art.-Nr.", "Bez.", "Text", "Menge", "Einheit", "Mein Bestand", "Zu bestellen", "Einzelpreis (€)", "Summe Bestellung (€)", "Preisstand", "Quelle", "Hinweis");
         foreach (MaterialRow row in list.Rows)
         {
             Line(csv, row.KindText, row.Brand, row.ArticleNumber, row.Type, row.Name,
                 Number(row.Quantity), "Stk.", Number(row.Stock), Number(row.ToOrder),
-                Money(row.UnitPrice), Money(row.OrderTotal), row.Article?.PriceDate ?? string.Empty, row.Article?.ProductUrl ?? string.Empty);
+                Money(row.UnitPrice), Money(row.OrderTotal), row.Article?.PriceDate ?? string.Empty, row.Article?.ProductUrl ?? string.Empty, row.Note ?? string.Empty);
         }
 
         foreach (EquipmentRow row in list.Equipment)
         {
             Line(csv, row.KindText, string.Empty, string.Empty, string.Empty, row.Description,
-                Quantity(row.Quantity), row.Unit, string.Empty, Quantity(row.Quantity), string.Empty, string.Empty, string.Empty, string.Empty);
+                Quantity(row.Quantity), row.Unit, string.Empty, Quantity(row.Quantity), string.Empty, string.Empty, string.Empty, string.Empty, string.Empty);
         }
 
         return csv.ToString();

@@ -20,6 +20,12 @@ public enum ArticleKind
 
     /// <summary>Miniature circuit breaker (LS).</summary>
     Mcb,
+
+    /// <summary>Flush-mounted box (UP-Dose), sold in packs of <see cref="Article.PackageQuantity"/> pieces.</summary>
+    Box,
+
+    /// <summary>Cable of a <see cref="Article.CableType"/>, sold in rings or by the metre (<see cref="Article.PackageQuantity"/> metres).</summary>
+    Cable,
 }
 
 /// <summary>What an insert provides; used to count the equipment of a room.</summary>
@@ -96,6 +102,16 @@ public sealed class Article
     /// <summary>Type of an RCD, for example A, F or B.</summary>
     public string? RcdType { get; set; }
 
+    /// <summary>Cable type of a cable article as in the cable table, for example "NYM-J 3×1,5".</summary>
+    public string? CableType { get; set; }
+
+    /// <summary>Pieces per pack of a box or metres per ring of a cable; null counts as 1.</summary>
+    public decimal? PackageQuantity { get; set; }
+
+    /// <summary>Unit of the needed quantity: metres for cables, pieces otherwise.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string Unit => Kind == ArticleKind.Cable ? "m" : "Stk.";
+
     /// <summary>True for an insert that brings its own cover (for example a socket insert with central plate).</summary>
     public bool IncludesCover { get; set; }
 
@@ -142,7 +158,9 @@ public sealed class Article
         ArticleKind.Cover => "Abdeckung",
         ArticleKind.Enclosure => "Verteiler",
         ArticleKind.Rcd => "FI-Schutzschalter",
-        _ => "Leitungsschutzschalter",
+        ArticleKind.Mcb => "Leitungsschutzschalter",
+        ArticleKind.Box => "UP-Dose",
+        _ => "Kabel",
     };
 
     public Article Clone() => new()
@@ -164,6 +182,8 @@ public sealed class Article
         Characteristic = Characteristic,
         ResidualCurrentMa = ResidualCurrentMa,
         RcdType = RcdType,
+        CableType = CableType,
+        PackageQuantity = PackageQuantity,
         IncludesCover = IncludesCover,
         FitsInserts = [.. FitsInserts],
         CompatibilitySource = CompatibilitySource,
@@ -208,6 +228,16 @@ public sealed class Article
         if (ModuleWidth is < 1 || Modules is < 1)
         {
             problems.Add("Teilungseinheiten müssen mindestens 1 sein.");
+        }
+
+        if (Kind == ArticleKind.Cable && string.IsNullOrWhiteSpace(CableType))
+        {
+            problems.Add("Ein Kabel braucht den Kabeltyp.");
+        }
+
+        if (PackageQuantity is <= 0)
+        {
+            problems.Add("Die Packungsgröße muss größer als 0 sein.");
         }
 
         if (Outlets is < 1)
