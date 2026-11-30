@@ -1,0 +1,103 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.OrderWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 Style="{StaticResource AppWindow}"
+                 Title="Bestellliste"
+                 Width="1200"
+                 Height="820"
+                 MinWidth="900"
+                 MinHeight="560"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False">
+    <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
+        <DockPanel Margin="24,20,24,16">
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Click="OnCsvClick"
+                            ToolTip="Eine CSV-Datei je Lieferant, z. B. für die Schnellbestellung im Shop">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FileDelimitedOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="CSV je Lieferant…" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Click="OnPrintClick" ToolTip="Drucken oder mit „Microsoft Print to PDF“ als PDF speichern">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Printer" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Drucken / PDF…" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="TotalText" Style="{StaticResource AnWaSoft.Text.Headline}" />
+                    <TextBlock Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0"
+                               Text="Mengen abzüglich „Mein Bestand“, gruppiert nach Lieferant. Doppelklick auf eine Zeile öffnet die Produktseite. AnWa-E-Planer sendet keine Bestellungen; bestellt wird beim Lieferanten." />
+                </StackPanel>
+            </DockPanel>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="0,0,8,0">
+                    <ItemsControl x:Name="SupplierList">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,16">
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding TotalText}" Style="{StaticResource AnWaSoft.Text.CardTitle}" />
+                                        <TextBlock Text="{Binding Title}" Style="{StaticResource AnWaSoft.Text.SectionLabel}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                                        <DataGrid ItemsSource="{Binding Lines}"
+                                                  AutoGenerateColumns="False"
+                                                  IsReadOnly="True"
+                                                  CanUserAddRows="False"
+                                                  HeadersVisibility="Column"
+                                                  MouseDoubleClick="OnLineDoubleClick"
+                                                  AutomationProperties.Name="{Binding Title}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Art.-Nr." Binding="{Binding ArticleNumber}" Width="170" />
+                                                <DataGridTextColumn Header="Menge" Binding="{Binding Quantity}" Width="80" />
+                                                <DataGridTextColumn Header="Bez." Binding="{Binding Type}" Width="140" />
+                                                <DataGridTextColumn Header="Text" Binding="{Binding Name}" Width="*" />
+                                                <DataGridTextColumn Header="Einzelpreis" Binding="{Binding UnitPrice, StringFormat=C, TargetNullValue=–}" Width="110" />
+                                                <DataGridTextColumn Header="Summe" Binding="{Binding Total, StringFormat=C, TargetNullValue=–}" Width="110" />
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                    </materialDesign:Card>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock x:Name="EmptyText" Text="Es ist nichts zu bestellen." Style="{StaticResource AnWaSoft.Text.Muted}" Visibility="Collapsed" Margin="0,0,0,16" />
+
+                    <StackPanel x:Name="ProcurePanel">
+                        <TextBlock Text="NOCH ZU BESCHAFFEN (OHNE ARTIKEL)" Style="{StaticResource AnWaSoft.Text.SectionLabel}" Margin="0,0,0,8" />
+                        <materialDesign:Card Style="{StaticResource AnWaSoft.Card}" Margin="0,0,0,16">
+                            <DataGrid x:Name="ProcureGrid"
+                                      AutoGenerateColumns="False"
+                                      IsReadOnly="True"
+                                      CanUserAddRows="False"
+                                      HeadersVisibility="Column"
+                                      AutomationProperties.Name="Noch zu beschaffen">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Art" Binding="{Binding KindText}" Width="170" />
+                                    <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}" Width="*" />
+                                    <DataGridTextColumn Header="Menge" Binding="{Binding Quantity, StringFormat=0.##}" Width="90" />
+                                    <DataGridTextColumn Header="Einheit" Binding="{Binding Unit}" Width="80" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </materialDesign:Card>
+                    </StackPanel>
+
+                    <Border x:Name="MissingBanner" Style="{StaticResource AnWaSoft.StatusBanner}" aw:StatusAssist.Kind="Warning" Visibility="Collapsed">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Style="{StaticResource AnWaSoft.StatusIcon}" aw:StatusAssist.Kind="Warning" Margin="0,0,10,0" />
+                            <TextBlock x:Name="MissingText" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</aw:ChromeWindow>

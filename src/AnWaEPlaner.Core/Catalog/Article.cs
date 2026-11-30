@@ -108,6 +108,9 @@ public sealed class Article
     /// <summary>True when the user has checked the compatibility; unconfirmed compatibility is shown as such.</summary>
     public bool CompatibilityConfirmed { get; set; }
 
+    /// <summary>Supplier the price and the product page belong to, for example Elektro-Wandelt.</summary>
+    public string? Supplier { get; set; }
+
     /// <summary>Gross unit price in euro, when known.</summary>
     public decimal? PriceEur { get; set; }
 
@@ -165,6 +168,7 @@ public sealed class Article
         FitsInserts = [.. FitsInserts],
         CompatibilitySource = CompatibilitySource,
         CompatibilityConfirmed = CompatibilityConfirmed,
+        Supplier = Supplier,
         PriceEur = PriceEur,
         PriceDate = PriceDate,
         ProductUrl = ProductUrl,

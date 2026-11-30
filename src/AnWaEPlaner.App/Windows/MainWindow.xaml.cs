@@ -253,6 +253,17 @@ public partial class MainWindow : ChromeWindow
         _planning.Changed();
     }
 
+    private void OnOrderClick(object sender, RoutedEventArgs e)
+    {
+        if (_planning is null)
+        {
+            return;
+        }
+
+        var window = new OrderWindow(_planning.Project, OrderList.Build(_planning.BuildMaterialList()), _logger) { Owner = this };
+        window.ShowDialog();
+    }
+
     private void OnMinimumClick(object sender, RoutedEventArgs e)
     {
         var window = new MinimumEquipmentWindow(_minimum) { Owner = this };

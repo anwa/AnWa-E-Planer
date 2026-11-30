@@ -47,9 +47,10 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] Material list derived from the planning, with quantities per article and missing articles shown as missing (v0.2.0)
 - [ ] Units and further article kinds for the equipment of M4 and M5 (boxes, cables, protective devices)
 
-## M7 – Order list and export (v0.7.0)
+## M7 – Order list and export (`feature/order-list`, v0.6.0)
 
-- [ ] Order list per supplier, export as CSV and PDF or Markdown; orders are never sent by the application
+- [x] Supplier per article; order list per supplier with sums, equipment still to procure and articles missing in the catalog
+- [x] CSV per supplier and printing as PDF through the Windows print dialog; orders are never sent by the application
 
 ## M8 – Installer and release
 
