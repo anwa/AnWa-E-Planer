@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.5 (2026-11-30)
+
+- New: The switch combinations of a room can be sorted by hand. Drag a card by the handle left of Position im Raum onto another card; the target card is outlined, and the room scrolls when the mouse is near its upper or lower edge. The context menu of the handle has Nach oben and Nach unten. The order is saved with the project.
+
 ## v0.8.4 (2026-11-30)
 
 - Fixed: In rooms with many switch combinations, the labels Rahmen, Gerät, Abdeckung and Stromkreis lay on the selected value instead of above it. The labels of the combinations now have a fixed position.

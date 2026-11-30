@@ -103,7 +103,25 @@ public sealed class Room
     /// <summary>Floor area in square metres, when known.</summary>
     public double? AreaM2 { get; set; }
 
+    /// <summary>Switch combinations in the order the user arranged them; the room list and the exports keep it.</summary>
     public List<Combination> Combinations { get; set; } = [];
+
+    /// <summary>
+    /// Moves the combination at <paramref name="from"/> so that it ends up at index <paramref name="to"/>.
+    /// Returns false and changes nothing when an index is outside the list or both are equal.
+    /// </summary>
+    public bool MoveCombination(int from, int to)
+    {
+        if (from == to || from < 0 || to < 0 || from >= Combinations.Count || to >= Combinations.Count)
+        {
+            return false;
+        }
+
+        Combination combination = Combinations[from];
+        Combinations.RemoveAt(from);
+        Combinations.Insert(to, combination);
+        return true;
+    }
 
     /// <summary>Equipment that is not a switch combination: light outlets, TV, telephone, boxes, cables.</summary>
     public List<EquipmentItem> Equipment { get; set; } = [];

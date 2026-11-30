@@ -14,6 +14,7 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 
 - [x] German-only user interface
 - [x] Rooms with switch combinations: frame with fields, insert and cover per field, inserts with their own cover
+- [x] Combinations sorted by hand with drag and drop (v0.8.5)
 - [x] Compatibility in the catalog (`FitsInserts`, `IncludesCover`, design line) with source and confirmation; check per combination and field
 - [x] Device database window: shipped Busch-balance® SI articles from Elektro-Wandelt, own entries, stock, product images
 - [x] Material list with stock and order value; CSV export of material list and room list

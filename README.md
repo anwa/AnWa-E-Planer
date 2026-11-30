@@ -4,13 +4,13 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.3 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.5 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
 - **Projects**: one project per house. At start the project dialog opens the last project (Enter), one of the recent projects, another project file, or creates a new one; the title bar switches the project and edits name, address and notes.
 - **Floors and rooms**: floors in their order (for example Keller, Erdgeschoss, Obergeschoss), rooms grouped by floor, each with room type and floor area.
-- **Switch combinations**: every combination is a frame with 1 to n fields. Each field gets a device insert and a cover, for example *Wippschalter-Einsatz Kreuzschaltung* (2000/7 US) with *Wippe 1-fach* (2506-914). Inserts that bring their own cover, such as the socket 20 EUC-914, need no cover.
+- **Switch combinations**: every combination is a frame with 1 to n fields. Each field gets a device insert and a cover, for example *Wippschalter-Einsatz Kreuzschaltung* (2000/7 US) with *Wippe 1-fach* (2506-914). Inserts that bring their own cover, such as the socket 20 EUC-914, need no cover. The combinations of a room are sorted by hand: drag a card by its handle (left of Position im Raum) onto another card, or use Nach oben/Nach unten in the context menu of the handle; the order is saved and used by the room list.
 - **Compatibility**: the cover list of a field offers only covers that fit the insert and the design line of the frame. Every combination shows whether it is complete; missing parts, unfitting covers and unconfirmed compatibility are named per field.
 - **Device database** (title bar, database icon): frames, inserts and covers with brand, article number, type designation, text, EAN, product image, price with price date, source and *Mein Bestand* (stock). Shipped entries can be changed (saved as own entries) and own articles added, including the inserts a cover fits.
 - **Further equipment** per room without catalog article: light outlets, network outlets, TV/SAT, telephone, extra flush-mounted boxes and cables in metres.

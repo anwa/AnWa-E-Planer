@@ -108,6 +108,42 @@ public sealed class ProjectTests : IDisposable
         Assert.Equal("Projekt", ProjectService.FileNameOf("  ...  "));
     }
 
+    [Fact]
+    public void Combinations_are_moved_to_the_target_position()
+    {
+        var room = new Room { Combinations = [new() { Location = "A" }, new() { Location = "B" }, new() { Location = "C" }, new() { Location = "D" }] };
+
+        Assert.True(room.MoveCombination(0, 2));
+        Assert.Equal(["B", "C", "A", "D"], room.Combinations.Select(c => c.Location));
+
+        Assert.True(room.MoveCombination(3, 0));
+        Assert.Equal(["D", "B", "C", "A"], room.Combinations.Select(c => c.Location));
+    }
+
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(-1, 0)]
+    [InlineData(0, 3)]
+    public void Invalid_moves_change_nothing(int from, int to)
+    {
+        var room = new Room { Combinations = [new() { Location = "A" }, new() { Location = "B" }, new() { Location = "C" }] };
+
+        Assert.False(room.MoveCombination(from, to));
+        Assert.Equal(["A", "B", "C"], room.Combinations.Select(c => c.Location));
+    }
+
+    [Fact]
+    public void Order_of_the_combinations_is_saved()
+    {
+        ProjectService service = CreateService();
+        var room = new Room { Name = "Küche", Combinations = [new() { Location = "A" }, new() { Location = "B" }] };
+        room.MoveCombination(1, 0);
+
+        string path = service.Create(new Project { Name = "Haus", Rooms = [room] });
+
+        Assert.Equal(["B", "A"], service.Load(path).Rooms[0].Combinations.Select(c => c.Location));
+    }
+
     private sealed class FixedLocation(string path) : IUserDataLocation
     {
         public string DirectoryPath { get; } = path;
