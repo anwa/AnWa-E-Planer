@@ -111,6 +111,26 @@ public sealed class CatalogTests
     }
 
     [Fact]
+    public void Own_entry_saved_without_device_function_takes_it_from_the_shipped_entry()
+    {
+        using var catalog = new TestCatalog();
+        Article socket = catalog.Store.Find(TestCatalog.Socket)!.Clone();
+        socket.Function = DeviceFunction.Other;
+        socket.Outlets = null;
+        socket.CompatibilityConfirmed = true;
+        Article own = new() { ArticleNumber = "OWN-INSERT", Type = "X", Name = "Eigener Einsatz", Kind = ArticleKind.Insert };
+        Assert.True(catalog.Store.SaveOwn(socket));
+        Assert.True(catalog.Store.SaveOwn(own));
+
+        var reloaded = new CatalogStore(NullLogger<CatalogStore>.Instance, catalog.Location);
+        reloaded.Load();
+
+        Article repaired = reloaded.Find(TestCatalog.Socket)!;
+        Assert.Equal((DeviceFunction.Socket, true, true), (repaired.Function, repaired.IsOwn, repaired.CompatibilityConfirmed));
+        Assert.Equal(DeviceFunction.Other, reloaded.Find("OWN-INSERT")!.Function);
+    }
+
+    [Fact]
     public void Stock_is_saved_and_zero_removes_it()
     {
         using var catalog = new TestCatalog();

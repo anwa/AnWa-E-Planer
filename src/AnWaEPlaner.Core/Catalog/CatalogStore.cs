@@ -98,6 +98,7 @@ public sealed class CatalogStore(ILogger<CatalogStore> logger, ICatalogLocation 
         if (File.Exists(OwnPath))
         {
             LoadFile(OwnPath, _own, own: true);
+            RepairOwnFunctions();
         }
 
         _stock = LoadStock();
@@ -214,6 +215,23 @@ public sealed class CatalogStore(ILogger<CatalogStore> logger, ICatalogLocation 
 
             article.IsOwn = own;
             target[article.ArticleNumber] = article;
+        }
+    }
+
+    /// <summary>
+    /// The device database of versions up to 0.8.2 saved own entries without device function and outlets, because the
+    /// editor did not have these fields. An own entry with function <see cref="DeviceFunction.Other"/> therefore takes
+    /// function and outlets of the shipped entry with the same article number. The file is not changed.
+    /// </summary>
+    private void RepairOwnFunctions()
+    {
+        foreach (Article own in _own.Values.Where(a => a.Kind == ArticleKind.Insert && a.Function == DeviceFunction.Other))
+        {
+            if (_shipped.TryGetValue(own.ArticleNumber, out Article? shipped) && shipped.Function != DeviceFunction.Other)
+            {
+                own.Function = shipped.Function;
+                own.Outlets ??= shipped.Outlets;
+            }
         }
     }
 
