@@ -12,7 +12,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
     <Authors>Andreas Wansner</Authors>
-    <Product>E-Planer</Product>
+    <Product>AnWa-E-Planer</Product>
     <Copyright>© $([System.DateTime]::Now.Year) Andreas Wansner</Copyright>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>

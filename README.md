@@ -1,6 +1,6 @@
-# E-Planer
+# AnWa-E-Planer
 
-E-Planer is a Windows desktop tool that helps to plan the electrical installation of a house and to order its material. It is a planning aid and does not replace the planning, installation and acceptance by a qualified electrician.
+AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical installation of a house and to order its material. It is a planning aid and does not replace the planning, installation and acceptance by a qualified electrician.
 
 ## Status
 
@@ -18,8 +18,8 @@ Version 0.1.0 is the application frame: main window in the AnWa-Soft design (the
 
 | What | Where |
 |---|---|
-| Settings | `%LOCALAPPDATA%\E-Planer\settings.json` |
-| Logs | `%LOCALAPPDATA%\E-Planer\logs\log-<date>.jsonl` |
+| Settings | `%LOCALAPPDATA%\AnWa-E-Planer\settings.json` |
+| Logs | `%LOCALAPPDATA%\AnWa-E-Planer\logs\log-<date>.jsonl` |
 
 The language follows the Windows display language (German or English); the theme button in the title bar switches between system, light and dark.
 
@@ -31,15 +31,15 @@ Requirements: Windows, .NET SDK 11 and the AnWa-Soft design package in the local
 dotnet build -warnaserror
 dotnet test
 dotnet format --verify-no-changes
-dotnet run --project src/EPlaner.App
+dotnet run --project src/AnWaEPlaner.App
 ```
 
 ```text
-src/EPlaner.Core/         models, localization, settings, logging (no WPF)
-src/EPlaner.App/          WPF application
-tests/EPlaner.Core.Tests/ xUnit tests of Core
-assets/icon/              application icon as .svg and .png
-docs/                     implementation plan
+src/AnWaEPlaner.Core/         models, localization, settings, logging (no WPF)
+src/AnWaEPlaner.App/          WPF application
+tests/AnWaEPlaner.Core.Tests/ xUnit tests of Core
+assets/icon/                  application icon as .svg and .png
+docs/                         implementation plan
 ```
 
 The rules for working on this repository are in [AGENTS.md](AGENTS.md); changes are listed in [CHANGELOG.md](CHANGELOG.md).

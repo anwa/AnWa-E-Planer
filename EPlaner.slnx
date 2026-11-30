@@ -1,9 +1,0 @@
-<Solution>
-  <Folder Name="/src/">
-    <Project Path="src/EPlaner.App/EPlaner.App.csproj" />
-    <Project Path="src/EPlaner.Core/EPlaner.Core.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/EPlaner.Core.Tests/EPlaner.Core.Tests.csproj" />
-  </Folder>
-</Solution>

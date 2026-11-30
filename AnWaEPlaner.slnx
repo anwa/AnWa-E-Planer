@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AnWaEPlaner.App/AnWaEPlaner.App.csproj" />
+    <Project Path="src/AnWaEPlaner.Core/AnWaEPlaner.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AnWaEPlaner.Core.Tests/AnWaEPlaner.Core.Tests.csproj" />
+  </Folder>
+</Solution>

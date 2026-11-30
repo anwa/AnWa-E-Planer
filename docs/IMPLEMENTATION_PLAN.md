@@ -4,15 +4,15 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 
 ## M1 – Application frame (`feature/scaffold`, v0.1.0)
 
-- [x] Solution with `src/EPlaner.Core`, `src/EPlaner.App` and `tests/EPlaner.Core.Tests`; `Directory.Build.props` with the single version, central package versions, `.editorconfig`, `global.json`, `nuget.config`
+- [x] Solution with `src/AnWaEPlaner.Core`, `src/AnWaEPlaner.App` and `tests/AnWaEPlaner.Core.Tests`; `Directory.Build.props` with the single version, central package versions, `.editorconfig`, `global.json`, `nuget.config`
 - [x] AnWa-Soft design library: main window, title bar with theme toggle and About window, application icon
 - [x] German and English texts (`Localization/de.json`, `UiTranslator`)
-- [x] Settings written atomically in `%LOCALAPPDATA%\E-Planer`, JSONL logs
+- [x] Settings written atomically in `%LOCALAPPDATA%\AnWa-E-Planer`, JSONL logs
 - [x] Checks `dotnet build -warnaserror`, `dotnet test`, `dotnet format --verify-no-changes` pass
 
 ## M2 – Projects and rooms (v0.2.0)
 
-- [ ] Project file per house in `%LOCALAPPDATA%\E-Planer\Projects`, start dialog with new, open and recent projects
+- [ ] Project file per house in `%LOCALAPPDATA%\AnWa-E-Planer\Projects`, start dialog with new, open and recent projects
 - [ ] Building structure: floors and rooms with name and type
 
 ## M3 – Room equipment (v0.3.0)
