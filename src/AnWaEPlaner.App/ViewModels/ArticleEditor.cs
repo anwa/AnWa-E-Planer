@@ -44,6 +44,13 @@ public sealed class ArticleEditor : ObservableObject
         Ean = source.Ean ?? string.Empty;
         DesignLine = source.DesignLine ?? string.Empty;
         Gangs = source.Gangs?.ToString(s_german) ?? string.Empty;
+        Modules = source.Modules?.ToString(s_german) ?? string.Empty;
+        ModuleWidth = source.ModuleWidth?.ToString(s_german) ?? string.Empty;
+        Poles = source.Poles?.ToString(s_german) ?? string.Empty;
+        RatedCurrent = source.RatedCurrentA?.ToString("0.##", s_german) ?? string.Empty;
+        Characteristic = source.Characteristic ?? string.Empty;
+        ResidualCurrent = source.ResidualCurrentMa?.ToString(s_german) ?? string.Empty;
+        RcdType = source.RcdType ?? string.Empty;
         IncludesCover = source.IncludesCover;
         CompatibilitySource = source.CompatibilitySource ?? string.Empty;
         CompatibilityConfirmed = source.CompatibilityConfirmed;
@@ -59,7 +66,7 @@ public sealed class ArticleEditor : ObservableObject
     }
 
     public static IReadOnlyList<KindOption> Kinds { get; } =
-        [.. new[] { ArticleKind.Frame, ArticleKind.Insert, ArticleKind.Cover }.Select(k => new KindOption(k, Article.KindName(k)))];
+        [.. Enum.GetValues<ArticleKind>().Select(k => new KindOption(k, Article.KindName(k)))];
 
     public bool IsNew => _original is null;
 
@@ -83,6 +90,10 @@ public sealed class ArticleEditor : ObservableObject
                 OnPropertyChanged(nameof(IsFrame));
                 OnPropertyChanged(nameof(IsInsert));
                 OnPropertyChanged(nameof(IsCover));
+                OnPropertyChanged(nameof(IsEnclosure));
+                OnPropertyChanged(nameof(IsRailDevice));
+                OnPropertyChanged(nameof(IsRcd));
+                OnPropertyChanged(nameof(IsMcb));
             }
         }
     }
@@ -92,6 +103,28 @@ public sealed class ArticleEditor : ObservableObject
     public bool IsInsert => Kind == ArticleKind.Insert;
 
     public bool IsCover => Kind == ArticleKind.Cover;
+
+    public bool IsEnclosure => Kind == ArticleKind.Enclosure;
+
+    public bool IsRailDevice => Kind is ArticleKind.Rcd or ArticleKind.Mcb;
+
+    public bool IsRcd => Kind == ArticleKind.Rcd;
+
+    public bool IsMcb => Kind == ArticleKind.Mcb;
+
+    public string Modules { get; set; }
+
+    public string ModuleWidth { get; set; }
+
+    public string Poles { get; set; }
+
+    public string RatedCurrent { get; set; }
+
+    public string Characteristic { get; set; }
+
+    public string ResidualCurrent { get; set; }
+
+    public string RcdType { get; set; }
 
     public string ArticleNumber { get; set; }
 
@@ -159,6 +192,39 @@ public sealed class ArticleEditor : ObservableObject
             }
         }
 
+        int? Whole(string text, bool applies, string label)
+        {
+            if (!applies || string.IsNullOrWhiteSpace(text))
+            {
+                return null;
+            }
+
+            if (int.TryParse(text, NumberStyles.Integer, s_german, out int value))
+            {
+                return value;
+            }
+
+            problems.Add($"{label} ist keine ganze Zahl.");
+            return null;
+        }
+
+        int? modules = Whole(Modules, IsEnclosure, "Die Anzahl der Teilungseinheiten");
+        int? moduleWidth = Whole(ModuleWidth, IsRailDevice, "Die Breite in TE");
+        int? poles = Whole(Poles, IsRailDevice, "Die Polzahl");
+        int? residual = Whole(ResidualCurrent, IsRcd, "Der Fehlerstrom");
+        decimal? rated = null;
+        if (IsRailDevice && !string.IsNullOrWhiteSpace(RatedCurrent))
+        {
+            if (decimal.TryParse(RatedCurrent.Replace("A", string.Empty, StringComparison.Ordinal).Trim(), NumberStyles.Number, s_german, out decimal value))
+            {
+                rated = value;
+            }
+            else
+            {
+                problems.Add("Der Nennstrom ist keine Zahl.");
+            }
+        }
+
         decimal? price = null;
         if (!string.IsNullOrWhiteSpace(Price))
         {
@@ -187,6 +253,13 @@ public sealed class ArticleEditor : ObservableObject
             Kind = Kind,
             DesignLine = Optional(DesignLine),
             Gangs = gangs,
+            Modules = modules,
+            ModuleWidth = moduleWidth,
+            Poles = poles,
+            RatedCurrentA = rated,
+            Characteristic = IsMcb ? Optional(Characteristic) : null,
+            ResidualCurrentMa = residual,
+            RcdType = IsRcd ? Optional(RcdType) : null,
             IncludesCover = IsInsert && IncludesCover,
             FitsInserts = IsCover ? [.. InsertChoices.Where(c => c.Selected).Select(c => c.Insert.ArticleNumber)] : [],
             CompatibilitySource = Optional(CompatibilitySource),

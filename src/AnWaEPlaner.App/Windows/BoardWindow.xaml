@@ -1,0 +1,198 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.BoardWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 xmlns:vm="clr-namespace:AnWaEPlaner.ViewModels"
+                 Style="{StaticResource AppWindow}"
+                 Title="Verteiler und Stromkreise"
+                 Width="1360"
+                 Height="820"
+                 MinWidth="1060"
+                 MinHeight="560"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False">
+
+    <aw:ChromeWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="StateChip" TargetType="Border" BasedOn="{StaticResource AnWaSoft.StatusChip}">
+            <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
+        </Style>
+        <Style x:Key="StateIcon" TargetType="materialDesign:PackIcon" BasedOn="{StaticResource AnWaSoft.StatusIcon}">
+            <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
+        </Style>
+        <Style x:Key="StateText" TargetType="TextBlock" BasedOn="{StaticResource AnWaSoft.StatusText}">
+            <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
+        </Style>
+    </aw:ChromeWindow.Resources>
+
+    <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
+        <Grid Margin="24,20,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="360" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Enclosure and RCDs -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="VERTEILER" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <materialDesign:Card DockPanel.Dock="Top" Style="{StaticResource AnWaSoft.Card}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Style="{StaticResource StateChip}" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Style="{StaticResource StateIcon}" Width="14" Height="14" Margin="0,0,5,0" />
+                                    <TextBlock Text="{Binding StateText}" />
+                                </StackPanel>
+                            </Border>
+                            <ComboBox ItemsSource="{Binding Enclosures}"
+                                      SelectedItem="{Binding Enclosure}"
+                                      DisplayMemberPath="DisplayName"
+                                      ToolTip="{Binding Enclosure.DisplayName}"
+                                      Margin="0,0,12,0"
+                                      materialDesign:HintAssist.Hint="Verteiler"
+                                      Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+                        </DockPanel>
+                        <TextBlock Text="{Binding UsageText}" Style="{StaticResource AnWaSoft.Text.Value}" Margin="0,10,0,0" />
+                        <ItemsControl ItemsSource="{Binding BoardIssues}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource StateText}" TextWrapping="Wrap" Margin="0,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </materialDesign:Card>
+
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <Button DockPanel.Dock="Right" Click="OnAddRcdClick">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="Plus" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="FI hinzufügen" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock Text="FI-SCHUTZSCHALTER" Style="{StaticResource AnWaSoft.Text.SectionLabel}" VerticalAlignment="Center" />
+                </DockPanel>
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Rcds}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:RcdViewModel}">
+                                    <DockPanel Margin="0,0,0,12">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource MaterialDesignIconButton}" Width="32" Height="32"
+                                                Click="OnRemoveRcdClick" ToolTip="FI löschen" AutomationProperties.Name="FI löschen">
+                                            <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18" />
+                                        </Button>
+                                        <TextBox DockPanel.Dock="Left" Width="70" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                                                 materialDesign:HintAssist.Hint="Name" Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                                        <ComboBox ItemsSource="{Binding DataContext.RcdArticles, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                  SelectedItem="{Binding Article}"
+                                                  DisplayMemberPath="DisplayName"
+                                                  ToolTip="{Binding Article.DisplayName}"
+                                                  Margin="8,0,8,0"
+                                                  materialDesign:HintAssist.Hint="FI-Schutzschalter"
+                                                  Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </materialDesign:Card>
+            </DockPanel>
+
+            <!-- Circuits -->
+            <DockPanel Grid.Column="1" Margin="16,0,0,0">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Click="OnCableTableClick"
+                                ToolTip="Kabeltypen und höchster LS-Nennstrom je Kabel">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="TableEdit" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Kabeltabelle…" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnAddCircuitClick">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Plus" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Stromkreis hinzufügen" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="STROMKREISE" Style="{StaticResource AnWaSoft.Text.SectionLabel}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Text="{Binding CableTableHint}" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,0" />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <DataGrid ItemsSource="{Binding Circuits}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              HeadersVisibility="Column"
+                              RowDetailsVisibilityMode="Visible"
+                              AutomationProperties.Name="Stromkreise">
+                        <DataGrid.Columns>
+                            <DataGridTemplateColumn Width="52" MinWidth="52">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <materialDesign:PackIcon Style="{StaticResource StateIcon}" Width="18" Height="18" HorizontalAlignment="Center" ToolTip="{Binding IssueText}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Name" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" Width="*" MinWidth="160" />
+                            <DataGridTemplateColumn Header="FI" Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox ItemsSource="{Binding DataContext.RcdOptions, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                  SelectedValuePath="Id" DisplayMemberPath="Name"
+                                                  SelectedValue="{Binding RcdId, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="LS-Schalter" Width="240">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox ItemsSource="{Binding DataContext.Breakers, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                  DisplayMemberPath="DisplayName"
+                                                  ToolTip="{Binding Breaker.DisplayName}"
+                                                  SelectedItem="{Binding Breaker, UpdateSourceTrigger=PropertyChanged}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Kabel" Width="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <ComboBox ItemsSource="{Binding DataContext.CableTypes, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                  IsEditable="True"
+                                                  Text="{Binding CableType, UpdateSourceTrigger=LostFocus}" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Länge m" Width="96">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding LengthText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Kabellänge in Metern" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="Punkte" Binding="{Binding Points}" IsReadOnly="True" Width="76" />
+                            <DataGridTemplateColumn Width="64" MinWidth="64">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource MaterialDesignIconButton}" Width="28" Height="28" Click="OnRemoveCircuitClick"
+                                                ToolTip="Stromkreis löschen" AutomationProperties.Name="Stromkreis löschen">
+                                            <materialDesign:PackIcon Kind="DeleteOutline" Width="18" Height="18" />
+                                        </Button>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                        <DataGrid.RowDetailsTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding IssueText}" Style="{StaticResource StateText}" TextWrapping="Wrap" Margin="60,0,8,8" />
+                            </DataTemplate>
+                        </DataGrid.RowDetailsTemplate>
+                    </DataGrid>
+                </materialDesign:Card>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</aw:ChromeWindow>

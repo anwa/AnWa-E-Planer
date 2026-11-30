@@ -32,10 +32,14 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] Device boxes (one per field) and equipment without article in the material list and the CSV export
 - [ ] Values of DIN 18015-2 entered and confirmed by the user
 
-## M5 – Circuits and distribution board (v0.5.0)
+## M5 – Circuits and distribution board (`feature/circuits`, v0.5.0)
 
-- [ ] Assignment of the equipment to circuits; protective devices and cables per circuit from user-confirmed tables
-- [ ] Overview of the distribution board
+- [x] Hager enclosures, RCDs and MCBs from Elektro-Wandelt in the device database
+- [x] Board with enclosure, RCDs and circuits (MCB, cable type, cable length by hand); assignment of devices and equipment to circuits
+- [x] Board check (MCB, RCD, poles, cable table, modules) and cable table entered and confirmed by the user
+- [x] Board parts and circuit cables in the material list
+- [ ] Values of the cable table entered and confirmed by the user
+- [ ] Cable lengths estimated from rooms and floors (decided later)
 
 ## M6 – Catalog and material list (v0.6.0)
 

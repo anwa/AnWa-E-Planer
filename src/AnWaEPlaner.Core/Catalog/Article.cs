@@ -11,6 +11,15 @@ public enum ArticleKind
 
     /// <summary>Cover of an insert, for example a rocker; fits only the inserts it lists.</summary>
     Cover,
+
+    /// <summary>Distribution board enclosure (Verteiler) with a number of modules.</summary>
+    Enclosure,
+
+    /// <summary>Residual current device (FI/RCD).</summary>
+    Rcd,
+
+    /// <summary>Miniature circuit breaker (LS).</summary>
+    Mcb,
 }
 
 /// <summary>What an insert provides; used to count the equipment of a room.</summary>
@@ -66,6 +75,27 @@ public sealed class Article
     /// <summary>Number of outlets of an insert (for example 2 for a double data outlet); null counts as 1.</summary>
     public int? Outlets { get; set; }
 
+    /// <summary>Number of modules (TE/PLE) of an enclosure.</summary>
+    public int? Modules { get; set; }
+
+    /// <summary>Width of a rail-mounted device in modules (TE).</summary>
+    public int? ModuleWidth { get; set; }
+
+    /// <summary>Number of poles of an RCD or MCB.</summary>
+    public int? Poles { get; set; }
+
+    /// <summary>Rated current in ampere of an RCD or MCB.</summary>
+    public decimal? RatedCurrentA { get; set; }
+
+    /// <summary>Tripping characteristic of an MCB, for example B or C.</summary>
+    public string? Characteristic { get; set; }
+
+    /// <summary>Rated residual current of an RCD in milliampere.</summary>
+    public int? ResidualCurrentMa { get; set; }
+
+    /// <summary>Type of an RCD, for example A, F or B.</summary>
+    public string? RcdType { get; set; }
+
     /// <summary>True for an insert that brings its own cover (for example a socket insert with central plate).</summary>
     public bool IncludesCover { get; set; }
 
@@ -106,7 +136,10 @@ public sealed class Article
     {
         ArticleKind.Frame => "Rahmen",
         ArticleKind.Insert => "Einsatz",
-        _ => "Abdeckung",
+        ArticleKind.Cover => "Abdeckung",
+        ArticleKind.Enclosure => "Verteiler",
+        ArticleKind.Rcd => "FI-Schutzschalter",
+        _ => "Leitungsschutzschalter",
     };
 
     public Article Clone() => new()
@@ -121,6 +154,13 @@ public sealed class Article
         Gangs = Gangs,
         Function = Function,
         Outlets = Outlets,
+        Modules = Modules,
+        ModuleWidth = ModuleWidth,
+        Poles = Poles,
+        RatedCurrentA = RatedCurrentA,
+        Characteristic = Characteristic,
+        ResidualCurrentMa = ResidualCurrentMa,
+        RcdType = RcdType,
         IncludesCover = IncludesCover,
         FitsInserts = [.. FitsInserts],
         CompatibilitySource = CompatibilitySource,
@@ -149,6 +189,21 @@ public sealed class Article
         if (Kind == ArticleKind.Frame && Gangs is not (>= 1 and <= 10))
         {
             problems.Add("Ein Rahmen braucht 1 bis 10 Felder.");
+        }
+
+        if (Kind == ArticleKind.Enclosure && Modules is not (> 0))
+        {
+            problems.Add("Ein Verteiler braucht die Anzahl der Teilungseinheiten.");
+        }
+
+        if (Kind is ArticleKind.Rcd or ArticleKind.Mcb && (RatedCurrentA is not (> 0) || Poles is not (>= 1 and <= 4)))
+        {
+            problems.Add("FI- und LS-Schalter brauchen Nennstrom und Polzahl (1 bis 4).");
+        }
+
+        if (ModuleWidth is < 1 || Modules is < 1)
+        {
+            problems.Add("Teilungseinheiten müssen mindestens 1 sein.");
         }
 
         if (Outlets is < 1)

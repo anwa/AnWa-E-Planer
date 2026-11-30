@@ -1,0 +1,46 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.CableTableWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 Style="{StaticResource AppDialog}"
+                 Title="Kabeltabelle"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False"
+                 Width="640"
+                 Height="600"
+                 ResizeMode="CanResize">
+    <DockPanel>
+        <Border Style="{StaticResource AnWaSoft.DialogButtonBar}">
+            <DockPanel>
+                <CheckBox x:Name="ConfirmedBox" DockPanel.Dock="Left" VerticalAlignment="Center"
+                          Content="Werte von mir mit der Norm abgeglichen" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Abbrechen" Style="{StaticResource MaterialDesignOutlinedButton}" MinWidth="96" Margin="0,0,8,0" IsCancel="True" />
+                    <Button Content="Speichern" MinWidth="96" IsDefault="True" Click="OnSaveClick" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <DockPanel Margin="24,20,24,16">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource AnWaSoft.Text.Muted}"
+                           Text="Trage je Kabeltyp den höchsten Nennstrom des LS-Schalters ein, den die Strombelastbarkeit für deine Verlegeart zulässt (DIN VDE 0298-4, Häufung und Umgebungstemperatur beachten). Leere Werte werden nicht geprüft. Neue Zeilen entstehen in der letzten Tabellenzeile." />
+                <TextBox x:Name="SourceBox" Margin="0,12,0,12"
+                         materialDesign:HintAssist.Hint="Quelle (Norm, Tabelle, Verlegeart)"
+                         Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+            </StackPanel>
+            <DataGrid x:Name="RowGrid"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="True"
+                      CanUserDeleteRows="True"
+                      HeadersVisibility="Column"
+                      AutomationProperties.Name="Kabeltabelle">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Kabeltyp" Binding="{Binding CableType}" Width="*" />
+                    <DataGridTextColumn Header="höchster LS-Nennstrom (A)" Binding="{Binding MaxBreakerA, TargetNullValue=''}" Width="200" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </DockPanel>
+</aw:ChromeWindow>
