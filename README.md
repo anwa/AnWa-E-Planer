@@ -4,7 +4,7 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.6.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier; the installer the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.7.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -39,6 +39,10 @@ Busch-Jaeger Busch-balance® SI in alpine white, the LAN data outlets Elektro-Wa
 
 Which cover fits which insert is taken from the product texts and the product bundles of the supplier. It is marked as not confirmed until the user has checked it in the device database. Prices change; the price date is stored with every article.
 
+## Installation
+
+Install `AnWaEPlaner-Setup-X.Y.Z.msi` (German setup, per machine into `C:\Program Files\AnWa-E-Planer`, Start menu shortcut). A newer version replaces the installed one. Your data in `%LOCALAPPDATA%\AnWa-E-Planer` stays on update and uninstall. How the MSI is built is described in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
 ## Data
 
 | What | Where |
@@ -68,7 +72,9 @@ src/AnWaEPlaner.Core/         catalog, project, compatibility check, material li
 src/AnWaEPlaner.App/          WPF application
 tests/AnWaEPlaner.Core.Tests/ xUnit tests of Core
 assets/icon/                  application icon as .svg and .png
-docs/                         implementation plan
+installer/                    WiX 5 installer project
+tools/Build-Installer.ps1      build recipe of the MSI
+docs/                         implementation plan, deployment
 ```
 
 The rules for working on this repository are in [AGENTS.md](AGENTS.md); changes are listed in [CHANGELOG.md](CHANGELOG.md).

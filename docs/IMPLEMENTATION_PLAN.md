@@ -52,6 +52,8 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] Supplier per article; order list per supplier with sums, equipment still to procure and articles missing in the catalog
 - [x] CSV per supplier and printing as PDF through the Windows print dialog; orders are never sent by the application
 
-## M8 – Installer and release
+## M8 – Installer and release (`feature/installer`, v0.7.0)
 
-- [ ] WiX 5 installer and build recipe as in AnWa-Solar, `docs/DEPLOYMENT.md`
+- [x] WiX 5 installer (German, per machine, Start menu shortcut, no license page) and build recipe `tools/Build-Installer.ps1` as in AnWa-Solar
+- [x] `docs/DEPLOYMENT.md` with the build recipe and the build records
+- [ ] First release built from its tag in a clean worktree (v0.7.0)

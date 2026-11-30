@@ -54,6 +54,14 @@ dotnet test
 dotnet format --verify-no-changes
 ```
 
+## Installer and Release
+
+- The MSI is built with WiX 5 (`installer/AnWaEPlaner.Installer`), deliberately not WiX 6 or newer, whose EULA requires the Open Source Maintenance Fee. Do not upgrade WiX without the user's decision.
+- `tools/Build-Installer.ps1` is the pinned build recipe: self-contained win-x64 publish, German MSI into `dist\installer\` with SHA-256. The installer project is not part of the solution. `dist/` is git-ignored.
+- The `UpgradeCode` in `Package.wxs` never changes once it is committed.
+- For a release, build from the tagged commit as `../AGENTS.md` and `docs/DEPLOYMENT.md` describe, and record the build in `docs/DEPLOYMENT.md`. Installing or uninstalling the MSI changes the machine; the user does it. Verify the MSI content read-only.
+- There is no license yet; the setup shows no license page. Adding a license is the user's decision.
+
 ## Domain Rules
 
 - AnWa-E-Planer is a planning aid. It never replaces the planning, installation and acceptance by a qualified electrician; the main window and every report say so. CSV exports are data for spreadsheets and carry no such text.
