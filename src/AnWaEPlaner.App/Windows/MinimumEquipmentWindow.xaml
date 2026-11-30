@@ -1,0 +1,51 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.MinimumEquipmentWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 Style="{StaticResource AppDialog}"
+                 Title="Mindestausstattung (DIN 18015-2)"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False"
+                 Width="960"
+                 Height="680"
+                 ResizeMode="CanResize">
+    <DockPanel>
+        <Border Style="{StaticResource AnWaSoft.DialogButtonBar}">
+            <DockPanel>
+                <CheckBox x:Name="ConfirmedBox" DockPanel.Dock="Left" VerticalAlignment="Center"
+                          Content="Werte von mir mit der Norm abgeglichen" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Abbrechen" Style="{StaticResource MaterialDesignOutlinedButton}" MinWidth="96" Margin="0,0,8,0" IsCancel="True" />
+                    <Button Content="Speichern" MinWidth="96" IsDefault="True" Click="OnSaveClick" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <DockPanel Margin="24,20,24,16">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock TextWrapping="Wrap" Style="{StaticResource AnWaSoft.Text.Muted}"
+                           Text="Trage die Mindestanzahlen je Raumart aus deiner Ausgabe der DIN 18015-2 ein. Leere Felder werden nicht geprüft. „bis m²“ teilt eine Raumart nach der Fläche auf; leer gilt für jede größere Fläche. Neue Zeilen entstehen in der letzten Tabellenzeile." />
+                <TextBox x:Name="SourceBox" Margin="0,12,0,12"
+                         materialDesign:HintAssist.Hint="Quelle (Norm, Ausgabe, Tabelle)"
+                         Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+            </StackPanel>
+            <DataGrid x:Name="RowGrid"
+                      AutoGenerateColumns="False"
+                      CanUserAddRows="True"
+                      CanUserDeleteRows="True"
+                      HeadersVisibility="Column"
+                      AutomationProperties.Name="Mindestausstattung">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Raumart" Binding="{Binding RoomType}" Width="*" />
+                    <DataGridTextColumn Header="bis m²" Binding="{Binding UpToAreaM2, TargetNullValue=''}" />
+                    <DataGridTextColumn Header="Steckdosen" Binding="{Binding Sockets, TargetNullValue=''}" />
+                    <DataGridTextColumn Header="Leuchtenauslässe" Binding="{Binding LightOutlets, TargetNullValue=''}" />
+                    <DataGridTextColumn Header="Daten" Binding="{Binding Data, TargetNullValue=''}" />
+                    <DataGridTextColumn Header="TV/SAT" Binding="{Binding Tv, TargetNullValue=''}" />
+                    <DataGridTextColumn Header="Telefon" Binding="{Binding Telephone, TargetNullValue=''}" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+    </DockPanel>
+</aw:ChromeWindow>

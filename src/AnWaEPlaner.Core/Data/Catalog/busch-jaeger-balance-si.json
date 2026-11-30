@@ -11,11 +11,11 @@
       "Kind": "Frame",
       "DesignLine": "Busch-balance SI",
       "Gangs": 1,
+      "CompatibilityConfirmed": false,
       "PriceEur": 1.88,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001725A1555-Abdeckrahmen-1-fach-alpinweiss-Busch-balance-SI.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1555.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1555.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001725A1558",
@@ -26,11 +26,11 @@
       "Kind": "Frame",
       "DesignLine": "Busch-balance SI",
       "Gangs": 2,
+      "CompatibilityConfirmed": false,
       "PriceEur": 3.18,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001725A1558-Abdeckrahmen-2-fach-alpinweiss-Busch-balance-SI.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1558.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1558.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001725A1560",
@@ -41,11 +41,11 @@
       "Kind": "Frame",
       "DesignLine": "Busch-balance SI",
       "Gangs": 3,
+      "CompatibilityConfirmed": false,
       "PriceEur": 6.08,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001725A1560-Abdeckrahmen-3-fach-alpinweiss-Busch-balance-SI.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1560.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1560.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001725A1561",
@@ -56,11 +56,11 @@
       "Kind": "Frame",
       "DesignLine": "Busch-balance SI",
       "Gangs": 4,
+      "CompatibilityConfirmed": false,
       "PriceEur": 10.58,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001725A1561-Abdeckrahmen-4-fach-alpinweiss-Busch-balance-SI.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1561.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001725a1561.jpg"
     },
     {
       "ArticleNumber": "02.2CKA002011A6232",
@@ -70,13 +70,14 @@
       "Ean": "4011395191200",
       "Kind": "Insert",
       "DesignLine": "Busch-balance SI",
+      "Function": "Socket",
       "IncludesCover": true,
       "CompatibilitySource": "Angabe des Benutzers (Steckdosen bringen die Abdeckung mit); Elektro-Wandelt verkauft den Einsatz in der Serie Busch-balance SI ohne eigene Abdeckung",
+      "CompatibilityConfirmed": false,
       "PriceEur": 3.88,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-20-EUC-914-Schuko-Steckdose-mit-Steckanschluss-alpinweiss-2CKA002011A6232.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka002011a6232.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka002011a6232.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001012A1069",
@@ -85,11 +86,12 @@
       "Name": "Wippschalter-Einsatz, Aus- und Wechselschaltung",
       "Ean": "4011395007105",
       "Kind": "Insert",
+      "Function": "Switch",
+      "CompatibilityConfirmed": false,
       "PriceEur": 5.98,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2000-6-US-Wippschalter-Einsatz-Aus-und-Wechselschaltung-2CKA001012A1069.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001012a1069.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001012a1069.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001011A0927",
@@ -98,11 +100,12 @@
       "Name": "Wippschalter-Einsatz Wechsel/Wechsel-Schaltung",
       "Ean": "4011395102510",
       "Kind": "Insert",
+      "Function": "Switch",
+      "CompatibilityConfirmed": false,
       "PriceEur": 17.08,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2000-6-6-US-101-Wippschalter-Einsatz-Wechsel-Wechsel-Schaltung-2CKA001011A0927.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001011a0927.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001011a0927.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001012A1093",
@@ -111,11 +114,12 @@
       "Name": "Wippschalter-Einsatz Kreuzschaltung",
       "Ean": "4011395007402",
       "Kind": "Insert",
+      "Function": "Switch",
+      "CompatibilityConfirmed": false,
       "PriceEur": 13.18,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2000-7-US-Wippschalter-Einsatz-Kreuzschaltung-2CKA001012A1093.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001012a1093.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001012a1093.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001012A1085",
@@ -124,11 +128,12 @@
       "Name": "Wippschalter-Einsatz Serienschaltung",
       "Ean": "4011395007303",
       "Kind": "Insert",
+      "Function": "Switch",
+      "CompatibilityConfirmed": false,
       "PriceEur": 8.88,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2000-5-US-Wippschalter-Einsatz-Serienschaltung-2CKA001012A1085.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001012a1085.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001012a1085.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001022A0474",
@@ -137,11 +142,12 @@
       "Name": "Wippkontrollschalter-Einsatz Aus- und Wechselschaltung mit N-Klemme",
       "Ean": "4011395010501",
       "Kind": "Insert",
+      "Function": "Switch",
+      "CompatibilityConfirmed": false,
       "PriceEur": 15.48,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2000-6-USK-Wippkontrollschalter-Einsatz-Aus-und-Wechselschaltung-mit-N-Klemme-2CKA001022A0474.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001022a0474.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001022a0474.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001731A2002",
@@ -156,11 +162,11 @@
         "02.2CKA001012A1093"
       ],
       "CompatibilitySource": "Elektro-Wandelt, Produkttext (\"für den Einsatz mit UP-Ausschaltern, Wechselschaltern, Kreuzschaltern und Tastern\") und Produkt-Bundle mit 2000/6 US und 2000/7 US",
+      "CompatibilityConfirmed": false,
       "PriceEur": 2.38,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2506-914-Wippe-geschlossen-fuer-Schaltereinsatz-alpinweiss-2CKA001731A2002.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001731a2002.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001731a2002.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001731A2005",
@@ -175,11 +181,11 @@
         "02.2CKA001012A1085"
       ],
       "CompatibilitySource": "Elektro-Wandelt, Produkt-Bundle mit 2000/6/6 US-101 und 2000/5 US",
+      "CompatibilityConfirmed": false,
       "PriceEur": 4.98,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001731A2005-Wippe-SerienschalterBusch-balance-SI.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001731a2005.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001731a2005.jpg"
     },
     {
       "ArticleNumber": "02.2CKA001731A2016",
@@ -195,11 +201,47 @@
         "02.2CKA001022A0474"
       ],
       "CompatibilitySource": "Elektro-Wandelt, Produkttext (\"in Kombination mit UP-Ausschaltern, Wechselschaltern, Kreuzschaltern, Tastern und Kontroll-Wechselschaltern\") und Produkt-Bundle mit 2000/6 USK",
+      "CompatibilityConfirmed": false,
       "PriceEur": 3.28,
       "PriceDate": "2026-11-30",
       "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-1789-914-Wippe-mit-kleiner-roter-Kalotte-alpinweiss-2CKA001731A2016.html",
-      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001731a2016.jpg",
-      "CompatibilityConfirmed": false
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001731a2016.jpg"
+    },
+    {
+      "ArticleNumber": "02.2CKA001753A0225",
+      "Brand": "Busch-Jaeger",
+      "Type": "1803-914",
+      "Name": "Zentralscheibe UAE/IAE (ISDN) 1-fach alpinweiß",
+      "Ean": "4011395190708",
+      "Kind": "Cover",
+      "DesignLine": "Busch-balance SI",
+      "FitsInserts": [
+        "EW.NET1U"
+      ],
+      "CompatibilitySource": "Elektro-Wandelt, Produkt-Bundle mit NET1U; Produkttext der NET1U: kombinierbar mit Abdeckungen u. a. von Busch-Jaeger",
+      "CompatibilityConfirmed": false,
+      "PriceEur": 4.28,
+      "PriceDate": "2026-11-30",
+      "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001753A0225-Zentralscheibe-UAE-IAE-ISDN-1-fach-alpinweiss-Busch-balance-SI.html",
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001753a0225.jpg"
+    },
+    {
+      "ArticleNumber": "02.2CKA001753A0226",
+      "Brand": "Busch-Jaeger",
+      "Type": "1803-02-914",
+      "Name": "Zentralscheibe UAE/IAE (ISDN) 2-fach alpinweiß",
+      "Ean": "4011395190715",
+      "Kind": "Cover",
+      "DesignLine": "Busch-balance SI",
+      "FitsInserts": [
+        "EW.NET2U"
+      ],
+      "CompatibilitySource": "Elektro-Wandelt, Produkt-Bundle mit NET2U; Produkttext der NET2U: kombinierbar mit Abdeckungen u. a. von Busch-Jaeger",
+      "CompatibilityConfirmed": false,
+      "PriceEur": 4.08,
+      "PriceDate": "2026-11-30",
+      "ProductUrl": "https://www.elektro-wandelt.de/Busch-Jaeger-2CKA001753A0226-Zentralscheibe-UAE-IAE-ISDN-2-fach-alpinweiss-Busch-balance-SI.html",
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/02.2cka001753a0226.jpg"
     }
   ]
 }

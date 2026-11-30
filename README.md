@@ -4,21 +4,23 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.3.0 plans the switch and socket combinations of a house room by room and produces the material list; circuits, the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.4.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, checks the minimum equipment and produces the material list; circuits, the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
 - **Projects**: one project per house. At start the project dialog opens the last project (Enter), one of the recent projects, another project file, or creates a new one; the title bar switches the project and edits name, address and notes.
-- **Rooms**: create, rename and delete rooms.
+- **Floors and rooms**: floors in their order (for example Keller, Erdgeschoss, Obergeschoss), rooms grouped by floor, each with room type and floor area.
 - **Switch combinations**: every combination is a frame with 1 to n fields. Each field gets a device insert and a cover, for example *Wippschalter-Einsatz Kreuzschaltung* (2000/7 US) with *Wippe 1-fach* (2506-914). Inserts that bring their own cover, such as the socket 20 EUC-914, need no cover.
 - **Compatibility**: the cover list of a field offers only covers that fit the insert and the design line of the frame. Every combination shows whether it is complete; missing parts, unfitting covers and unconfirmed compatibility are named per field.
 - **Device database** (title bar, database icon): frames, inserts and covers with brand, article number, type designation, text, EAN, product image, price with price date, source and *Mein Bestand* (stock). Shipped entries can be changed (saved as own entries) and own articles added, including the inserts a cover fits.
-- **Material list**: quantities over all rooms, stock, quantity to order and order value.
-- **CSV export**: `Materialliste.csv` and `Raumliste.csv` for spreadsheets (semicolon, decimal comma, UTF-8).
+- **Further equipment** per room without catalog article: light outlets, network outlets, TV/SAT, telephone, extra flush-mounted boxes and cables in metres.
+- **Minimum equipment after DIN 18015-2**: a table of room types (title bar, clipboard icon) with the minimum numbers of sockets, light outlets, data, TV/SAT and telephone outlets, optionally split by floor area. The values are entered and confirmed by the user from the standard; the shipped table contains the room types only. Every room shows planned against required.
+- **Material list**: quantities over all rooms, stock, quantity to order and order value; below, the equipment without article and the device boxes (one per field of the combinations).
+- **CSV export**: `Materialliste.csv` and `Raumliste.csv` (with floor and equipment) for spreadsheets (semicolon, decimal comma, UTF-8).
 
 ## Shipped catalog
 
-Busch-Jaeger Busch-balance® SI in alpine white, read from [Elektro-Wandelt](https://www.elektro-wandelt.de/Schalter-Steckdosen/Busch-Jaeger-Schaltermaterial/Busch-balance-SI/) on 2026-11-30 (gross prices including 19 % VAT):
+Busch-Jaeger Busch-balance® SI in alpine white and the LAN data outlets Elektro-Wandelt offers with it, read from [Elektro-Wandelt](https://www.elektro-wandelt.de/Schalter-Steckdosen/Busch-Jaeger-Schaltermaterial/Busch-balance-SI/) on 2026-11-30 (gross prices including 19 % VAT):
 
 | Kind | Type | Text |
 |---|---|---|
@@ -26,6 +28,8 @@ Busch-Jaeger Busch-balance® SI in alpine white, read from [Elektro-Wandelt](htt
 | Insert | 20 EUC-914 | SCHUKO® Steckdosen-Einsatz mit Steckanschluss (brings its cover) |
 | Insert | 2000/6 US, 2000/5 US, 2000/6/6 US-101, 2000/7 US, 2000/6 USK | Wippschalter-Einsätze: Aus/Wechsel, Serie, Wechsel/Wechsel, Kreuz, Kontroll-Wechsel |
 | Cover | 2506-914, 2505-914, 1789-914 | Wippe 1-fach, Wippe Serienschalter, Wippe mit kleiner roter Kalotte |
+| Cover | 1803-914, 1803-02-914 | Zentralscheibe UAE/IAE 1-fach and 2-fach for data outlets |
+| Insert (Wandelt) | NET1U, NET2U | Netzwerk-Anschlussdose RJ45 Cat. 6a, 1 and 2 sockets |
 
 Which cover fits which insert is taken from the product texts and the product bundles of the supplier. It is marked as not confirmed until the user has checked it in the device database. Prices change; the price date is stored with every article.
 
@@ -35,6 +39,7 @@ Which cover fits which insert is taken from the product texts and the product bu
 |---|---|
 | Settings (theme, recent projects) | `%LOCALAPPDATA%\AnWa-E-Planer\settings.json` |
 | Projects | `%LOCALAPPDATA%\AnWa-E-Planer\Projects\<Projektname>.json` |
+| Minimum equipment values | `%LOCALAPPDATA%\AnWa-E-Planer\minimum-equipment.json` |
 | Own catalog entries and stock | `%LOCALAPPDATA%\AnWa-E-Planer\Catalog\own-articles.json`, `inventory.json` |
 | Logs | `%LOCALAPPDATA%\AnWa-E-Planer\logs\log-<date>.jsonl` |
 

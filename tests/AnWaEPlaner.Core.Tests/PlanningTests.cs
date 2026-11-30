@@ -169,8 +169,8 @@ public sealed class MaterialListTests
         string material = CsvExport.MaterialList(list);
         string rooms = CsvExport.RoomList(list);
 
-        Assert.StartsWith("Art;Marke;Art.-Nr.;Bez.;Text;Menge;Mein Bestand;Zu bestellen;Einzelpreis (€);", material, StringComparison.Ordinal);
-        Assert.Contains("Einsatz;Busch-Jaeger;02.2CKA002011A6232;20 EUC-914;SCHUKO® Steckdosen-Einsatz mit Steckanschluss alpinweiß;2;0;2;3,88;7,76;2026-11-30;", material, StringComparison.Ordinal);
+        Assert.StartsWith("Art;Marke;Art.-Nr.;Bez.;Text;Menge;Einheit;Mein Bestand;Zu bestellen;Einzelpreis (€);", material, StringComparison.Ordinal);
+        Assert.Contains("Einsatz;Busch-Jaeger;02.2CKA002011A6232;20 EUC-914;SCHUKO® Steckdosen-Einsatz mit Steckanschluss alpinweiß;2;Stk.;0;2;3,88;7,76;2026-11-30;", material, StringComparison.Ordinal);
         Assert.Contains("Flur;1;\"Tür; links\";Feld 1 Abdeckung;Busch-Jaeger;02.2CKA001731A2002;2506-914;", rooms, StringComparison.Ordinal);
         Assert.EndsWith("\r\n", material, StringComparison.Ordinal);
     }

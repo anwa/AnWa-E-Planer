@@ -1,0 +1,105 @@
+{
+  "Source": "DIN 18015-2 (Mindestausstattung) – Werte vom Benutzer aus der Norm einzutragen",
+  "Confirmed": false,
+  "Rows": [
+    {
+      "RoomType": "Wohn-/Schlafraum",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Küche",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Kochnische",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Bad",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "WC",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Hausarbeitsraum",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Flur",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Abstellraum",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Freisitz (Balkon, Terrasse)",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Keller/Boden",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Hobbyraum",
+      "UpToAreaM2": null,
+      "Sockets": null,
+      "LightOutlets": null,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    }
+  ]
+}

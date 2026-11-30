@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
+using System.Windows.Data;
 
 using AnWaEPlaner.Core.Catalog;
 using AnWaEPlaner.Core.Planning;
@@ -30,9 +31,9 @@ public abstract class ObservableObject : INotifyPropertyChanged
 }
 
 /// <summary>
-/// The planning of the project in the main window: rooms, their combinations and the material list. Every change is
-/// written into the <see cref="Project"/> model at once and reported through <see cref="ProjectChanged"/>, so that the
-/// window can save it.
+/// The planning of the project in the main window: floors, rooms, their combinations and equipment, the minimum
+/// equipment check and the material list. Every change is written into the <see cref="Project"/> model at once and
+/// reported through <see cref="ProjectChanged"/>, so that the window can save it.
 /// </summary>
 public sealed class PlanningViewModel : ObservableObject
 {
@@ -42,10 +43,16 @@ public sealed class PlanningViewModel : ObservableObject
     private string _orderTotalText = string.Empty;
     private string _materialHint = string.Empty;
 
-    public PlanningViewModel(Project project, ICatalogStore catalog)
+    public PlanningViewModel(Project project, ICatalogStore catalog, IMinimumEquipmentStore minimum)
     {
         Project = project;
         Catalog = catalog;
+        Minimum = minimum;
+        var view = new ListCollectionView(Rooms);
+        view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(RoomViewModel.Floor)));
+        view.SortDescriptions.Add(new SortDescription(nameof(RoomViewModel.FloorIndex), ListSortDirection.Ascending));
+        view.SortDescriptions.Add(new SortDescription(nameof(RoomViewModel.Order), ListSortDirection.Ascending));
+        RoomsView = view;
         Reload();
     }
 
@@ -53,13 +60,25 @@ public sealed class PlanningViewModel : ObservableObject
 
     public ICatalogStore Catalog { get; }
 
+    public IMinimumEquipmentStore Minimum { get; }
+
     public event EventHandler? ProjectChanged;
 
     public ObservableCollection<RoomViewModel> Rooms { get; } = [];
 
+    /// <summary>The rooms grouped by floor, in the order of the floors.</summary>
+    public ICollectionView RoomsView { get; }
+
+    public ObservableCollection<string> Floors { get; } = [];
+
     public ObservableCollection<MaterialRow> Material { get; } = [];
 
+    public ObservableCollection<EquipmentRow> EquipmentMaterial { get; } = [];
+
     public IReadOnlyList<Article> Frames { get; private set; } = [];
+
+    /// <summary>Room types of the minimum equipment table, with an empty entry for "no type".</summary>
+    public IReadOnlyList<string> RoomTypes { get; private set; } = [];
 
     public RoomViewModel? SelectedRoom
     {
@@ -90,25 +109,33 @@ public sealed class PlanningViewModel : ObservableObject
     /// <summary>The material list of the current planning.</summary>
     public MaterialList BuildMaterialList() => MaterialList.Build(Project, Catalog);
 
-    /// <summary>Rebuilds all rows from the model, for example after the catalog changed.</summary>
+    /// <summary>Rebuilds all rows from the model, for example after the catalog or the minimum table changed.</summary>
     public void Reload()
     {
-        int selected = _selectedRoom is null ? 0 : Rooms.IndexOf(_selectedRoom);
+        Room? selected = _selectedRoom?.Model;
         Frames = [.. Catalog.Articles.Where(a => a.Kind == ArticleKind.Frame)];
+        RoomTypes = [string.Empty, .. Minimum.Table.RoomTypes];
         OnPropertyChanged(nameof(Frames));
+        OnPropertyChanged(nameof(RoomTypes));
+        Floors.Clear();
+        foreach (string floor in Project.Floors)
+        {
+            Floors.Add(floor);
+        }
+
         Rooms.Clear();
         foreach (Room room in Project.Rooms)
         {
             Rooms.Add(new RoomViewModel(room, this));
         }
 
-        SelectedRoom = Rooms.Count == 0 ? null : Rooms[Math.Clamp(selected, 0, Rooms.Count - 1)];
+        SelectedRoom = Rooms.FirstOrDefault(r => r.Model == selected) ?? RoomsView.Cast<RoomViewModel>().FirstOrDefault();
         RefreshMaterial();
     }
 
-    public void AddRoom(string name)
+    public void AddRoom(string name, string floor)
     {
-        var room = new Room { Name = name.Trim() };
+        var room = new Room { Name = name.Trim(), Floor = floor };
         Project.Rooms.Add(room);
         var model = new RoomViewModel(room, this);
         Rooms.Add(model);
@@ -118,12 +145,36 @@ public sealed class PlanningViewModel : ObservableObject
 
     public void RemoveRoom(RoomViewModel room)
     {
-        int index = Rooms.IndexOf(room);
         Project.Rooms.Remove(room.Model);
         Rooms.Remove(room);
-        SelectedRoom = Rooms.Count == 0 ? null : Rooms[Math.Clamp(index, 0, Rooms.Count - 1)];
+        SelectedRoom = RoomsView.Cast<RoomViewModel>().FirstOrDefault();
         Changed();
     }
+
+    /// <summary>Replaces the floors (order and names); rooms of a renamed floor follow it. <paramref name="renames"/> maps old to new names.</summary>
+    public void SetFloors(IReadOnlyList<string> floors, IReadOnlyDictionary<string, string> renames)
+    {
+        foreach (Room room in Project.Rooms)
+        {
+            if (renames.TryGetValue(room.Floor, out string? renamed))
+            {
+                room.Floor = renamed;
+            }
+        }
+
+        Project.Floors = [.. floors];
+        Project.Normalize();
+        Reload();
+        Changed();
+    }
+
+    internal int FloorIndexOf(string floor)
+    {
+        int index = Project.Floors.FindIndex(f => string.Equals(f, floor, StringComparison.CurrentCultureIgnoreCase));
+        return index < 0 ? int.MaxValue : index;
+    }
+
+    internal int OrderOf(Room room) => Project.Rooms.IndexOf(room);
 
     /// <summary>Called by every row after it changed the model.</summary>
     internal void Changed()
@@ -132,6 +183,8 @@ public sealed class PlanningViewModel : ObservableObject
         ProjectChanged?.Invoke(this, EventArgs.Empty);
     }
 
+    internal void RefreshGrouping() => RoomsView.Refresh();
+
     private void RefreshMaterial()
     {
         MaterialList list = BuildMaterialList();
@@ -139,6 +192,12 @@ public sealed class PlanningViewModel : ObservableObject
         foreach (MaterialRow row in list.Rows)
         {
             Material.Add(row);
+        }
+
+        EquipmentMaterial.Clear();
+        foreach (EquipmentRow row in list.Equipment)
+        {
+            EquipmentMaterial.Add(row);
         }
 
         OrderTotalText = list.OrderTotal.ToString("C", s_german);
@@ -158,24 +217,46 @@ public sealed class PlanningViewModel : ObservableObject
     }
 }
 
-/// <summary>A room in the list.</summary>
+/// <summary>A room: its data, combinations, further equipment and minimum equipment check.</summary>
 public sealed class RoomViewModel : ObservableObject
 {
+    private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
+
     private readonly PlanningViewModel _owner;
+    private RoomRequirementResult _requirement = new([], null);
+    private string _areaText;
 
     public RoomViewModel(Room model, PlanningViewModel owner)
     {
         Model = model;
         _owner = owner;
+        _areaText = model.AreaM2?.ToString("0.##", s_german) ?? string.Empty;
         foreach (Combination combination in model.Combinations)
         {
             Combinations.Add(new CombinationViewModel(combination, this, owner));
         }
+
+        foreach (EquipmentItem item in model.Equipment)
+        {
+            Equipment.Add(new EquipmentItemViewModel(item, this));
+        }
+
+        Recheck();
     }
 
     public Room Model { get; }
 
     public ObservableCollection<CombinationViewModel> Combinations { get; } = [];
+
+    public ObservableCollection<EquipmentItemViewModel> Equipment { get; } = [];
+
+    public IReadOnlyList<string> Floors => _owner.Floors;
+
+    public IReadOnlyList<string> RoomTypes => _owner.RoomTypes;
+
+    public int FloorIndex => _owner.FloorIndexOf(Model.Floor);
+
+    public int Order => _owner.OrderOf(Model);
 
     public string Name
     {
@@ -186,11 +267,87 @@ public sealed class RoomViewModel : ObservableObject
             {
                 Model.Name = value;
                 OnPropertyChanged();
-                OnPropertyChanged(nameof(Summary));
                 _owner.Changed();
             }
         }
     }
+
+    public string Floor
+    {
+        get => Model.Floor;
+        set
+        {
+            if (!string.IsNullOrWhiteSpace(value) && Model.Floor != value)
+            {
+                Model.Floor = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(FloorIndex));
+                _owner.RefreshGrouping();
+                _owner.Changed();
+            }
+        }
+    }
+
+    /// <summary>Room type; the empty text stands for "none".</summary>
+    public string RoomType
+    {
+        get => Model.RoomType ?? string.Empty;
+        set
+        {
+            string? type = string.IsNullOrWhiteSpace(value) ? null : value;
+            if (Model.RoomType != type)
+            {
+                Model.RoomType = type;
+                OnPropertyChanged();
+                ContentChanged();
+            }
+        }
+    }
+
+    /// <summary>Floor area as text; an invalid entry is kept as text and not saved.</summary>
+    public string AreaText
+    {
+        get => _areaText;
+        set
+        {
+            if (!SetProperty(ref _areaText, value))
+            {
+                return;
+            }
+
+            double? area = null;
+            if (!string.IsNullOrWhiteSpace(value))
+            {
+                if (!double.TryParse(value.Replace("m²", string.Empty, StringComparison.Ordinal).Trim(), NumberStyles.Number, s_german, out double parsed) || parsed <= 0)
+                {
+                    AreaError = "Fläche als Zahl in m² eingeben, z. B. 14,5";
+                    return;
+                }
+
+                area = Math.Round(parsed, 2);
+            }
+
+            AreaError = null;
+            Model.AreaM2 = area;
+            ContentChanged();
+        }
+    }
+
+    private string? _areaError;
+
+    public string? AreaError
+    {
+        get => _areaError;
+        private set
+        {
+            if (SetProperty(ref _areaError, value))
+            {
+                OnPropertyChanged(nameof(HasAreaError));
+            }
+        }
+    }
+
+    public bool HasAreaError => _areaError is not null;
 
     /// <summary>Number of combinations and their state, for the room list.</summary>
     public string Summary
@@ -200,9 +357,29 @@ public sealed class RoomViewModel : ObservableObject
             int count = Combinations.Count;
             int open = Combinations.Count(c => c.State == CheckState.Error);
             string text = count == 1 ? "1 Kombination" : $"{count} Kombinationen";
+            if (Model.RoomType is not null)
+            {
+                text = $"{Model.RoomType} · {text}";
+            }
+
             return open == 0 ? text : $"{text}, {open} unvollständig";
         }
     }
+
+    public IReadOnlyList<RequirementLine> RequirementLines => _requirement.Lines;
+
+    public RequirementState RequirementState => _requirement.State;
+
+    public string RequirementSummary => _requirement.State switch
+    {
+        RequirementState.Ok => "Erfüllt",
+        RequirementState.Warning => "Unter Mindestausstattung",
+        _ => "Nicht geprüft",
+    };
+
+    public string? RequirementNote => _requirement.Note;
+
+    public bool HasRequirementNote => _requirement.Note is not null;
 
     public void AddCombination()
     {
@@ -219,11 +396,105 @@ public sealed class RoomViewModel : ObservableObject
         ContentChanged();
     }
 
+    public void AddEquipment(EquipmentKind kind)
+    {
+        var item = new EquipmentItem { Kind = kind, Quantity = kind == EquipmentKind.Cable ? 10 : 1 };
+        Model.Equipment.Add(item);
+        Equipment.Add(new EquipmentItemViewModel(item, this));
+        ContentChanged();
+    }
+
+    public void RemoveEquipment(EquipmentItemViewModel item)
+    {
+        Model.Equipment.Remove(item.Model);
+        Equipment.Remove(item);
+        ContentChanged();
+    }
+
     internal void ContentChanged()
     {
+        Recheck();
         OnPropertyChanged(nameof(Summary));
         _owner.Changed();
     }
+
+    private void Recheck()
+    {
+        _requirement = RoomRequirementCheck.Check(Model, _owner.Minimum.Table, _owner.Catalog);
+        OnPropertyChanged(nameof(RequirementLines));
+        OnPropertyChanged(nameof(RequirementState));
+        OnPropertyChanged(nameof(RequirementSummary));
+        OnPropertyChanged(nameof(RequirementNote));
+        OnPropertyChanged(nameof(HasRequirementNote));
+    }
+}
+
+/// <summary>A kind of further equipment with its German name, for selection lists.</summary>
+public sealed record EquipmentKindOption(EquipmentKind Kind, string Text);
+
+/// <summary>A further equipment item of a room.</summary>
+public sealed class EquipmentItemViewModel : ObservableObject
+{
+    private readonly RoomViewModel _room;
+
+    public EquipmentItemViewModel(EquipmentItem model, RoomViewModel room)
+    {
+        Model = model;
+        _room = room;
+    }
+
+    public static IReadOnlyList<EquipmentKindOption> Kinds { get; } =
+        [.. Enum.GetValues<EquipmentKind>().Select(k => new EquipmentKindOption(k, EquipmentItem.KindName(k)))];
+
+    public EquipmentItem Model { get; }
+
+    public RoomViewModel Room => _room;
+
+    public EquipmentKind Kind
+    {
+        get => Model.Kind;
+        set
+        {
+            if (Model.Kind != value)
+            {
+                Model.Kind = value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(Unit));
+                _room.ContentChanged();
+            }
+        }
+    }
+
+    public string Description
+    {
+        get => Model.Description;
+        set
+        {
+            if (Model.Description != value)
+            {
+                Model.Description = value;
+                OnPropertyChanged();
+                _room.ContentChanged();
+            }
+        }
+    }
+
+    /// <summary>Quantity; negative values are not taken over.</summary>
+    public decimal Quantity
+    {
+        get => Model.Quantity;
+        set
+        {
+            if (value >= 0 && Model.Quantity != value)
+            {
+                Model.Quantity = value;
+                OnPropertyChanged();
+                _room.ContentChanged();
+            }
+        }
+    }
+
+    public string Unit => EquipmentItem.UnitOf(Model.Kind);
 }
 
 /// <summary>A frame with its fields.</summary>
