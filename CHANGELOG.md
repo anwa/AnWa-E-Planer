@@ -2,6 +2,12 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.6.0 (2026-11-30)
+
+- New: Order list (title bar, cart icon). The articles to order, quantity minus *Mein Bestand*, grouped by supplier with line and supplier sums; below, the equipment without article still to procure and planned articles that are not in the catalog.
+- New: CSV export of one order list per supplier, with article number and quantity first, and printing of the order list, also as PDF through "Microsoft Print to PDF". A double click on a line opens the product page in the browser. Orders are never sent by the application.
+- New: Every article has a supplier; the shipped articles name Elektro-Wandelt, and the device database edits it.
+
 ## v0.5.0 (2026-11-30)
 
 - New: Distribution board and circuits (title bar). Hager enclosure, RCDs and circuits with MCB, cable type and cable length entered by hand; module use of the enclosure.

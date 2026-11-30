@@ -55,6 +55,7 @@ public sealed class ArticleEditor : ObservableObject
         CompatibilitySource = source.CompatibilitySource ?? string.Empty;
         CompatibilityConfirmed = source.CompatibilityConfirmed;
         Price = source.PriceEur?.ToString("0.00", s_german) ?? string.Empty;
+        Supplier = source.Supplier ?? string.Empty;
         PriceDate = source.PriceDate ?? string.Empty;
         ProductUrl = source.ProductUrl ?? string.Empty;
         ImageUrl = source.ImageUrl ?? string.Empty;
@@ -147,6 +148,8 @@ public sealed class ArticleEditor : ObservableObject
     public bool CompatibilityConfirmed { get; set; }
 
     public string Price { get; set; }
+
+    public string Supplier { get; set; }
 
     public string PriceDate { get; set; }
 
@@ -264,6 +267,7 @@ public sealed class ArticleEditor : ObservableObject
             FitsInserts = IsCover ? [.. InsertChoices.Where(c => c.Selected).Select(c => c.Insert.ArticleNumber)] : [],
             CompatibilitySource = Optional(CompatibilitySource),
             CompatibilityConfirmed = CompatibilityConfirmed,
+            Supplier = Optional(Supplier),
             PriceEur = price,
             PriceDate = Optional(PriceDate),
             ProductUrl = Optional(ProductUrl),

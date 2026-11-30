@@ -4,7 +4,7 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.5.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list; the order list and the installer the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.6.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier; the installer the distribution board and further milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -18,6 +18,7 @@ The user interface is German and uses the AnWa-Soft design (the look and feel of
 - **Distribution board and circuits** (title bar, switch icon): Hager enclosure, RCDs (FI) and circuits with MCB (LS), cable type and cable length entered by hand. Devices and equipment items of the rooms are assigned to circuits. The check names circuits without MCB or RCD, a multi-pole MCB behind a 2-pole RCD, an MCB above the value of the cable table, and more modules than the enclosure has.
 - **Cable table**: cable types with the highest MCB rating for the laying method, entered and confirmed by the user (DIN VDE 0298-4); shipped without values.
 - **Material list**: quantities over all rooms, stock, quantity to order and order value; below, the equipment without article and the device boxes (one per field of the combinations).
+- **Order list** (title bar, cart icon): the articles to order (quantity minus *Mein Bestand*) grouped by supplier with sums, the equipment without article that still has to be procured, and planned articles missing in the catalog. A CSV file per supplier (`Bestellliste <Lieferant>.csv`, article number and quantity first) and printing, also as PDF with "Microsoft Print to PDF". A double click opens the product page. AnWa-E-Planer never sends orders.
 - **CSV export**: `Materialliste.csv` and `Raumliste.csv` (with floor and equipment) for spreadsheets (semicolon, decimal comma, UTF-8).
 
 ## Shipped catalog

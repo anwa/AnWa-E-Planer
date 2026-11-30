@@ -222,7 +222,8 @@ public static class CsvExport
 
     private static string Money(decimal? value) => value?.ToString("0.00", s_german) ?? string.Empty;
 
-    private static void Line(StringBuilder csv, params string[] values)
+    /// <summary>Appends one CSV line with the values escaped.</summary>
+    internal static void Line(StringBuilder csv, params string[] values)
         => csv.AppendJoin(';', values.Select(Escape)).Append("\r\n");
 
     private static string Escape(string value)

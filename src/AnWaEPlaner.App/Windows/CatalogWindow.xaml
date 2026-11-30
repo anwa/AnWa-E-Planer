@@ -137,6 +137,7 @@
                                 </StackPanel>
                                 <TextBox Text="{Binding CompatibilitySource}" materialDesign:HintAssist.Hint="Quelle der Kompatibilität" TextWrapping="Wrap" Style="{StaticResource Input}" />
                                 <CheckBox IsChecked="{Binding CompatibilityConfirmed}" Content="Kompatibilität von mir geprüft" Margin="0,0,0,10" />
+                                <TextBox Text="{Binding Supplier}" materialDesign:HintAssist.Hint="Lieferant" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Price}" materialDesign:HintAssist.Hint="Preis in € (brutto)" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding PriceDate}" materialDesign:HintAssist.Hint="Preisstand (JJJJ-MM-TT)" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding ProductUrl}" materialDesign:HintAssist.Hint="Produktseite (Quelle)" Style="{StaticResource Input}" />
