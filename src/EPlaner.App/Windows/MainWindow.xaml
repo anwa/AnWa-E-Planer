@@ -1,0 +1,48 @@
+<aw:ChromeWindow x:Class="EPlaner.Windows.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 Style="{StaticResource AppWindow}"
+                 Title="E-Planer"
+                 Width="1280"
+                 Height="840"
+                 MinWidth="960"
+                 MinHeight="600"
+                 WindowStartupLocation="CenterScreen">
+
+    <!-- Theme and about in the title bar -->
+    <aw:ChromeWindow.TitleBarContent>
+        <StackPanel Orientation="Horizontal">
+            <Button x:Name="ThemeButton"
+                    Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnThemeClick"
+                    AutomationProperties.Name="Theme">
+                <materialDesign:PackIcon x:Name="ThemeIcon" Kind="ThemeLightDark" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnAboutClick"
+                    ToolTip="About E-Planer"
+                    AutomationProperties.Name="About">
+                <materialDesign:PackIcon Kind="InformationOutline" Width="22" Height="22" />
+            </Button>
+        </StackPanel>
+    </aw:ChromeWindow.TitleBarContent>
+
+    <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,20,24,8">
+                <TextBlock Text="PROJECT" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <StackPanel>
+                        <TextBlock Text="No project open" Style="{StaticResource AnWaSoft.Text.CardTitle}" HorizontalAlignment="Left" />
+                        <TextBlock Text="E-Planer will plan the electrical installation of a house room by room and create the order list of the material."
+                                   Style="{StaticResource AnWaSoft.Text.Muted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </materialDesign:Card>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</aw:ChromeWindow>
