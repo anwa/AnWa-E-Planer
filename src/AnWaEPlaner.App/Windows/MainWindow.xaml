@@ -83,6 +83,13 @@
             <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
         </Style>
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <!-- MaterialDesign computes the height of a floated hint from the hint's own height and does not compute it
+             again when that height changes after the first layout. Rooms with many combinations create their fields in
+             one layout pass, and some hints then stayed on the selected text. A fixed offset does not depend on the
+             layout. -->
+        <Style x:Key="CardCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignFloatingHintComboBox}">
+            <Setter Property="materialDesign:HintAssist.FloatingOffset" Value="0,-13" />
+        </Style>
         <Style x:Key="RequirementChip" TargetType="Border" BasedOn="{StaticResource AnWaSoft.StatusChip}">
             <Setter Property="aw:StatusAssist.Kind" Value="{Binding RequirementState, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
         </Style>
@@ -116,7 +123,7 @@
                               DisplayMemberPath="DisplayName"
                               ToolTip="{Binding Insert.DisplayName}"
                               materialDesign:HintAssist.Hint="Gerät"
-                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                              Style="{StaticResource CardCombo}"
                               Margin="0,6,0,0" />
                     <ComboBox ItemsSource="{Binding Covers}"
                               SelectedItem="{Binding Cover}"
@@ -124,14 +131,14 @@
                               IsEnabled="{Binding CoverEnabled}"
                               ToolTip="{Binding Cover.DisplayName}"
                               materialDesign:HintAssist.Hint="{Binding CoverHint}"
-                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                              Style="{StaticResource CardCombo}"
                               Margin="0,8,0,0" />
                     <ComboBox ItemsSource="{Binding CircuitOptions}"
                               SelectedValuePath="Id"
                               DisplayMemberPath="Name"
                               SelectedValue="{Binding CircuitId}"
                               materialDesign:HintAssist.Hint="Stromkreis"
-                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                              Style="{StaticResource CardCombo}"
                               Margin="0,8,0,0" />
                     <TextBlock Text="{Binding IssueText}"
                                Style="{StaticResource StateText}"
@@ -175,7 +182,7 @@
                                       ToolTip="{Binding Frame.DisplayName}"
                                       Margin="16,0,0,0"
                                       materialDesign:HintAssist.Hint="Rahmen"
-                                      Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+                                      Style="{StaticResource CardCombo}" />
                         </StackPanel>
                     </DockPanel>
                     <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0">

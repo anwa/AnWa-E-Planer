@@ -278,7 +278,12 @@ public sealed class RoomViewModel : ObservableObject
 
     public IReadOnlyList<string> Floors => _owner.Floors;
 
-    public IReadOnlyList<string> RoomTypes => _owner.RoomTypes;
+    /// <summary>
+    /// The room types of the table, plus the type of this room when the table does not have it. Otherwise the selection
+    /// list could not show the saved type and kept showing the type of the room selected before.
+    /// </summary>
+    public IReadOnlyList<string> RoomTypes =>
+        _owner.RoomTypes.Contains(RoomType) ? _owner.RoomTypes : [.. _owner.RoomTypes, RoomType];
 
     public IReadOnlyList<CircuitOption> CircuitOptions => _owner.CircuitOptions;
 
