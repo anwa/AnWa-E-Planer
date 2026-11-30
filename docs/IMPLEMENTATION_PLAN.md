@@ -23,10 +23,14 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] One project file per house in `%LOCALAPPDATA%\AnWa-E-Planer\Projects`, name, address and notes
 - [x] Start dialog with the last and recent projects, another project file and a new project; project switch in the title bar
 
-## M4 – Further room equipment (v0.4.0)
+## M4 – Floors and further room equipment (`feature/room-equipment`, v0.4.0)
 
-- [ ] Floors; further equipment per room (lights, network, other connections) with quantity and position note
-- [ ] Equipment levels or minimum equipment per room type as user-confirmed data with source
+- [x] Floors with order; rooms grouped by floor; room type and floor area
+- [x] Further equipment per room (light outlets, network, TV/SAT, telephone, extra boxes, cables) with quantity and description
+- [x] LAN data outlets with Busch-balance® SI covers in the device database
+- [x] Minimum equipment per room type after DIN 18015-2 as user-entered and user-confirmed table; check per room
+- [x] Device boxes (one per field) and equipment without article in the material list and the CSV export
+- [ ] Values of DIN 18015-2 entered and confirmed by the user
 
 ## M5 – Circuits and distribution board (v0.5.0)
 

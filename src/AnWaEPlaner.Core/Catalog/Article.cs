@@ -13,6 +13,21 @@ public enum ArticleKind
     Cover,
 }
 
+/// <summary>What an insert provides; used to count the equipment of a room.</summary>
+public enum DeviceFunction
+{
+    Other,
+
+    /// <summary>Socket outlet (Steckdose).</summary>
+    Socket,
+
+    /// <summary>Switch or push-button.</summary>
+    Switch,
+
+    /// <summary>Data outlet (LAN, RJ45).</summary>
+    Data,
+}
+
 /// <summary>
 /// One article of the catalog. Technical values, prices and compatibility come from manufacturer or supplier data;
 /// a value that is not known stays null.
@@ -44,6 +59,12 @@ public sealed class Article
 
     /// <summary>Number of gangs of a frame; null for other kinds.</summary>
     public int? Gangs { get; set; }
+
+    /// <summary>What an insert provides; <see cref="DeviceFunction.Other"/> for frames, covers and unknown inserts.</summary>
+    public DeviceFunction Function { get; set; }
+
+    /// <summary>Number of outlets of an insert (for example 2 for a double data outlet); null counts as 1.</summary>
+    public int? Outlets { get; set; }
 
     /// <summary>True for an insert that brings its own cover (for example a socket insert with central plate).</summary>
     public bool IncludesCover { get; set; }
@@ -98,6 +119,8 @@ public sealed class Article
         Kind = Kind,
         DesignLine = DesignLine,
         Gangs = Gangs,
+        Function = Function,
+        Outlets = Outlets,
         IncludesCover = IncludesCover,
         FitsInserts = [.. FitsInserts],
         CompatibilitySource = CompatibilitySource,
@@ -126,6 +149,11 @@ public sealed class Article
         if (Kind == ArticleKind.Frame && Gangs is not (>= 1 and <= 10))
         {
             problems.Add("Ein Rahmen braucht 1 bis 10 Felder.");
+        }
+
+        if (Outlets is < 1)
+        {
+            problems.Add("Die Anzahl der Anschlüsse muss mindestens 1 sein.");
         }
 
         if (PriceEur is < 0)

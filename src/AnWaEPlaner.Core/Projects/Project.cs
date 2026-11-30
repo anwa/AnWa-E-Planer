@@ -9,8 +9,11 @@ namespace AnWaEPlaner.Core.Projects;
 /// <summary>The planning of one house: its rooms.</summary>
 public sealed class Project
 {
-    /// <summary>Schema version this application writes; newer files are not opened.</summary>
-    public const int CurrentSchemaVersion = 1;
+    /// <summary>Schema version this application writes; newer files are not opened. 2: floors, room data and equipment.</summary>
+    public const int CurrentSchemaVersion = 2;
+
+    /// <summary>Floor that rooms of schema 1, which had no floors, are put on.</summary>
+    public const string DefaultFloor = "Erdgeschoss";
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
@@ -26,7 +29,46 @@ public sealed class Project
 
     public DateTime? ModifiedAt { get; set; }
 
+    /// <summary>Floors in their order from bottom to top, for example Keller, Erdgeschoss, Obergeschoss.</summary>
+    public List<string> Floors { get; set; } = [DefaultFloor];
+
+    /// <summary>All rooms; <see cref="Room.Floor"/> names the floor, the order within a floor is the list order.</summary>
     public List<Room> Rooms { get; set; } = [];
+
+    /// <summary>
+    /// Completes a project after loading: missing lists are created, schema 1 gets the default floor, and a room on an
+    /// unknown floor is put on that floor's name, which is added to <see cref="Floors"/>.
+    /// </summary>
+    public void Normalize()
+    {
+        Rooms ??= [];
+        Floors = [.. (Floors ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.CurrentCultureIgnoreCase)];
+        if (Floors.Count == 0)
+        {
+            Floors.Add(DefaultFloor);
+        }
+
+        foreach (Room room in Rooms)
+        {
+            room.Combinations ??= [];
+            room.Equipment ??= [];
+            foreach (Combination combination in room.Combinations)
+            {
+                combination.Fields ??= [];
+            }
+
+            if (string.IsNullOrWhiteSpace(room.Floor))
+            {
+                room.Floor = Floors[0];
+            }
+            else if (!Floors.Contains(room.Floor, StringComparer.CurrentCultureIgnoreCase))
+            {
+                Floors.Add(room.Floor);
+            }
+        }
+
+        SchemaVersion = CurrentSchemaVersion;
+    }
 
     /// <summary>Summary of the project for project lists.</summary>
     public ProjectInfo Info(string path) => new(path, Name, Address, ModifiedAt ?? File.GetLastWriteTime(path), Rooms.Count);
@@ -35,12 +77,75 @@ public sealed class Project
 /// <summary>A project in a project list.</summary>
 public sealed record ProjectInfo(string Path, string Name, string? Address, DateTime ModifiedAt, int RoomCount);
 
-/// <summary>A room with its switch combinations.</summary>
+/// <summary>A room with its switch combinations and further equipment.</summary>
 public sealed class Room
 {
     public string Name { get; set; } = string.Empty;
 
+    /// <summary>Name of the floor (one of <see cref="Project.Floors"/>).</summary>
+    public string Floor { get; set; } = string.Empty;
+
+    /// <summary>Room type of the minimum equipment table, for example "Küche"; null when not chosen.</summary>
+    public string? RoomType { get; set; }
+
+    /// <summary>Floor area in square metres, when known.</summary>
+    public double? AreaM2 { get; set; }
+
     public List<Combination> Combinations { get; set; } = [];
+
+    /// <summary>Equipment that is not a switch combination: light outlets, TV, telephone, boxes, cables.</summary>
+    public List<EquipmentItem> Equipment { get; set; } = [];
+}
+
+/// <summary>Kind of a further equipment item.</summary>
+public enum EquipmentKind
+{
+    /// <summary>Light outlet in the ceiling or wall (Leuchtenauslass).</summary>
+    LightOutlet,
+
+    /// <summary>Data outlet that is not planned as a switch combination.</summary>
+    Network,
+
+    /// <summary>TV/SAT outlet.</summary>
+    Tv,
+
+    /// <summary>Telephone outlet.</summary>
+    Telephone,
+
+    /// <summary>Flush-mounted box (UP-Dose) in addition to the device boxes of the combinations.</summary>
+    FlushBox,
+
+    /// <summary>Cable, in metres.</summary>
+    Cable,
+
+    Other,
+}
+
+/// <summary>A further equipment item of a room, without catalog article.</summary>
+public sealed class EquipmentItem
+{
+    public EquipmentKind Kind { get; set; }
+
+    /// <summary>What exactly, for example "Deckenauslass Esstisch" or "NYM-J 3×1,5".</summary>
+    public string Description { get; set; } = string.Empty;
+
+    /// <summary>Quantity in pieces, for cables in metres.</summary>
+    public decimal Quantity { get; set; } = 1;
+
+    /// <summary>German name of a kind.</summary>
+    public static string KindName(EquipmentKind kind) => kind switch
+    {
+        EquipmentKind.LightOutlet => "Leuchtenauslass",
+        EquipmentKind.Network => "Netzwerkanschluss",
+        EquipmentKind.Tv => "TV/SAT-Anschluss",
+        EquipmentKind.Telephone => "Telefonanschluss",
+        EquipmentKind.FlushBox => "UP-Dose",
+        EquipmentKind.Cable => "Kabel",
+        _ => "Sonstiges",
+    };
+
+    /// <summary>Unit of a kind: metres for cables, pieces otherwise.</summary>
+    public static string UnitOf(EquipmentKind kind) => kind == EquipmentKind.Cable ? "m" : "Stk.";
 }
 
 /// <summary>
@@ -141,16 +246,7 @@ public sealed class ProjectService : IProjectService
                 throw new InvalidDataException($"Das Projekt wurde mit einer neueren Version gespeichert (Schema {project.SchemaVersion}).");
             }
 
-            project.Rooms ??= [];
-            foreach (Room room in project.Rooms)
-            {
-                room.Combinations ??= [];
-                foreach (Combination combination in room.Combinations)
-                {
-                    combination.Fields ??= [];
-                }
-            }
-
+            project.Normalize();
             return project;
         }
         catch (Exception ex) when (ex is JsonException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or FileNotFoundException or DirectoryNotFoundException)

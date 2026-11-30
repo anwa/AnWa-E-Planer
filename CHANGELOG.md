@@ -2,6 +2,15 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.4.0 (2026-11-30)
+
+- New: Floors. Rooms are grouped by floor in the room list; floors are added, renamed, ordered and deleted in the dialog **Geschosse…**. Projects of earlier versions put all rooms on the floor "Erdgeschoss".
+- New: Room type and floor area per room.
+- New: Further equipment per room: light outlets, network outlets, TV/SAT, telephone, extra flush-mounted boxes and cables (metres), without article and price.
+- New: Minimum equipment after DIN 18015-2. A table per room type (and optionally floor area) with the minimum numbers of sockets, light outlets, data, TV/SAT and telephone outlets, entered and confirmed by the user; every room shows planned against required. The shipped table lists the room types without values.
+- New: LAN data outlets in the device database: Wandelt NET1U and NET2U (RJ45 Cat. 6a) with the Busch-balance® SI covers Zentralscheibe UAE 1803-914 and 1803-02-914 (compatibility from the supplier's product bundles, not confirmed).
+- New: The material list shows the equipment without article and the device boxes, one per field of the combinations; the CSV files contain them, and the room list contains the floor.
+
 ## v0.3.0 (2026-11-30)
 
 - New: Several projects, one file per house in `%LOCALAPPDATA%\AnWa-E-Planer\Projects`. The project dialog at start offers the last project, the recent projects, another project file and a new project; closing it ends the application.

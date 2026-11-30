@@ -29,14 +29,16 @@ public partial class MainWindow : ChromeWindow
     private readonly ThemeService _theme;
     private readonly ICatalogStore _catalog;
     private readonly IProjectService _projects;
+    private readonly IMinimumEquipmentStore _minimum;
     private readonly DispatcherTimer _saveTimer;
     private PlanningViewModel? _planning;
     private string? _projectPath;
     private bool _saveFailedReported;
 
     public MainWindow(ILogger<MainWindow> logger, ISettingsService settings, ILogFilePathProvider logPaths, ThemeService theme,
-        ICatalogStore catalog, IProjectService projects)
+        ICatalogStore catalog, IProjectService projects, IMinimumEquipmentStore minimum)
     {
+        _minimum = minimum;
         _logger = logger;
         _settings = settings;
         _logPaths = logPaths;
@@ -54,6 +56,8 @@ public partial class MainWindow : ChromeWindow
 
         _catalog.Changed += OnCatalogChanged;
         Closed += (_, _) => _catalog.Changed -= OnCatalogChanged;
+        _minimum.Changed += OnCatalogChanged;
+        Closed += (_, _) => _minimum.Changed -= OnCatalogChanged;
         Loaded += (_, _) => ShowCatalogIssues();
 
         _theme.EffectiveThemeChanged += OnEffectiveThemeChanged;
@@ -72,7 +76,7 @@ public partial class MainWindow : ChromeWindow
 
         _projectPath = path;
         _saveFailedReported = false;
-        _planning = new PlanningViewModel(project, _catalog);
+        _planning = new PlanningViewModel(project, _catalog, _minimum);
         _planning.ProjectChanged += OnProjectChanged;
         DataContext = _planning;
         UpdateTitle();
@@ -156,7 +160,8 @@ public partial class MainWindow : ChromeWindow
             name = $"Raum {_planning.Rooms.Count + 1}";
         }
 
-        _planning.AddRoom(name);
+        string floor = NewRoomFloorBox.SelectedItem as string ?? _planning.SelectedRoom?.Floor ?? _planning.Project.Floors[0];
+        _planning.AddRoom(name, floor);
         NewRoomBox.Clear();
         NewRoomBox.Focus();
     }
@@ -179,6 +184,36 @@ public partial class MainWindow : ChromeWindow
 
     private void OnAddCombinationClick(object sender, RoutedEventArgs e) => _planning?.SelectedRoom?.AddCombination();
 
+    private void OnAddEquipmentClick(object sender, RoutedEventArgs e)
+    {
+        if (NewEquipmentKindBox.SelectedValue is EquipmentKind kind)
+        {
+            _planning?.SelectedRoom?.AddEquipment(kind);
+        }
+    }
+
+    private void OnRemoveEquipmentClick(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.DataContext is EquipmentItemViewModel item)
+        {
+            item.Room.RemoveEquipment(item);
+        }
+    }
+
+    private void OnFloorsClick(object sender, RoutedEventArgs e)
+    {
+        if (_planning is null)
+        {
+            return;
+        }
+
+        var window = new FloorsWindow(_planning.Project) { Owner = this };
+        if (window.ShowDialog() == true)
+        {
+            _planning.SetFloors(window.Floors, window.Renames);
+        }
+    }
+
     private void OnRemoveCombinationClick(object sender, RoutedEventArgs e)
     {
         if ((sender as FrameworkElement)?.DataContext is CombinationViewModel combination
@@ -195,6 +230,12 @@ public partial class MainWindow : ChromeWindow
     private void OnCatalogClick(object sender, RoutedEventArgs e)
     {
         var window = new CatalogWindow(_catalog) { Owner = this };
+        window.ShowDialog();
+    }
+
+    private void OnMinimumClick(object sender, RoutedEventArgs e)
+    {
+        var window = new MinimumEquipmentWindow(_minimum) { Owner = this };
         window.ShowDialog();
     }
 

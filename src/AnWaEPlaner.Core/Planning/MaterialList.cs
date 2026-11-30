@@ -30,19 +30,29 @@ public sealed record MaterialRow(
     public string Brand => Article?.Brand ?? string.Empty;
 }
 
-/// <summary>One line of the room list: a part of a combination.</summary>
-public sealed record RoomListRow(string Room, string Location, int Combination, string Part, string ArticleNumber, Article? Article);
+/// <summary>Equipment without catalog article, summed over all rooms by kind and description.</summary>
+public sealed record EquipmentRow(string KindText, string Description, decimal Quantity, string Unit);
+
+/// <summary>One line of the room list: a part of a combination or an equipment item.</summary>
+public sealed record RoomListRow(string Floor, string Room, string Location, int Combination, string Part, string ArticleNumber, Article? Article, string? Text = null, decimal Quantity = 1, string Unit = "Stk.");
 
 /// <summary>The material of a project. This class owns the counting; the GUI and the CSV export use it.</summary>
 public sealed class MaterialList
 {
-    private MaterialList(IReadOnlyList<MaterialRow> rows, IReadOnlyList<RoomListRow> roomRows)
+    /// <summary>Text of the derived device boxes in the equipment rows.</summary>
+    public const string DeviceBoxText = "Gerätedose UP (1 je Feld, aus den Kombinationen abgeleitet)";
+
+    private MaterialList(IReadOnlyList<MaterialRow> rows, IReadOnlyList<EquipmentRow> equipment, IReadOnlyList<RoomListRow> roomRows)
     {
         Rows = rows;
+        Equipment = equipment;
         RoomRows = roomRows;
     }
 
     public IReadOnlyList<MaterialRow> Rows { get; }
+
+    /// <summary>Equipment without article: the device boxes of the combinations and the further equipment of the rooms.</summary>
+    public IReadOnlyList<EquipmentRow> Equipment { get; }
 
     public IReadOnlyList<RoomListRow> RoomRows { get; }
 
@@ -52,45 +62,75 @@ public sealed class MaterialList
     /// <summary>Articles to order whose price is unknown.</summary>
     public int MissingPrices => Rows.Count(r => r.ToOrder > 0 && r.UnitPrice is null);
 
-    /// <summary>Counts frames, inserts and covers of all combinations of all rooms.</summary>
+    /// <summary>Counts frames, inserts and covers of all combinations and the further equipment of all rooms.</summary>
     public static MaterialList Build(Project project, ICatalogStore catalog)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(catalog);
         var counts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var equipment = new Dictionary<(EquipmentKind Kind, string Description), decimal>();
         var roomRows = new List<RoomListRow>();
+        int deviceBoxes = 0;
 
-        void Add(string? number, string room, string location, int index, string part)
+        // Rooms in the order of the floors, then in their list order.
+        IEnumerable<Room> rooms = project.Rooms.OrderBy(r => FloorIndex(project, r.Floor));
+        foreach (Room room in rooms)
         {
-            if (number is null)
+            void Add(string? number, string location, int index, string part)
             {
-                return;
+                if (number is null)
+                {
+                    return;
+                }
+
+                counts[number] = counts.GetValueOrDefault(number) + 1;
+                roomRows.Add(new RoomListRow(room.Floor, room.Name, location, index, part, number, catalog.Find(number)));
             }
 
-            counts[number] = counts.GetValueOrDefault(number) + 1;
-            roomRows.Add(new RoomListRow(room, location, index, part, number, catalog.Find(number)));
-        }
-
-        foreach (Room room in project.Rooms)
-        {
             for (int c = 0; c < room.Combinations.Count; c++)
             {
                 Combination combination = room.Combinations[c];
-                Add(combination.FrameArticleNumber, room.Name, combination.Location, c + 1, "Rahmen");
+                Add(combination.FrameArticleNumber, combination.Location, c + 1, "Rahmen");
+                deviceBoxes += combination.Fields.Count;
                 for (int f = 0; f < combination.Fields.Count; f++)
                 {
-                    Add(combination.Fields[f].InsertArticleNumber, room.Name, combination.Location, c + 1, $"Feld {f + 1} Gerät");
-                    Add(combination.Fields[f].CoverArticleNumber, room.Name, combination.Location, c + 1, $"Feld {f + 1} Abdeckung");
+                    Add(combination.Fields[f].InsertArticleNumber, combination.Location, c + 1, $"Feld {f + 1} Gerät");
+                    Add(combination.Fields[f].CoverArticleNumber, combination.Location, c + 1, $"Feld {f + 1} Abdeckung");
                 }
             }
+
+            foreach (EquipmentItem item in room.Equipment.Where(e => e.Quantity > 0))
+            {
+                string description = item.Description.Trim();
+                equipment[(item.Kind, description)] = equipment.GetValueOrDefault((item.Kind, description)) + item.Quantity;
+                roomRows.Add(new RoomListRow(room.Floor, room.Name, string.Empty, 0, EquipmentItem.KindName(item.Kind), string.Empty, null,
+                    description, item.Quantity, EquipmentItem.UnitOf(item.Kind)));
+            }
         }
+
+        List<EquipmentRow> equipmentRows = [];
+        if (deviceBoxes > 0)
+        {
+            equipmentRows.Add(new EquipmentRow(EquipmentItem.KindName(EquipmentKind.FlushBox), DeviceBoxText, deviceBoxes, "Stk."));
+        }
+
+        equipmentRows.AddRange(equipment
+            .OrderBy(e => e.Key.Kind)
+            .ThenBy(e => e.Key.Description, StringComparer.CurrentCulture)
+            .Select(e => new EquipmentRow(EquipmentItem.KindName(e.Key.Kind), e.Key.Description, e.Value, EquipmentItem.UnitOf(e.Key.Kind))));
 
         List<MaterialRow> rows = [.. counts
             .Select(c => new MaterialRow(c.Key, catalog.Find(c.Key), c.Value, catalog.StockOf(c.Key)))
             .OrderBy(r => r.Article?.Kind ?? ArticleKind.Cover)
             .ThenBy(r => r.Article?.Gangs ?? 0)
             .ThenBy(r => r.Type, StringComparer.CurrentCulture)];
-        return new MaterialList(rows, roomRows);
+        return new MaterialList(rows, equipmentRows, roomRows);
+    }
+
+    private static int FloorIndex(Project project, string floor)
+    {
+        int index = project.Floors.FindIndex(f => string.Equals(f, floor, StringComparison.CurrentCultureIgnoreCase));
+        return index < 0 ? int.MaxValue : index;
     }
 }
 
@@ -101,17 +141,23 @@ public static class CsvExport
 {
     private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
 
-    /// <summary>Material list with stock and quantity to order.</summary>
+    /// <summary>Material list with stock and quantity to order; equipment without article follows without price.</summary>
     public static string MaterialList(MaterialList list)
     {
         ArgumentNullException.ThrowIfNull(list);
         var csv = new StringBuilder();
-        Line(csv, "Art", "Marke", "Art.-Nr.", "Bez.", "Text", "Menge", "Mein Bestand", "Zu bestellen", "Einzelpreis (€)", "Summe Bestellung (€)", "Preisstand", "Quelle");
+        Line(csv, "Art", "Marke", "Art.-Nr.", "Bez.", "Text", "Menge", "Einheit", "Mein Bestand", "Zu bestellen", "Einzelpreis (€)", "Summe Bestellung (€)", "Preisstand", "Quelle");
         foreach (MaterialRow row in list.Rows)
         {
             Line(csv, row.KindText, row.Brand, row.ArticleNumber, row.Type, row.Name,
-                Number(row.Quantity), Number(row.Stock), Number(row.ToOrder),
+                Number(row.Quantity), "Stk.", Number(row.Stock), Number(row.ToOrder),
                 Money(row.UnitPrice), Money(row.OrderTotal), row.Article?.PriceDate ?? string.Empty, row.Article?.ProductUrl ?? string.Empty);
+        }
+
+        foreach (EquipmentRow row in list.Equipment)
+        {
+            Line(csv, row.KindText, string.Empty, string.Empty, string.Empty, row.Description,
+                Quantity(row.Quantity), row.Unit, string.Empty, Quantity(row.Quantity), string.Empty, string.Empty, string.Empty, string.Empty);
         }
 
         return csv.ToString();
@@ -122,11 +168,13 @@ public static class CsvExport
     {
         ArgumentNullException.ThrowIfNull(list);
         var csv = new StringBuilder();
-        Line(csv, "Raum", "Kombination", "Position", "Teil", "Marke", "Art.-Nr.", "Bez.", "Text");
+        Line(csv, "Geschoss", "Raum", "Kombination", "Position", "Teil", "Marke", "Art.-Nr.", "Bez.", "Text", "Menge", "Einheit");
         foreach (RoomListRow row in list.RoomRows)
         {
-            Line(csv, row.Room, Number(row.Combination), row.Location, row.Part, row.Article?.Brand ?? string.Empty,
-                row.ArticleNumber, row.Article?.Type ?? string.Empty, row.Article?.Name ?? "nicht im Katalog");
+            bool isArticle = row.ArticleNumber.Length > 0;
+            Line(csv, row.Floor, row.Room, row.Combination > 0 ? Number(row.Combination) : string.Empty, row.Location, row.Part,
+                row.Article?.Brand ?? string.Empty, row.ArticleNumber, row.Article?.Type ?? string.Empty,
+                isArticle ? row.Article?.Name ?? "nicht im Katalog" : row.Text ?? string.Empty, Quantity(row.Quantity), row.Unit);
         }
 
         return csv.ToString();
@@ -136,6 +184,8 @@ public static class CsvExport
     public static void Write(string path, string content) => File.WriteAllText(path, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
 
     private static string Number(int value) => value.ToString(s_german);
+
+    private static string Quantity(decimal value) => value.ToString("0.##", s_german);
 
     private static string Money(decimal? value) => value?.ToString("0.00", s_german) ?? string.Empty;
 

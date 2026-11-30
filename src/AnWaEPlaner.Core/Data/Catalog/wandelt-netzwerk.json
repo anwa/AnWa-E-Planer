@@ -1,0 +1,34 @@
+{
+  "Source": "Elektro-Wandelt, Netzwerk-Anschlussdosen der Eigenmarke Wandelt, als Produkt-Bundle zu den Busch-balance® SI Zentralscheiben UAE angeboten (Preise brutto inkl. 19 % MwSt.)",
+  "RetrievedOn": "2026-11-30",
+  "Articles": [
+    {
+      "ArticleNumber": "EW.NET1U",
+      "Brand": "Wandelt",
+      "Type": "NET1U",
+      "Name": "Netzwerk Anschlussdose RJ45 Cat. 6a iso geschirmt 1 Steckbuchse",
+      "Ean": "4012386864851",
+      "Kind": "Insert",
+      "Function": "Data",
+      "Outlets": 1,
+      "PriceEur": 9.98,
+      "PriceDate": "2026-11-30",
+      "ProductUrl": "https://www.elektro-wandelt.de/NET1U-Netzwerk-Anschlussdose-RJ45-Cat-6a-geschirmt-1-Steckbuchse.html",
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/ew.net1u.jpg"
+    },
+    {
+      "ArticleNumber": "EW.NET2U",
+      "Brand": "Wandelt",
+      "Type": "NET2U",
+      "Name": "Netzwerk Anschlussdose RJ45 Cat. 6a iso geschirmt 2 Steckbuchsen",
+      "Ean": "4012386864844",
+      "Kind": "Insert",
+      "Function": "Data",
+      "Outlets": 2,
+      "PriceEur": 11.98,
+      "PriceDate": "2026-11-30",
+      "ProductUrl": "https://www.elektro-wandelt.de/NET2U-Netzwerk-Anschlussdose-RJ45-Cat-6a-geschirmt-2-Steckbuchsen.html",
+      "ImageUrl": "https://www.elektro-wandelt.de/out/pictures/generated/product/1/265_265_100/ew.net2u.jpg"
+    }
+  ]
+}

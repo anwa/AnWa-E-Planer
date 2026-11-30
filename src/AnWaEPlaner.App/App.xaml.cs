@@ -6,6 +6,7 @@ using System.Windows.Markup;
 using AnWaEPlaner.Core;
 using AnWaEPlaner.Core.Catalog;
 using AnWaEPlaner.Core.Logging;
+using AnWaEPlaner.Core.Planning;
 using AnWaEPlaner.Core.Projects;
 using AnWaEPlaner.Core.Services;
 using AnWaEPlaner.Services;
@@ -56,6 +57,7 @@ public partial class App : Application
         builder.Services.AddSingleton<ICatalogLocation, CatalogLocation>();
         builder.Services.AddSingleton<ICatalogStore, CatalogStore>();
         builder.Services.AddSingleton<IProjectService, ProjectService>();
+        builder.Services.AddSingleton<IMinimumEquipmentStore, MinimumEquipmentStore>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddTransient<MainWindow>();
 
@@ -76,6 +78,7 @@ public partial class App : Application
 
         // The catalog is loaded before the main window; problems are shown by the main window.
         _host.Services.GetRequiredService<ICatalogStore>().Load();
+        _host.Services.GetRequiredService<IMinimumEquipmentStore>().Load();
 
         _host.Services.GetRequiredService<ILogger<App>>().LogInformation("AnWa-E-Planer started. Version {Version}", AppVersion.Current);
 
