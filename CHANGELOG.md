@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.2 (2026-11-30)
+
+- Fixed: Started at the end of the setup ("AnWa-E-Planer starten"), the project dialog opened behind the setup and other windows and had no taskbar button, so the application seemed not to start. The project dialog at start now has a taskbar button and comes to the front.
+
 ## v0.8.1 (2026-11-30)
 
 - Fixed: The cable length of a circuit could only be entered when the click hit the narrow input field exactly; a click elsewhere in the cell selected the cell, and the typed digits were lost. The length is now an ordinary table column: click the cell and type.
