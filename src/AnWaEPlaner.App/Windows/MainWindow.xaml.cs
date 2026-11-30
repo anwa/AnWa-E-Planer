@@ -415,10 +415,38 @@ public partial class MainWindow : ChromeWindow
     private void OnSwitchProjectClick(object sender, RoutedEventArgs e)
     {
         FlushPendingSave();
-        if (StartProjectWindow.Choose(this, _projects, _settings, _logger) is { } chosen)
+        if (StartProjectWindow.Choose(this, _projects, _settings, _logger, ((App)Application.Current).ShowDataTransfer) is { } chosen)
         {
             OpenProject(chosen.Path, chosen.Project);
         }
+    }
+
+    /// <summary>
+    /// Exports or imports the data. Pending changes are saved first; after an import the open project is loaded again
+    /// from its file, which the import may have replaced.
+    /// </summary>
+    private void OnDataTransferClick(object sender, RoutedEventArgs e)
+    {
+        FlushPendingSave();
+        if (!((App)Application.Current).ShowDataTransfer(this))
+        {
+            return;
+        }
+
+        if (_projectPath is not null && File.Exists(_projectPath))
+        {
+            try
+            {
+                OpenProject(_projectPath, _projects.Load(_projectPath));
+                return;
+            }
+            catch (IOException ex)
+            {
+                _logger.LogError(ex, "The project {Path} could not be loaded again after the import.", _projectPath);
+            }
+        }
+
+        OnSwitchProjectClick(sender, e);
     }
 
     private void OnProjectInfoClick(object sender, RoutedEventArgs e)

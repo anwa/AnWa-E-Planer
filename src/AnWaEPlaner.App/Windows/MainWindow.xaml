@@ -52,6 +52,12 @@
                 <materialDesign:PackIcon Kind="CartOutline" Width="22" Height="22" />
             </Button>
             <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnDataTransferClick"
+                    ToolTip="Daten exportieren und importieren: Stammdaten und Projekte für einen anderen PC"
+                    AutomationProperties.Name="Daten exportieren und importieren">
+                <materialDesign:PackIcon Kind="SwapHorizontal" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
                     Click="OnExportClick"
                     ToolTip="Materialliste und Raumliste als CSV exportieren"
                     AutomationProperties.Name="CSV-Export">

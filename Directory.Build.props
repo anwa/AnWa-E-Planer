@@ -1,7 +1,7 @@
 <Project>
   <!-- Single version source of the application (x.y.z, without "v"). -->
   <PropertyGroup>
-    <Version>0.8.5</Version>
+    <Version>0.8.6</Version>
   </PropertyGroup>
 
   <PropertyGroup>

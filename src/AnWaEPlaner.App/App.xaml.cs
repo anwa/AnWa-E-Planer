@@ -59,6 +59,7 @@ public partial class App : Application
         builder.Services.AddSingleton<IProjectService, ProjectService>();
         builder.Services.AddSingleton<IMinimumEquipmentStore, MinimumEquipmentStore>();
         builder.Services.AddSingleton<ICableTableStore, CableTableStore>();
+        builder.Services.AddSingleton<DataTransfer>();
         builder.Services.AddSingleton<ThemeService>();
         builder.Services.AddTransient<MainWindow>();
 
@@ -87,7 +88,7 @@ public partial class App : Application
         // The project dialog comes first; closing it ends the application.
         ShutdownMode = ShutdownMode.OnExplicitShutdown;
         if (StartProjectWindow.Choose(null, _host.Services.GetRequiredService<IProjectService>(), _host.Services.GetRequiredService<ISettingsService>(),
-                _host.Services.GetRequiredService<ILogger<App>>()) is not { } chosen)
+                _host.Services.GetRequiredService<ILogger<App>>(), ShowDataTransfer) is not { } chosen)
         {
             Shutdown();
             return;
@@ -98,6 +99,19 @@ public partial class App : Application
         MainWindow = main;
         ShutdownMode = ShutdownMode.OnMainWindowClose;
         main.Show();
+    }
+
+    /// <summary>Shows the export and import of the data; true when data were imported.</summary>
+    internal bool ShowDataTransfer(Window owner)
+    {
+        IServiceProvider services = _host!.Services;
+        var window = new DataTransferWindow(services.GetRequiredService<DataTransfer>(), services.GetRequiredService<ICatalogStore>(),
+            services.GetRequiredService<IMinimumEquipmentStore>(), services.GetRequiredService<ICableTableStore>(), services.GetRequiredService<ILogger<App>>())
+        {
+            Owner = owner,
+        };
+        window.ShowDialog();
+        return window.Imported;
     }
 
     protected override void OnExit(ExitEventArgs e)

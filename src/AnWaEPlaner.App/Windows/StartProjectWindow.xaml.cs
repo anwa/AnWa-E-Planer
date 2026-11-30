@@ -22,13 +22,32 @@ public sealed record ChosenProject(string Path, Project Project);
 public partial class StartProjectWindow : ChromeWindow
 {
     private readonly IProjectService _projects;
+    private readonly ISettingsService _settings;
     private readonly ILogger _logger;
+    private readonly Func<Window, bool>? _importData;
 
-    private StartProjectWindow(IProjectService projects, ISettingsService settings, ILogger logger)
+    private StartProjectWindow(IProjectService projects, ISettingsService settings, ILogger logger, Func<Window, bool>? importData)
     {
         _projects = projects;
+        _settings = settings;
         _logger = logger;
+        _importData = importData;
         InitializeComponent();
+        DataButton.Visibility = importData is null ? Visibility.Collapsed : Visibility.Visible;
+        FillList();
+        Loaded += (_, _) =>
+        {
+            if (RecentList.ItemContainerGenerator.ContainerFromIndex(0) is UIElement first)
+            {
+                first.Focus();
+            }
+        };
+    }
+
+    private void FillList()
+    {
+        ISettingsService settings = _settings;
+        IProjectService projects = _projects;
 
         // The recent projects that still exist; without any, the most recently changed projects of the folder.
         List<ProjectInfo> recent = [.. settings.Load().RecentProjects.Where(File.Exists).Select(TryInfo).OfType<ProjectInfo>()];
@@ -41,21 +60,14 @@ public partial class StartProjectWindow : ChromeWindow
         RecentList.SelectedIndex = recent.Count > 0 ? 0 : -1;
         EmptyText.Visibility = recent.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         OpenButton.IsEnabled = recent.Count > 0;
-        Loaded += (_, _) =>
-        {
-            if (RecentList.ItemContainerGenerator.ContainerFromIndex(0) is UIElement first)
-            {
-                first.Focus();
-            }
-        };
     }
 
     public ChosenProject? Result { get; private set; }
 
     /// <summary>Shows the dialog; null when it was cancelled. Without owner it is the start dialog of the application.</summary>
-    public static ChosenProject? Choose(Window? owner, IProjectService projects, ISettingsService settings, ILogger logger)
+    public static ChosenProject? Choose(Window? owner, IProjectService projects, ISettingsService settings, ILogger logger, Func<Window, bool>? importData = null)
     {
-        var window = new StartProjectWindow(projects, settings, logger);
+        var window = new StartProjectWindow(projects, settings, logger, importData);
         if (owner is not null)
         {
             window.Owner = owner;
@@ -128,6 +140,15 @@ public partial class StartProjectWindow : ChromeWindow
         if (dialog.ShowDialog(this) == true)
         {
             Open(dialog.FileName);
+        }
+    }
+
+    /// <summary>Exports or imports the data, for example on a new PC before the first project is opened.</summary>
+    private void OnDataClick(object sender, RoutedEventArgs e)
+    {
+        if (_importData?.Invoke(this) == true)
+        {
+            FillList();
         }
     }
 
