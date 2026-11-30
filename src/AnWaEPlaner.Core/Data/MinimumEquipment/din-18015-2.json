@@ -1,36 +1,81 @@
 {
-  "Source": "DIN 18015-2 (Mindestausstattung) – Werte vom Benutzer aus der Norm einzutragen",
+  "Source": "DIN 18015-2:2021-10, Tabelle Steckdosen, Anschlüsse und Schaltstellen (Abschnitt 4.5.2), Auszug nach elektrofachkraft.de (WEKA, \"Elektrosicherheit in der Praxis\"): https://www.elektrofachkraft.de/sicheres-arbeiten/beleuchtungsschaltungen-in-mehrparteienwohnanlagen, gelesen 2026-11-30. Steckdosen = \"Steckdosen allgemein\" + \"Steckdosen für IuK/RuK\". Nicht abgebildet: Küche zusätzlich 2 Steckdosen je 1,20 m Arbeitsfläche sowie Anschlüsse für Kühlgerät, Dunstabzug und Elektroherd; Fußnoten der Tabelle (u. a. zu Wohnzimmer über 20 m² und Esszimmer) nicht wiedergegeben. Raumarten ohne Werte stehen im Auszug nicht; \"Sonstiger Raum\": Räume, die nicht in der Tabelle stehen, mindestens 1 Beleuchtungsanschluss und 1 Steckdose (laut Artikel). Vom Benutzer mit der Norm abzugleichen.",
   "Confirmed": false,
   "Rows": [
     {
-      "RoomType": "Wohn-/Schlafraum",
-      "UpToAreaM2": null,
-      "Sockets": null,
-      "LightOutlets": null,
-      "Data": null,
-      "Tv": null,
-      "Telephone": null
-    },
-    {
       "RoomType": "Küche",
       "UpToAreaM2": null,
-      "Sockets": null,
-      "LightOutlets": null,
+      "Sockets": 4,
+      "LightOutlets": 2,
       "Data": null,
       "Tv": null,
       "Telephone": null
     },
     {
-      "RoomType": "Kochnische",
+      "RoomType": "Wohnzimmer",
+      "UpToAreaM2": 20,
+      "Sockets": 7,
+      "LightOutlets": 1,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Wohnzimmer",
       "UpToAreaM2": null,
-      "Sockets": null,
-      "LightOutlets": null,
+      "Sockets": 10,
+      "LightOutlets": 2,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Esszimmer",
+      "UpToAreaM2": 16,
+      "Sockets": 6,
+      "LightOutlets": 1,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Schlaf-/Kinder-/Gästezimmer",
+      "UpToAreaM2": 16,
+      "Sockets": 8,
+      "LightOutlets": 1,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Schlaf-/Kinder-/Gästezimmer",
+      "UpToAreaM2": null,
+      "Sockets": 10,
+      "LightOutlets": 2,
       "Data": null,
       "Tv": null,
       "Telephone": null
     },
     {
       "RoomType": "Bad",
+      "UpToAreaM2": null,
+      "Sockets": 2,
+      "LightOutlets": 2,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Sonstiger Raum",
+      "UpToAreaM2": null,
+      "Sockets": 1,
+      "LightOutlets": 1,
+      "Data": null,
+      "Tv": null,
+      "Telephone": null
+    },
+    {
+      "RoomType": "Kochnische",
       "UpToAreaM2": null,
       "Sockets": null,
       "LightOutlets": null,

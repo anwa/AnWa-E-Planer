@@ -51,6 +51,8 @@ public sealed class ArticleEditor : ObservableObject
         Characteristic = source.Characteristic ?? string.Empty;
         ResidualCurrent = source.ResidualCurrentMa?.ToString(s_german) ?? string.Empty;
         RcdType = source.RcdType ?? string.Empty;
+        CableType = source.CableType ?? string.Empty;
+        PackageQuantity = source.PackageQuantity?.ToString("0.##", s_german) ?? string.Empty;
         IncludesCover = source.IncludesCover;
         CompatibilitySource = source.CompatibilitySource ?? string.Empty;
         CompatibilityConfirmed = source.CompatibilityConfirmed;
@@ -95,6 +97,8 @@ public sealed class ArticleEditor : ObservableObject
                 OnPropertyChanged(nameof(IsRailDevice));
                 OnPropertyChanged(nameof(IsRcd));
                 OnPropertyChanged(nameof(IsMcb));
+                OnPropertyChanged(nameof(IsCable));
+                OnPropertyChanged(nameof(HasPackage));
             }
         }
     }
@@ -112,6 +116,14 @@ public sealed class ArticleEditor : ObservableObject
     public bool IsRcd => Kind == ArticleKind.Rcd;
 
     public bool IsMcb => Kind == ArticleKind.Mcb;
+
+    public bool IsCable => Kind == ArticleKind.Cable;
+
+    public bool HasPackage => Kind is ArticleKind.Box or ArticleKind.Cable;
+
+    public string CableType { get; set; }
+
+    public string PackageQuantity { get; set; }
 
     public string Modules { get; set; }
 
@@ -228,6 +240,19 @@ public sealed class ArticleEditor : ObservableObject
             }
         }
 
+        decimal? package = null;
+        if (HasPackage && !string.IsNullOrWhiteSpace(PackageQuantity))
+        {
+            if (decimal.TryParse(PackageQuantity, NumberStyles.Number, s_german, out decimal value))
+            {
+                package = value;
+            }
+            else
+            {
+                problems.Add("Die Packungsgröße ist keine Zahl.");
+            }
+        }
+
         decimal? price = null;
         if (!string.IsNullOrWhiteSpace(Price))
         {
@@ -263,6 +288,8 @@ public sealed class ArticleEditor : ObservableObject
             Characteristic = IsMcb ? Optional(Characteristic) : null,
             ResidualCurrentMa = residual,
             RcdType = IsRcd ? Optional(RcdType) : null,
+            CableType = IsCable ? Optional(CableType) : null,
+            PackageQuantity = package,
             IncludesCover = IsInsert && IncludesCover,
             FitsInserts = IsCover ? [.. InsertChoices.Where(c => c.Selected).Select(c => c.Insert.ArticleNumber)] : [],
             CompatibilitySource = Optional(CompatibilitySource),

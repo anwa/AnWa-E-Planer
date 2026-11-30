@@ -123,6 +123,10 @@
                                     <TextBox Text="{Binding ResidualCurrent}" materialDesign:HintAssist.Hint="Bemessungsfehlerstrom in mA" Style="{StaticResource Input}" />
                                     <TextBox Text="{Binding RcdType}" materialDesign:HintAssist.Hint="FI-Typ (A, F, B)" Style="{StaticResource Input}" />
                                 </StackPanel>
+                                <TextBox Text="{Binding CableType}" materialDesign:HintAssist.Hint="Kabeltyp wie in der Kabeltabelle, z. B. NYM-J 3×1,5"
+                                         Visibility="{Binding IsCable, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding PackageQuantity}" materialDesign:HintAssist.Hint="Packungsgröße (Stück je Pack bzw. Meter je Ring, 1 = Meterware)"
+                                         Visibility="{Binding HasPackage, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
                                 <CheckBox IsChecked="{Binding IncludesCover}" Content="Bringt die Abdeckung mit (z. B. Steckdose)" Margin="0,4,0,10"
                                           Visibility="{Binding IsInsert, Converter={StaticResource BoolToVisibility}}" />
                                 <StackPanel Visibility="{Binding IsCover, Converter={StaticResource BoolToVisibility}}" Margin="0,4,0,10">

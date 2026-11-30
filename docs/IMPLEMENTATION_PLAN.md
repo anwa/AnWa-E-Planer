@@ -30,7 +30,8 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] LAN data outlets with Busch-balance® SI covers in the device database
 - [x] Minimum equipment per room type after DIN 18015-2 as user-entered and user-confirmed table; check per room
 - [x] Device boxes (one per field) and equipment without article in the material list and the CSV export
-- [ ] Values of DIN 18015-2 entered and confirmed by the user
+- [x] Values of DIN 18015-2:2021-10 from a cited source shipped as not confirmed (v0.8.0)
+- [ ] Values of DIN 18015-2 confirmed by the user; room types without values in the source (Flur, WC, Hausarbeitsraum, ...) filled in from the standard
 
 ## M5 – Circuits and distribution board (`feature/circuits`, v0.5.0)
 
@@ -41,11 +42,11 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [ ] Values of the cable table entered and confirmed by the user
 - [ ] Cable lengths estimated from rooms and floors (decided later)
 
-## M6 – Catalog and material list (v0.6.0)
+## M6 – Catalog and material list (`feature/boxes-cables-din`, v0.8.0)
 
 - [x] Article catalog (manufacturer, article number, price, source) from supplier data, own entries in the per-user folder (v0.2.0)
 - [x] Material list derived from the planning, with quantities per article and missing articles shown as missing (v0.2.0)
-- [ ] Units and further article kinds for the equipment of M4 and M5 (boxes, cables, protective devices)
+- [x] Boxes and cables as articles with package size; whole packs and the cheapest rings in the material list (v0.8.0)
 
 ## M7 – Order list and export (`feature/order-list`, v0.6.0)
 

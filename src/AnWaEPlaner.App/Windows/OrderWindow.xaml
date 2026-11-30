@@ -59,6 +59,7 @@
                                                 <DataGridTextColumn Header="Menge" Binding="{Binding Quantity}" Width="80" />
                                                 <DataGridTextColumn Header="Bez." Binding="{Binding Type}" Width="140" />
                                                 <DataGridTextColumn Header="Text" Binding="{Binding Name}" Width="*" />
+                                                <DataGridTextColumn Header="Hinweis" Binding="{Binding Note}" Width="200" />
                                                 <DataGridTextColumn Header="Einzelpreis" Binding="{Binding UnitPrice, StringFormat=C, TargetNullValue=–}" Width="110" />
                                                 <DataGridTextColumn Header="Summe" Binding="{Binding Total, StringFormat=C, TargetNullValue=–}" Width="110" />
                                             </DataGrid.Columns>

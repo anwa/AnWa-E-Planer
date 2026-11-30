@@ -468,6 +468,13 @@
                                 <TextBlock Text="Bestellwert (abzüglich Bestand)" Style="{StaticResource AnWaSoft.Text.Muted}" VerticalAlignment="Center" />
                             </DockPanel>
                             <TextBlock Text="{Binding MaterialHint}" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <ComboBox ItemsSource="{Binding Boxes}"
+                                      SelectedItem="{Binding DeviceBox}"
+                                      DisplayMemberPath="DisplayName"
+                                      ToolTip="{Binding DeviceBox.DisplayName}"
+                                      Margin="0,8,0,0"
+                                      materialDesign:HintAssist.Hint="Gerätedose (1 je Feld, zusätzliche UP-Dosen)"
+                                      Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
                             <Button Style="{StaticResource MaterialDesignOutlinedButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnExportClick">
                                 <StackPanel Orientation="Horizontal">
                                     <materialDesign:PackIcon Kind="FileDelimitedOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
@@ -491,7 +498,13 @@
                                     <DataGridTextColumn Header="Bez." Binding="{Binding Type}" Width="*" MinWidth="140">
                                         <DataGridTextColumn.CellStyle>
                                             <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
-                                                <Setter Property="ToolTip" Value="{Binding Name}" />
+                                                <Setter Property="ToolTip">
+                                                    <Setter.Value>
+                                                        <TextBlock>
+                                                            <Run Text="{Binding Name, Mode=OneWay}" /><LineBreak /><Run Text="{Binding Note, Mode=OneWay}" />
+                                                        </TextBlock>
+                                                    </Setter.Value>
+                                                </Setter>
                                             </Style>
                                         </DataGridTextColumn.CellStyle>
                                     </DataGridTextColumn>

@@ -4,7 +4,7 @@ using System.Text;
 namespace AnWaEPlaner.Core.Planning;
 
 /// <summary>One line of an order: an article and the quantity not covered by the stock.</summary>
-public sealed record OrderLine(string ArticleNumber, string Brand, string Type, string Name, int Quantity, decimal? UnitPrice, string? PriceDate, string? ProductUrl)
+public sealed record OrderLine(string ArticleNumber, string Brand, string Type, string Name, int Quantity, decimal? UnitPrice, string? PriceDate, string? ProductUrl, string? Note = null)
 {
     public decimal? Total => UnitPrice * Quantity;
 }
@@ -55,7 +55,7 @@ public sealed class OrderList
             .GroupBy(r => string.IsNullOrWhiteSpace(r.Article!.Supplier) ? NoSupplier : r.Article.Supplier.Trim(), StringComparer.CurrentCultureIgnoreCase)
             .OrderBy(g => g.Key == NoSupplier ? 1 : 0)
             .ThenBy(g => g.Key, StringComparer.CurrentCulture)
-            .Select(g => new SupplierOrder(g.Key, [.. g.Select(r => new OrderLine(r.ArticleNumber, r.Brand, r.Type, r.Name, r.ToOrder, r.UnitPrice, r.Article!.PriceDate, r.Article.ProductUrl))]))];
+            .Select(g => new SupplierOrder(g.Key, [.. g.Select(r => new OrderLine(r.ArticleNumber, r.Brand, r.Type, r.Name, r.ToOrder, r.UnitPrice, r.Article!.PriceDate, r.Article.ProductUrl, r.Note))]))];
         return new OrderList(suppliers, material.Equipment, [.. material.Rows.Where(r => r.Article is null)]);
     }
 
@@ -64,12 +64,12 @@ public sealed class OrderList
     {
         ArgumentNullException.ThrowIfNull(order);
         var csv = new StringBuilder();
-        CsvExport.Line(csv, "Art.-Nr.", "Menge", "Marke", "Bez.", "Text", "Einzelpreis (€)", "Summe (€)", "Preisstand", "Produktseite");
+        CsvExport.Line(csv, "Art.-Nr.", "Menge", "Marke", "Bez.", "Text", "Einzelpreis (€)", "Summe (€)", "Preisstand", "Produktseite", "Hinweis");
         foreach (OrderLine line in order.Lines)
         {
             CsvExport.Line(csv, line.ArticleNumber, line.Quantity.ToString(s_german), line.Brand, line.Type, line.Name,
                 line.UnitPrice?.ToString("0.00", s_german) ?? string.Empty, line.Total?.ToString("0.00", s_german) ?? string.Empty,
-                line.PriceDate ?? string.Empty, line.ProductUrl ?? string.Empty);
+                line.PriceDate ?? string.Empty, line.ProductUrl ?? string.Empty, line.Note ?? string.Empty);
         }
 
         return csv.ToString();

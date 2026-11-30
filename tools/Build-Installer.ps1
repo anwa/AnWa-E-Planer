@@ -51,7 +51,7 @@ dotnet publish $appProject -c $Configuration -r win-x64 --self-contained true -p
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)." }
 
 foreach ($required in 'AnWa-E-Planer.exe', 'appsettings.json', 'Data\Catalog\busch-jaeger-balance-si.json', 'Data\Catalog\hager-verteiler.json',
-    'Data\Catalog\wandelt-netzwerk.json', 'Data\MinimumEquipment\din-18015-2.json', 'Data\Cables\cables.json') {
+    'Data\Catalog\wandelt-netzwerk.json', 'Data\Catalog\installationsmaterial.json', 'Data\MinimumEquipment\din-18015-2.json', 'Data\Cables\cables.json') {
     if (-not (Test-Path -LiteralPath (Join-Path $publishDir $required))) {
         throw "The publish output is missing $required."
     }

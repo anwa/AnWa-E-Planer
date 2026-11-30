@@ -153,9 +153,9 @@ public sealed class MaterialListTests
         Assert.Equal(2, socket.Quantity);
         Assert.Equal(1, socket.ToOrder);
         Assert.Equal(3.88m, socket.OrderTotal);
-        Assert.Equal(5, list.Rows.Count);
-        // 3.18 + 1.88 + 5.98 + 2.38 + 1 × 3.88
-        Assert.Equal(17.30m, list.OrderTotal);
+        Assert.Equal(6, list.Rows.Count);
+        // 3.18 + 1.88 + 5.98 + 2.38 + 1 × 3.88 + one pack of 25 device boxes 7.18
+        Assert.Equal(24.48m, list.OrderTotal);
         Assert.Equal(6, list.RoomRows.Count);
         Assert.Equal(ArticleKind.Frame, list.Rows[0].Article!.Kind);
     }
