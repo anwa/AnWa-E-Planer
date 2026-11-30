@@ -18,14 +18,22 @@
         <Style x:Key="Input" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignFloatingHintTextBox}">
             <Setter Property="Margin" Value="0,0,0,10" />
         </Style>
+        <!-- Selection list of the values already in the catalog; a new value can be typed. -->
+        <Style x:Key="EditableCombo" TargetType="ComboBox" BasedOn="{StaticResource MaterialDesignFloatingHintComboBox}">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
     </aw:ChromeWindow.Resources>
 
     <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
         <Grid Margin="24,20,24,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="400" />
+                <ColumnDefinition x:Name="ArticlesColumn" Width="950*" MinWidth="420" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition x:Name="DetailsColumn" Width="400*" MinWidth="320" />
             </Grid.ColumnDefinitions>
+            <GridSplitter Grid.Column="1" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Cursor="SizeWE" Focusable="False"
+                          ToolTip="Breite ziehen" />
 
             <!-- Article list -->
             <DockPanel Grid.Column="0">
@@ -74,7 +82,7 @@
             </DockPanel>
 
             <!-- Details -->
-            <DockPanel Grid.Column="1" Margin="16,0,0,0">
+            <DockPanel Grid.Column="2">
                 <TextBlock DockPanel.Dock="Top" Text="DETAILS" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
                 <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
                     <DockPanel x:Name="EditorPanel">
@@ -102,12 +110,14 @@
                                           materialDesign:HintAssist.Hint="Art"
                                           Style="{StaticResource MaterialDesignFloatingHintComboBox}"
                                           Margin="0,0,0,10" />
-                                <TextBox Text="{Binding Brand}" materialDesign:HintAssist.Hint="Marke" Style="{StaticResource Input}" />
+                                <ComboBox IsEditable="True" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Brands}"
+                                          materialDesign:HintAssist.Hint="Marke" Style="{StaticResource EditableCombo}" />
                                 <TextBox Text="{Binding ArticleNumber}" IsEnabled="{Binding CanEditNumber}" materialDesign:HintAssist.Hint="Art.-Nr." Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Type}" materialDesign:HintAssist.Hint="Bez. (Typ)" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Name}" materialDesign:HintAssist.Hint="Text" TextWrapping="Wrap" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Ean}" materialDesign:HintAssist.Hint="EAN" Style="{StaticResource Input}" />
-                                <TextBox Text="{Binding DesignLine}" materialDesign:HintAssist.Hint="Serie (sichtbares Teil, z. B. Busch-balance SI)" Style="{StaticResource Input}" />
+                                <ComboBox IsEditable="True" Text="{Binding DesignLine, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding DesignLines}"
+                                          materialDesign:HintAssist.Hint="Serie (sichtbares Teil, z. B. Busch-balance SI)" Style="{StaticResource EditableCombo}" />
                                 <TextBox Text="{Binding Gangs}" materialDesign:HintAssist.Hint="Anzahl Felder"
                                          Visibility="{Binding IsFrame, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Modules}" materialDesign:HintAssist.Hint="Teilungseinheiten (TE) gesamt"
@@ -117,14 +127,17 @@
                                     <TextBox Text="{Binding Poles}" materialDesign:HintAssist.Hint="Polzahl" Style="{StaticResource Input}" />
                                     <TextBox Text="{Binding RatedCurrent}" materialDesign:HintAssist.Hint="Nennstrom in A" Style="{StaticResource Input}" />
                                 </StackPanel>
-                                <TextBox Text="{Binding Characteristic}" materialDesign:HintAssist.Hint="Auslösecharakteristik (B, C)"
-                                         Visibility="{Binding IsMcb, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <ComboBox IsEditable="True" Text="{Binding Characteristic, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Characteristics}"
+                                          materialDesign:HintAssist.Hint="Auslösecharakteristik (B, C)"
+                                         Visibility="{Binding IsMcb, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource EditableCombo}" />
                                 <StackPanel Visibility="{Binding IsRcd, Converter={StaticResource BoolToVisibility}}">
                                     <TextBox Text="{Binding ResidualCurrent}" materialDesign:HintAssist.Hint="Bemessungsfehlerstrom in mA" Style="{StaticResource Input}" />
-                                    <TextBox Text="{Binding RcdType}" materialDesign:HintAssist.Hint="FI-Typ (A, F, B)" Style="{StaticResource Input}" />
+                                    <ComboBox IsEditable="True" Text="{Binding RcdType, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding RcdTypes}"
+                                          materialDesign:HintAssist.Hint="FI-Typ (A, F, B)" Style="{StaticResource EditableCombo}" />
                                 </StackPanel>
-                                <TextBox Text="{Binding CableType}" materialDesign:HintAssist.Hint="Kabeltyp wie in der Kabeltabelle, z. B. NYM-J 3×1,5"
-                                         Visibility="{Binding IsCable, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <ComboBox IsEditable="True" Text="{Binding CableType, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding CableTypes}"
+                                          materialDesign:HintAssist.Hint="Kabeltyp wie in der Kabeltabelle, z. B. NYM-J 3×1,5"
+                                         Visibility="{Binding IsCable, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource EditableCombo}" />
                                 <TextBox Text="{Binding PackageQuantity}" materialDesign:HintAssist.Hint="Packungsgröße (Stück je Pack bzw. Meter je Ring, 1 = Meterware)"
                                          Visibility="{Binding HasPackage, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
                                 <CheckBox IsChecked="{Binding IncludesCover}" Content="Bringt die Abdeckung mit (z. B. Steckdose)" Margin="0,4,0,10"
@@ -141,9 +154,11 @@
                                 </StackPanel>
                                 <TextBox Text="{Binding CompatibilitySource}" materialDesign:HintAssist.Hint="Quelle der Kompatibilität" TextWrapping="Wrap" Style="{StaticResource Input}" />
                                 <CheckBox IsChecked="{Binding CompatibilityConfirmed}" Content="Kompatibilität von mir geprüft" Margin="0,0,0,10" />
-                                <TextBox Text="{Binding Supplier}" materialDesign:HintAssist.Hint="Lieferant" Style="{StaticResource Input}" />
+                                <ComboBox IsEditable="True" Text="{Binding Supplier, UpdateSourceTrigger=PropertyChanged}" ItemsSource="{Binding Suppliers}"
+                                          materialDesign:HintAssist.Hint="Lieferant" Style="{StaticResource EditableCombo}" />
                                 <TextBox Text="{Binding Price}" materialDesign:HintAssist.Hint="Preis in € (brutto)" Style="{StaticResource Input}" />
-                                <TextBox Text="{Binding PriceDate}" materialDesign:HintAssist.Hint="Preisstand (JJJJ-MM-TT)" Style="{StaticResource Input}" />
+                                <DatePicker SelectedDate="{Binding PriceDate}" materialDesign:HintAssist.Hint="Preisstand"
+                                            Style="{StaticResource MaterialDesignFloatingHintDatePicker}" Margin="0,0,0,10" />
                                 <TextBox Text="{Binding ProductUrl}" materialDesign:HintAssist.Hint="Produktseite (Quelle)" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding ImageUrl, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Produktbild (Adresse)" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Stock}" materialDesign:HintAssist.Hint="Mein Bestand" Style="{StaticResource Input}" />

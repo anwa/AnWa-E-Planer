@@ -2,6 +2,9 @@ using System.Windows;
 using System.Windows.Controls;
 
 using AnWaEPlaner.Core.Catalog;
+using AnWaEPlaner.Core.Planning;
+using AnWaEPlaner.Core.Services;
+using AnWaEPlaner.Services;
 using AnWaEPlaner.ViewModels;
 
 using AnWaSoft.Design.Wpf.Controls;
@@ -19,12 +22,15 @@ public sealed record CatalogRow(Article Article, int Stock)
 public partial class CatalogWindow : ChromeWindow
 {
     private readonly ICatalogStore _catalog;
+    private readonly ICableTableStore _cables;
     private ArticleEditor? _editor;
 
-    public CatalogWindow(ICatalogStore catalog)
+    public CatalogWindow(ICatalogStore catalog, ISettingsService settings, ICableTableStore cables)
     {
         _catalog = catalog;
+        _cables = cables;
         InitializeComponent();
+        PaneLayout.Attach(this, settings, "Catalog", ArticlesColumn, DetailsColumn);
         SourceText.Text = "Mitgelieferte Daten: Elektro-Wandelt, Serie Busch-balance® SI, Preise brutto mit Preisstand. "
             + "Kompatibilitäten stammen aus Produkttexten und Produkt-Bundles des Händlers und gelten erst als bestätigt, wenn du sie geprüft hast.";
         Refresh(null);
@@ -50,7 +56,7 @@ public partial class CatalogWindow : ChromeWindow
 
     private void Edit(Article? article)
     {
-        _editor = new ArticleEditor(article, _catalog.Articles, article is null ? 0 : _catalog.StockOf(article.ArticleNumber));
+        _editor = new ArticleEditor(article, _catalog.Articles, article is null ? 0 : _catalog.StockOf(article.ArticleNumber), _cables.Table.CableTypes);
         EditorPanel.DataContext = _editor;
         DeleteButton.IsEnabled = article is { IsOwn: true };
     }

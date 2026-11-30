@@ -81,3 +81,5 @@ dotnet format --verify-no-changes
 - Material Design 3 through MaterialDesignThemes and the AnWa-Soft design library; light and dark mode are both fully usable (readable text, sufficient contrast, visible focus states).
 - Network or other blocking work never runs on the UI thread.
 - Visual verification of the GUI (layout, light/dark mode) is done by the user unless the agent actually started the application and inspected it; never claim GUI verification that was not performed.
+- The agent's GUI test runs set the environment variable `ANWA_E_PLANER_DATA` to a folder in its scratchpad with its own test project, so that they never open, change or depend on the user's projects and settings in `%LOCALAPPDATA%\AnWa-E-Planer`, also while the user's installed application is running.
+- Resizable panes are star-sized grid columns with a `GridSplitter`; `PaneLayout` saves their widths in the settings.

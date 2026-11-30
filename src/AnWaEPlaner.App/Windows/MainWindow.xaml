@@ -205,11 +205,20 @@
                    Text="AnWa-E-Planer ist eine Planungshilfe und ersetzt nicht die Planung, Installation und Abnahme durch eine Elektrofachkraft." />
 
         <Grid Margin="24,20,24,8">
+            <!-- Rooms | room | material; the splitters change the widths, which are saved. -->
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="260" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="500" />
+                <ColumnDefinition x:Name="RoomsColumn" Width="260*" MinWidth="200" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition x:Name="RoomColumn" Width="600*" MinWidth="420" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition x:Name="MaterialColumn" Width="500*" MinWidth="320" />
             </Grid.ColumnDefinitions>
+            <GridSplitter Grid.Column="1" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Cursor="SizeWE" Focusable="False"
+                          ToolTip="Breite ziehen" />
+            <GridSplitter Grid.Column="3" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Cursor="SizeWE" Focusable="False"
+                          ToolTip="Breite ziehen" />
 
             <!-- Rooms, grouped by floor -->
             <DockPanel Grid.Column="0">
@@ -280,7 +289,7 @@
             </DockPanel>
 
             <!-- The selected room -->
-            <DockPanel Grid.Column="1" Margin="16,0">
+            <DockPanel Grid.Column="2">
                 <TextBlock DockPanel.Dock="Top" Text="RAUM" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
                 <Grid>
                     <materialDesign:Card VerticalAlignment="Top">
@@ -458,7 +467,7 @@
             </DockPanel>
 
             <!-- Material list -->
-            <DockPanel Grid.Column="2">
+            <DockPanel Grid.Column="4">
                 <TextBlock DockPanel.Dock="Top" Text="MATERIAL" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
                 <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
                     <DockPanel>

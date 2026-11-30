@@ -65,6 +65,8 @@ public partial class MainWindow : ChromeWindow
         _theme.EffectiveThemeChanged += OnEffectiveThemeChanged;
         Closed += (_, _) => _theme.EffectiveThemeChanged -= OnEffectiveThemeChanged;
         UpdateThemeButton();
+
+        PaneLayout.Attach(this, settings, "Main", RoomsColumn, RoomColumn, MaterialColumn);
     }
 
     /// <summary>Shows a project; the previous one is saved first. Called before the window is shown and on a switch.</summary>
@@ -231,7 +233,7 @@ public partial class MainWindow : ChromeWindow
 
     private void OnCatalogClick(object sender, RoutedEventArgs e)
     {
-        var window = new CatalogWindow(_catalog) { Owner = this };
+        var window = new CatalogWindow(_catalog, _settings, _cables) { Owner = this };
         window.ShowDialog();
     }
 
@@ -244,7 +246,7 @@ public partial class MainWindow : ChromeWindow
 
         var board = new BoardViewModel(_planning.Project, _catalog, _cables);
         board.Changed += OnProjectChanged;
-        var window = new BoardWindow(board, _cables) { Owner = this };
+        var window = new BoardWindow(board, _cables, _settings) { Owner = this };
         window.ShowDialog();
         board.Changed -= OnProjectChanged;
 
