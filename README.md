@@ -4,7 +4,7 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.1 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.2 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 

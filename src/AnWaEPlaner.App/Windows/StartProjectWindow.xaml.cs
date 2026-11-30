@@ -64,7 +64,16 @@ public partial class StartProjectWindow : ChromeWindow
         }
         else
         {
+            // At start there is no main window yet: the dialog needs its own taskbar button, and it brings itself to the
+            // front once, also when another process (for example the setup) started the application.
             window.CancelButton.Content = "Beenden";
+            window.ShowInTaskbar = true;
+            window.Topmost = true;
+            window.ContentRendered += (_, _) =>
+            {
+                window.Activate();
+                window.Topmost = false;
+            };
         }
 
         return window.ShowDialog() == true ? window.Result : null;
