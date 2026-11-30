@@ -2,6 +2,14 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.2.0 (2026-11-30)
+
+- New: Rooms with switch combinations. A combination is a frame with one field per gang; each field holds a device insert and a cover, unless the insert brings its own cover (sockets).
+- New: Compatibility check. The cover list offers only covers that fit the insert and the design line of the frame; every combination and field shows missing parts, unfitting covers and unconfirmed compatibility.
+- New: Device database with shipped Busch-Jaeger Busch-balance® SI articles from Elektro-Wandelt (frames 1- to 4-fach, socket 20 EUC-914, switch inserts 2000/6 US, 2000/5 US, 2000/6/6 US-101, 2000/7 US, 2000/6 USK, rockers 2506-914, 2505-914, 1789-914) with article number, type, text, EAN, product image, price and price date. Entries can be changed and own articles added; the stock (*Mein Bestand*) is stored per article.
+- New: Material list with stock, quantity to order and order value; CSV export of the material list and the room list.
+- Changed: The user interface is German only; the language no longer follows Windows.
+
 ## v0.1.0 (2026-11-30)
 
 - New: Application frame in the AnWa-Soft design: main window with title bar, theme toggle (system, light, dark) and About window.

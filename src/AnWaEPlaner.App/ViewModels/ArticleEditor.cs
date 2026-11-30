@@ -1,0 +1,208 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Text.Json;
+
+using AnWaEPlaner.Core.Catalog;
+using AnWaEPlaner.Core.Services;
+
+namespace AnWaEPlaner.ViewModels;
+
+/// <summary>A kind with its German name, for the selection list.</summary>
+public sealed record KindOption(ArticleKind Kind, string Text);
+
+/// <summary>An insert in the compatibility list of a cover.</summary>
+public sealed class InsertChoice(Article insert, bool selected) : ObservableObject
+{
+    private bool _selected = selected;
+
+    public Article Insert { get; } = insert;
+
+    public bool Selected
+    {
+        get => _selected;
+        set => SetProperty(ref _selected, value);
+    }
+}
+
+/// <summary>Editable copy of an article for the catalog window; values are text until they are saved.</summary>
+public sealed class ArticleEditor : ObservableObject
+{
+    private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
+
+    private readonly Article? _original;
+    private ArticleKind _kind;
+
+    public ArticleEditor(Article? original, IReadOnlyList<Article> catalog, int stock)
+    {
+        _original = original;
+        Article source = original ?? new Article { Brand = "Busch-Jaeger", DesignLine = "Busch-balance SI", Kind = ArticleKind.Insert };
+        _kind = source.Kind;
+        ArticleNumber = source.ArticleNumber;
+        Brand = source.Brand;
+        Type = source.Type;
+        Name = source.Name;
+        Ean = source.Ean ?? string.Empty;
+        DesignLine = source.DesignLine ?? string.Empty;
+        Gangs = source.Gangs?.ToString(s_german) ?? string.Empty;
+        IncludesCover = source.IncludesCover;
+        CompatibilitySource = source.CompatibilitySource ?? string.Empty;
+        CompatibilityConfirmed = source.CompatibilityConfirmed;
+        Price = source.PriceEur?.ToString("0.00", s_german) ?? string.Empty;
+        PriceDate = source.PriceDate ?? string.Empty;
+        ProductUrl = source.ProductUrl ?? string.Empty;
+        ImageUrl = source.ImageUrl ?? string.Empty;
+        Stock = stock.ToString(s_german);
+        foreach (Article insert in catalog.Where(a => a.Kind == ArticleKind.Insert && !a.IncludesCover))
+        {
+            InsertChoices.Add(new InsertChoice(insert, source.FitsInserts.Contains(insert.ArticleNumber, StringComparer.OrdinalIgnoreCase)));
+        }
+    }
+
+    public static IReadOnlyList<KindOption> Kinds { get; } =
+        [.. new[] { ArticleKind.Frame, ArticleKind.Insert, ArticleKind.Cover }.Select(k => new KindOption(k, Article.KindName(k)))];
+
+    public bool IsNew => _original is null;
+
+    /// <summary>The article number is the key; it can be entered only for a new entry.</summary>
+    public bool CanEditNumber => IsNew;
+
+    public string Origin => _original switch
+    {
+        null => "Neuer eigener Eintrag",
+        { IsOwn: true } => "Eigener Eintrag",
+        _ => "Mitgelieferter Eintrag – Änderungen werden als eigener Eintrag gespeichert",
+    };
+
+    public ArticleKind Kind
+    {
+        get => _kind;
+        set
+        {
+            if (SetProperty(ref _kind, value))
+            {
+                OnPropertyChanged(nameof(IsFrame));
+                OnPropertyChanged(nameof(IsInsert));
+                OnPropertyChanged(nameof(IsCover));
+            }
+        }
+    }
+
+    public bool IsFrame => Kind == ArticleKind.Frame;
+
+    public bool IsInsert => Kind == ArticleKind.Insert;
+
+    public bool IsCover => Kind == ArticleKind.Cover;
+
+    public string ArticleNumber { get; set; }
+
+    public string Brand { get; set; }
+
+    public string Type { get; set; }
+
+    public string Name { get; set; }
+
+    public string Ean { get; set; }
+
+    public string DesignLine { get; set; }
+
+    public string Gangs { get; set; }
+
+    public bool IncludesCover { get; set; }
+
+    public string CompatibilitySource { get; set; }
+
+    public bool CompatibilityConfirmed { get; set; }
+
+    public string Price { get; set; }
+
+    public string PriceDate { get; set; }
+
+    public string ProductUrl { get; set; }
+
+    private string _imageUrl = string.Empty;
+
+    public string ImageUrl
+    {
+        get => _imageUrl;
+        set
+        {
+            if (SetProperty(ref _imageUrl, value))
+            {
+                OnPropertyChanged(nameof(ImagePreview));
+            }
+        }
+    }
+
+    /// <summary>The image address when it is an absolute http(s) address, otherwise null.</summary>
+    public string? ImagePreview => Uri.TryCreate(ImageUrl, UriKind.Absolute, out Uri? uri) && uri.Scheme is "http" or "https" ? ImageUrl : null;
+
+    public string Stock { get; set; }
+
+    public ObservableCollection<InsertChoice> InsertChoices { get; } = [];
+
+    /// <summary>
+    /// Builds the article and the stock from the input; returns the problems instead when the input is not valid.
+    /// </summary>
+    public (Article? Article, int Stock, IReadOnlyList<string> Problems) Build()
+    {
+        var problems = new List<string>();
+        int? gangs = null;
+        if (IsFrame)
+        {
+            if (int.TryParse(Gangs, NumberStyles.Integer, s_german, out int value))
+            {
+                gangs = value;
+            }
+            else
+            {
+                problems.Add("Die Anzahl der Felder ist keine ganze Zahl.");
+            }
+        }
+
+        decimal? price = null;
+        if (!string.IsNullOrWhiteSpace(Price))
+        {
+            if (decimal.TryParse(Price.Replace("€", string.Empty, StringComparison.Ordinal).Trim(), NumberStyles.Number, s_german, out decimal value))
+            {
+                price = decimal.Round(value, 2);
+            }
+            else
+            {
+                problems.Add("Der Preis ist keine Zahl (Beispiel: 17,08).");
+            }
+        }
+
+        if (!int.TryParse(string.IsNullOrWhiteSpace(Stock) ? "0" : Stock, NumberStyles.Integer, s_german, out int stock) || stock < 0)
+        {
+            problems.Add("Der Bestand muss eine ganze Zahl ab 0 sein.");
+        }
+
+        var article = new Article
+        {
+            ArticleNumber = ArticleNumber.Trim(),
+            Brand = Brand.Trim(),
+            Type = Type.Trim(),
+            Name = Name.Trim(),
+            Ean = Optional(Ean),
+            Kind = Kind,
+            DesignLine = Optional(DesignLine),
+            Gangs = gangs,
+            IncludesCover = IsInsert && IncludesCover,
+            FitsInserts = IsCover ? [.. InsertChoices.Where(c => c.Selected).Select(c => c.Insert.ArticleNumber)] : [],
+            CompatibilitySource = Optional(CompatibilitySource),
+            CompatibilityConfirmed = CompatibilityConfirmed,
+            PriceEur = price,
+            PriceDate = Optional(PriceDate),
+            ProductUrl = Optional(ProductUrl),
+            ImageUrl = Optional(ImageUrl),
+        };
+        problems.AddRange(article.Validate());
+        return problems.Count > 0 ? (null, 0, problems) : (article, stock, []);
+    }
+
+    /// <summary>True when the article data differs from the original (the stock is not part of it).</summary>
+    public bool DiffersFromOriginal(Article article)
+        => _original is null || JsonSerializer.Serialize(article, JsonFile.Options) != JsonSerializer.Serialize(_original, JsonFile.Options);
+
+    private static string? Optional(string value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+}

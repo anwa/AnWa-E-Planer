@@ -1,0 +1,139 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.CatalogWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 xmlns:vm="clr-namespace:AnWaEPlaner.ViewModels"
+                 Style="{StaticResource AppWindow}"
+                 Title="Gerätedatenbank"
+                 Width="1440"
+                 Height="820"
+                 MinWidth="1000"
+                 MinHeight="600"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False">
+
+    <aw:ChromeWindow.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+        <Style x:Key="Input" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignFloatingHintTextBox}">
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+    </aw:ChromeWindow.Resources>
+
+    <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
+        <Grid Margin="24,20,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="400" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Article list -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="ARTIKEL" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button DockPanel.Dock="Right" Click="OnNewClick">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Plus" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Neuer Artikel" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <TextBox x:Name="FilterBox"
+                                     Width="320"
+                                     HorizontalAlignment="Left"
+                                     materialDesign:HintAssist.Hint="Suchen (Bez., Text, Art.-Nr.)"
+                                     Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                     TextChanged="OnFilterChanged" />
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Bottom"
+                                   x:Name="SourceText"
+                                   Style="{StaticResource AnWaSoft.Text.Muted}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,10,0,0" />
+                        <DataGrid x:Name="ArticleGrid"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  HeadersVisibility="Column"
+                                  SelectionMode="Single"
+                                  SelectionChanged="OnSelectionChanged"
+                                  AutomationProperties.Name="Artikel">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Art" Binding="{Binding Article.KindText}" />
+                                <DataGridTextColumn Header="Bez." Binding="{Binding Article.Type}" />
+                                <DataGridTextColumn Header="Text" Binding="{Binding Article.Name}" Width="*" MinWidth="160" />
+                                <DataGridTextColumn Header="Art.-Nr." Binding="{Binding Article.ArticleNumber}" />
+                                <DataGridTextColumn Header="Preis" Binding="{Binding Article.PriceEur, StringFormat=C, TargetNullValue=–}" />
+                                <DataGridTextColumn Header="Bestand" Binding="{Binding Stock}" />
+                                <DataGridTextColumn Header="Herkunft" Binding="{Binding Origin}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </materialDesign:Card>
+            </DockPanel>
+
+            <!-- Details -->
+            <DockPanel Grid.Column="1" Margin="16,0,0,0">
+                <TextBlock DockPanel.Dock="Top" Text="DETAILS" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <DockPanel x:Name="EditorPanel">
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                            <Button x:Name="DeleteButton"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}"
+                                    Margin="0,0,8,0"
+                                    Click="OnDeleteClick"
+                                    ToolTip="Eigenen Eintrag löschen; ein mitgelieferter Eintrag mit derselben Art.-Nr. gilt dann wieder">
+                                <TextBlock Text="Eigenen Eintrag löschen" />
+                            </Button>
+                            <Button Click="OnSaveClick" MinWidth="96">
+                                <TextBlock Text="Speichern" />
+                            </Button>
+                        </StackPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="{Binding Origin}" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                <Image Source="{Binding ImagePreview, TargetNullValue={x:Null}}" Height="120" HorizontalAlignment="Left" Margin="0,0,0,8"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                                <ComboBox ItemsSource="{x:Static vm:ArticleEditor.Kinds}"
+                                          SelectedValue="{Binding Kind}"
+                                          SelectedValuePath="Kind"
+                                          DisplayMemberPath="Text"
+                                          materialDesign:HintAssist.Hint="Art"
+                                          Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                          Margin="0,0,0,10" />
+                                <TextBox Text="{Binding Brand}" materialDesign:HintAssist.Hint="Marke" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding ArticleNumber}" IsEnabled="{Binding CanEditNumber}" materialDesign:HintAssist.Hint="Art.-Nr." Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding Type}" materialDesign:HintAssist.Hint="Bez. (Typ)" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding Name}" materialDesign:HintAssist.Hint="Text" TextWrapping="Wrap" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding Ean}" materialDesign:HintAssist.Hint="EAN" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding DesignLine}" materialDesign:HintAssist.Hint="Serie (sichtbares Teil, z. B. Busch-balance SI)" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding Gangs}" materialDesign:HintAssist.Hint="Anzahl Felder"
+                                         Visibility="{Binding IsFrame, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <CheckBox IsChecked="{Binding IncludesCover}" Content="Bringt die Abdeckung mit (z. B. Steckdose)" Margin="0,4,0,10"
+                                          Visibility="{Binding IsInsert, Converter={StaticResource BoolToVisibility}}" />
+                                <StackPanel Visibility="{Binding IsCover, Converter={StaticResource BoolToVisibility}}" Margin="0,4,0,10">
+                                    <TextBlock Text="Passt auf diese Geräte" Style="{StaticResource AnWaSoft.Text.Value}" Margin="0,0,0,4" />
+                                    <ItemsControl ItemsSource="{Binding InsertChoices}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="{x:Type vm:InsertChoice}">
+                                                <CheckBox IsChecked="{Binding Selected}" Content="{Binding Insert.DisplayName}" Margin="0,2" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                                <TextBox Text="{Binding CompatibilitySource}" materialDesign:HintAssist.Hint="Quelle der Kompatibilität" TextWrapping="Wrap" Style="{StaticResource Input}" />
+                                <CheckBox IsChecked="{Binding CompatibilityConfirmed}" Content="Kompatibilität von mir geprüft" Margin="0,0,0,10" />
+                                <TextBox Text="{Binding Price}" materialDesign:HintAssist.Hint="Preis in € (brutto)" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding PriceDate}" materialDesign:HintAssist.Hint="Preisstand (JJJJ-MM-TT)" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding ProductUrl}" materialDesign:HintAssist.Hint="Produktseite (Quelle)" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding ImageUrl, UpdateSourceTrigger=PropertyChanged}" materialDesign:HintAssist.Hint="Produktbild (Adresse)" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding Stock}" materialDesign:HintAssist.Hint="Mein Bestand" Style="{StaticResource Input}" />
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+                </materialDesign:Card>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</aw:ChromeWindow>

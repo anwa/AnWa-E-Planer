@@ -4,7 +4,7 @@
                 xmlns:aw="https://anwa-soft.de/design/wpf"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         xmlns:core="clr-namespace:AnWaEPlaner.Core;assembly=AnWaEPlaner.Core"
-        Title="About AnWa-E-Planer"
+        Title="Über AnWa-E-Planer"
         Width="680"
         SizeToContent="Height"
         ResizeMode="NoResize"
@@ -28,11 +28,11 @@
                             <materialDesign:PackIcon Kind="ContentCopy"
                                                      Margin="0,0,6,0"
                                                      VerticalAlignment="Center" />
-                            <TextBlock Text="Copy"
+                            <TextBlock Text="Kopieren"
                                        VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Content="Close"
+                    <Button Content="Schließen"
                             MinWidth="88"
                             IsDefault="True"
                             IsCancel="True"

@@ -3,46 +3,296 @@
                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                  xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
                  xmlns:aw="https://anwa-soft.de/design/wpf"
+                 xmlns:vm="clr-namespace:AnWaEPlaner.ViewModels"
                  Style="{StaticResource AppWindow}"
                  Title="AnWa-E-Planer"
-                 Width="1280"
-                 Height="840"
-                 MinWidth="960"
-                 MinHeight="600"
+                 Width="1440"
+                 Height="900"
+                 MinWidth="1100"
+                 MinHeight="640"
                  WindowStartupLocation="CenterScreen">
 
-    <!-- Theme and about in the title bar -->
+    <!-- Catalog, export, theme and about in the title bar -->
     <aw:ChromeWindow.TitleBarContent>
         <StackPanel Orientation="Horizontal">
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnCatalogClick"
+                    ToolTip="Gerätedatenbank: Rahmen, Geräte und Abdeckungen, Bestand und Preise"
+                    AutomationProperties.Name="Gerätedatenbank">
+                <materialDesign:PackIcon Kind="DatabaseOutline" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnExportClick"
+                    ToolTip="Materialliste und Raumliste als CSV exportieren"
+                    AutomationProperties.Name="CSV-Export">
+                <materialDesign:PackIcon Kind="FileDelimitedOutline" Width="22" Height="22" />
+            </Button>
             <Button x:Name="ThemeButton"
                     Style="{StaticResource AnWaSoft.TitleBarButton}"
                     Click="OnThemeClick"
-                    AutomationProperties.Name="Theme">
+                    AutomationProperties.Name="Design">
                 <materialDesign:PackIcon x:Name="ThemeIcon" Kind="ThemeLightDark" Width="22" Height="22" />
             </Button>
             <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
                     Click="OnAboutClick"
-                    ToolTip="About AnWa-E-Planer"
-                    AutomationProperties.Name="About">
+                    ToolTip="Über AnWa-E-Planer"
+                    AutomationProperties.Name="Info">
                 <materialDesign:PackIcon Kind="InformationOutline" Width="22" Height="22" />
             </Button>
         </StackPanel>
     </aw:ChromeWindow.TitleBarContent>
 
-    <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="24,20,24,8">
-                <TextBlock Text="PROJECT" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+    <aw:ChromeWindow.Resources>
+        <Style x:Key="StateChip" TargetType="Border" BasedOn="{StaticResource AnWaSoft.StatusChip}">
+            <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
+        </Style>
+        <Style x:Key="StateIcon" TargetType="materialDesign:PackIcon" BasedOn="{StaticResource AnWaSoft.StatusIcon}">
+            <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
+        </Style>
+        <Style x:Key="StateText" TargetType="TextBlock" BasedOn="{StaticResource AnWaSoft.StatusText}">
+            <Setter Property="aw:StatusAssist.Kind" Value="{Binding State, Converter={StaticResource AnWaSoft.StatusKindConverter}}" />
+        </Style>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
+
+        <!-- One field of a frame: device insert and cover -->
+        <DataTemplate x:Key="FieldTemplate" DataType="{x:Type vm:FieldViewModel}">
+            <Border Width="230"
+                    Margin="0,0,12,12"
+                    Padding="12,10"
+                    CornerRadius="{StaticResource AnWaSoft.Radius.Small}"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource MaterialDesign.Brush.Separator}">
+                <StackPanel>
+                    <DockPanel>
+                        <materialDesign:PackIcon DockPanel.Dock="Right" Style="{StaticResource StateIcon}" Width="16" Height="16" />
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource AnWaSoft.Text.Value}" />
+                    </DockPanel>
+                    <Image Source="{Binding Insert.ImageUrl, TargetNullValue={x:Null}}"
+                           Height="64"
+                           Margin="0,8,0,0"
+                           HorizontalAlignment="Center"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <ComboBox ItemsSource="{Binding Inserts}"
+                              SelectedItem="{Binding Insert}"
+                              DisplayMemberPath="DisplayName"
+                              ToolTip="{Binding Insert.DisplayName}"
+                              materialDesign:HintAssist.Hint="Gerät"
+                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                              Margin="0,6,0,0" />
+                    <ComboBox ItemsSource="{Binding Covers}"
+                              SelectedItem="{Binding Cover}"
+                              DisplayMemberPath="DisplayName"
+                              IsEnabled="{Binding CoverEnabled}"
+                              ToolTip="{Binding Cover.DisplayName}"
+                              materialDesign:HintAssist.Hint="{Binding CoverHint}"
+                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                              Margin="0,8,0,0" />
+                    <TextBlock Text="{Binding IssueText}"
+                               Style="{StaticResource StateText}"
+                               TextWrapping="Wrap"
+                               FontSize="{StaticResource AnWaSoft.FontSize.Caption}"
+                               Margin="0,8,0,0"
+                               ToolTip="{Binding IssueDetail}"
+                               Visibility="{Binding HasIssues, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- One combination: frame and fields -->
+        <DataTemplate x:Key="CombinationTemplate" DataType="{x:Type vm:CombinationViewModel}">
+            <materialDesign:Card Style="{StaticResource AnWaSoft.Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Style="{StaticResource MaterialDesignIconButton}"
+                                Width="36" Height="36"
+                                Click="OnRemoveCombinationClick"
+                                ToolTip="Kombination löschen"
+                                AutomationProperties.Name="Kombination löschen">
+                            <materialDesign:PackIcon Kind="DeleteOutline" Width="20" Height="20" />
+                        </Button>
+                        <Border DockPanel.Dock="Right" Style="{StaticResource StateChip}" VerticalAlignment="Center" Margin="12,0">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Style="{StaticResource StateIcon}" Width="14" Height="14" Margin="0,0,5,0" />
+                                <TextBlock Text="{Binding StateText}" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Text="{Binding Location, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="220"
+                                     materialDesign:HintAssist.Hint="Position im Raum"
+                                     Style="{StaticResource MaterialDesignFloatingHintTextBox}" />
+                            <ComboBox ItemsSource="{Binding Frames}"
+                                      SelectedItem="{Binding Frame}"
+                                      DisplayMemberPath="DisplayName"
+                                      Width="320"
+                                      ToolTip="{Binding Frame.DisplayName}"
+                                      Margin="16,0,0,0"
+                                      materialDesign:HintAssist.Hint="Rahmen"
+                                      Style="{StaticResource MaterialDesignFloatingHintComboBox}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Issues}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Text}" Style="{StaticResource StateText}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource FieldTemplate}" Margin="0,12,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </materialDesign:Card>
+        </DataTemplate>
+    </aw:ChromeWindow.Resources>
+
+    <DockPanel Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
+        <TextBlock DockPanel.Dock="Bottom"
+                   Style="{StaticResource AnWaSoft.Text.Muted}"
+                   Margin="24,0,24,10"
+                   TextWrapping="Wrap"
+                   Text="AnWa-E-Planer ist eine Planungshilfe und ersetzt nicht die Planung, Installation und Abnahme durch eine Elektrofachkraft." />
+
+        <Grid Margin="24,20,24,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="500" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Rooms -->
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="RÄUME" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
                 <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
-                    <StackPanel>
-                        <TextBlock Text="No project open" Style="{StaticResource AnWaSoft.Text.CardTitle}" HorizontalAlignment="Left" />
-                        <TextBlock Text="AnWa-E-Planer will plan the electrical installation of a house room by room and create the order list of the material."
-                                   Style="{StaticResource AnWaSoft.Text.Muted}"
-                                   TextWrapping="Wrap"
-                                   Margin="0,4,0,0" />
-                    </StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <TextBox x:Name="NewRoomBox"
+                                     materialDesign:HintAssist.Hint="Neuer Raum, z. B. Küche"
+                                     Style="{StaticResource MaterialDesignFloatingHintTextBox}"
+                                     KeyDown="OnNewRoomKeyDown" />
+                            <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                <Button Click="OnAddRoomClick" ToolTip="Raum hinzufügen (Enter)">
+                                    <StackPanel Orientation="Horizontal">
+                                        <materialDesign:PackIcon Kind="Plus" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Hinzufügen" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource MaterialDesignOutlinedButton}"
+                                        Margin="8,0,0,0"
+                                        Click="OnRemoveRoomClick"
+                                        IsEnabled="{Binding HasRoom}"
+                                        ToolTip="Ausgewählten Raum löschen"
+                                        AutomationProperties.Name="Raum löschen">
+                                    <materialDesign:PackIcon Kind="DeleteOutline" />
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                        <ListBox ItemsSource="{Binding Rooms}"
+                                 SelectedItem="{Binding SelectedRoom}"
+                                 AutomationProperties.Name="Räume">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:RoomViewModel}">
+                                    <StackPanel Margin="0,2">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource AnWaSoft.Text.Value}" />
+                                        <TextBlock Text="{Binding Summary}" Style="{StaticResource AnWaSoft.Text.Muted}" FontSize="{StaticResource AnWaSoft.FontSize.Caption}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
                 </materialDesign:Card>
-            </StackPanel>
-        </ScrollViewer>
-    </Grid>
+            </DockPanel>
+
+            <!-- Combinations of the selected room -->
+            <DockPanel Grid.Column="1" Margin="16,0">
+                <TextBlock DockPanel.Dock="Top" Text="SCHALTERKOMBINATIONEN" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <Grid>
+                    <materialDesign:Card VerticalAlignment="Top">
+                        <materialDesign:Card.Style>
+                            <Style TargetType="materialDesign:Card" BasedOn="{StaticResource AnWaSoft.Card}">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasRoom}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </materialDesign:Card.Style>
+                        <StackPanel>
+                            <TextBlock Text="Noch kein Raum" Style="{StaticResource AnWaSoft.Text.CardTitle}" HorizontalAlignment="Left" />
+                            <TextBlock Text="Lege links einen Raum an. Jeder Raum bekommt Schalterkombinationen: ein Rahmen mit 1 bis 4 Feldern, in jedem Feld ein Gerät und – wenn das Gerät sie nicht mitbringt – eine passende Abdeckung."
+                                       Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                        </StackPanel>
+                    </materialDesign:Card>
+                    <DockPanel Visibility="{Binding HasRoom, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                            <Button DockPanel.Dock="Right" Click="OnAddCombinationClick">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="Plus" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Kombination hinzufügen" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <TextBox Text="{Binding SelectedRoom.Name, UpdateSourceTrigger=PropertyChanged}"
+                                     FontSize="{StaticResource AnWaSoft.FontSize.Headline}"
+                                     FontWeight="SemiBold"
+                                     MaxWidth="420"
+                                     HorizontalAlignment="Left"
+                                     materialDesign:HintAssist.Hint="Raumname"
+                                     AutomationProperties.Name="Raumname" />
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding SelectedRoom.Combinations}" ItemTemplate="{StaticResource CombinationTemplate}" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </DockPanel>
+
+            <!-- Material list -->
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="MATERIAL" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding OrderTotalText}" Style="{StaticResource AnWaSoft.Text.CardTitle}" />
+                                <TextBlock Text="Bestellwert (abzüglich Bestand)" Style="{StaticResource AnWaSoft.Text.Muted}" VerticalAlignment="Center" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding MaterialHint}" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                            <Button Style="{StaticResource MaterialDesignOutlinedButton}" HorizontalAlignment="Left" Margin="0,10,0,0" Click="OnExportClick">
+                                <StackPanel Orientation="Horizontal">
+                                    <materialDesign:PackIcon Kind="FileDelimitedOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="CSV exportieren" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <DataGrid ItemsSource="{Binding Material}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False"
+                                  HeadersVisibility="Column"
+                                  AutomationProperties.Name="Materialliste">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Bez." Binding="{Binding Type}" Width="*" MinWidth="140">
+                                    <DataGridTextColumn.CellStyle>
+                                        <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                            <Setter Property="ToolTip" Value="{Binding Name}" />
+                                        </Style>
+                                    </DataGridTextColumn.CellStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="Menge" Binding="{Binding Quantity}" />
+                                <DataGridTextColumn Header="Bestand" Binding="{Binding Stock}" />
+                                <DataGridTextColumn Header="Bestellen" Binding="{Binding ToOrder}" />
+                                <DataGridTextColumn Header="Summe" Binding="{Binding OrderTotal, StringFormat=C, TargetNullValue=–}" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </materialDesign:Card>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
 </aw:ChromeWindow>

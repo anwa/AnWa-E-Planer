@@ -56,21 +56,21 @@ public static class AboutContent
         ArgumentNullException.ThrowIfNull(facts);
         return
         [
-            new(L.T("Version"), [
+            new("Version", [
                 Title(facts),
-                L.F($"Build: {facts.BuildDate ?? L.T("unknown")}") + (facts.Commit is null ? string.Empty : L.F($" · commit {facts.Commit}")),
+                $"Build: {facts.BuildDate ?? "unbekannt"}" + (facts.Commit is null ? string.Empty : $" · Commit {facts.Commit}"),
             ]),
-            new(L.T("Runtime"), [
+            new("Laufzeit", [
                 facts.Framework,
-                L.F($"MaterialDesignThemes {facts.MaterialDesignVersion}"),
+                $"MaterialDesignThemes {facts.MaterialDesignVersion}",
                 facts.OperatingSystem,
             ]),
-            new(L.T("Installation"), [facts.InstallationFolder]),
-            new(L.T("Data"), [
-                L.F($"Settings: {facts.SettingsFile}"),
-                L.F($"Logs: {facts.LogFolder}"),
+            new("Installation", [facts.InstallationFolder]),
+            new("Daten", [
+                $"Einstellungen: {facts.SettingsFile}",
+                $"Protokolle: {facts.LogFolder}",
             ]),
-            new(L.T("Contact"), [L.F($"Author: {AppInfo.Author}"), L.F($"Email: {AppInfo.Email}")]),
+            new("Kontakt", [$"Autor: {AppInfo.Author}", $"E-Mail: {AppInfo.Email}"]),
         ];
     }
 

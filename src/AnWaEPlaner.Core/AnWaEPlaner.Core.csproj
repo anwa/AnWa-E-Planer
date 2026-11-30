@@ -8,8 +8,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- German texts, looked up by their English source text. -->
-    <EmbeddedResource Include="Localization\de.json" LogicalName="AnWaEPlaner.Core.Localization.de.json" />
+    <!-- Shipped catalog, read-only next to the executable of every project that references Core. -->
+    <None Update="Data\**\*.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
