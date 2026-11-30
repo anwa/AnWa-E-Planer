@@ -9,12 +9,31 @@ namespace AnWaEPlaner.Core.Projects;
 /// <summary>The planning of one house: its rooms.</summary>
 public sealed class Project
 {
-    public int SchemaVersion { get; set; } = 1;
+    /// <summary>Schema version this application writes; newer files are not opened.</summary>
+    public const int CurrentSchemaVersion = 1;
+
+    public int SchemaVersion { get; set; } = CurrentSchemaVersion;
 
     public string Name { get; set; } = "Mein Haus";
 
+    /// <summary>Address of the building, optional.</summary>
+    public string? Address { get; set; }
+
+    /// <summary>Free notes, optional.</summary>
+    public string? Notes { get; set; }
+
+    public DateTime? CreatedAt { get; set; }
+
+    public DateTime? ModifiedAt { get; set; }
+
     public List<Room> Rooms { get; set; } = [];
+
+    /// <summary>Summary of the project for project lists.</summary>
+    public ProjectInfo Info(string path) => new(path, Name, Address, ModifiedAt ?? File.GetLastWriteTime(path), Rooms.Count);
 }
+
+/// <summary>A project in a project list.</summary>
+public sealed record ProjectInfo(string Path, string Name, string? Address, DateTime ModifiedAt, int RoomCount);
 
 /// <summary>A room with its switch combinations.</summary>
 public sealed class Room
@@ -46,57 +65,143 @@ public sealed class Field
     public string? CoverArticleNumber { get; set; }
 }
 
-/// <summary>Loads and saves the project file.</summary>
+/// <summary>Project files: one JSON file per project in the projects folder.</summary>
 public interface IProjectService
 {
-    /// <summary>Path of the project file.</summary>
-    string ProjectPath { get; }
+    /// <summary>Folder of the project files.</summary>
+    string DirectoryPath { get; }
 
-    /// <summary>The saved project, an empty project when none exists yet; throws when the file cannot be read.</summary>
-    Project Load();
+    /// <summary>All readable projects in the folder, the most recently changed first.</summary>
+    IReadOnlyList<ProjectInfo> List();
 
-    /// <summary>Writes the project atomically; false when the file could not be written.</summary>
-    bool Save(Project project);
+    /// <exception cref="IOException">The file cannot be read or is no project; the message is meant for the user.</exception>
+    Project Load(string path);
+
+    /// <summary>Saves a new project into a new file named after the project and returns its path.</summary>
+    /// <exception cref="IOException">The file cannot be written.</exception>
+    string Create(Project project);
+
+    /// <summary>Saves the project atomically and sets its modification time; false when the file could not be written.</summary>
+    bool Save(string path, Project project);
 }
 
-/// <summary><c>%LOCALAPPDATA%\AnWa-E-Planer\Projects\Projekt.json</c>.</summary>
-public sealed class ProjectService(ILogger<ProjectService> logger, IUserDataLocation userData) : IProjectService
+/// <summary>
+/// Stores projects as JSON files in <c>%LOCALAPPDATA%\AnWa-E-Planer\Projects</c>; files are written atomically.
+/// </summary>
+public sealed class ProjectService : IProjectService
 {
-    public string ProjectPath { get; } = Path.Combine(userData.DirectoryPath, "Projects", "Projekt.json");
+    public const string FolderName = "Projects";
 
-    public Project Load()
+    private readonly ILogger<ProjectService> _logger;
+
+    public ProjectService(ILogger<ProjectService> logger, IUserDataLocation userData)
     {
-        if (!File.Exists(ProjectPath))
+        ArgumentNullException.ThrowIfNull(userData);
+        _logger = logger;
+        DirectoryPath = Path.Combine(userData.DirectoryPath, FolderName);
+    }
+
+    public string DirectoryPath { get; }
+
+    public IReadOnlyList<ProjectInfo> List()
+    {
+        if (!Directory.Exists(DirectoryPath))
         {
-            return new Project();
+            return [];
         }
 
-        Project project = JsonFile.Read<Project>(ProjectPath) ?? new Project();
-        project.Rooms ??= [];
-        foreach (Room room in project.Rooms)
+        var result = new List<ProjectInfo>();
+        foreach (string file in Directory.EnumerateFiles(DirectoryPath, "*.json"))
         {
-            room.Combinations ??= [];
-            foreach (Combination combination in room.Combinations)
+            try
             {
-                combination.Fields ??= [];
+                result.Add(Load(file).Info(file));
+            }
+            catch (IOException ex)
+            {
+                _logger.LogWarning(ex, "Project file {Path} skipped.", file);
             }
         }
 
-        return project;
+        return [.. result.OrderByDescending(p => p.ModifiedAt)];
     }
 
-    public bool Save(Project project)
+    public Project Load(string path)
+    {
+        try
+        {
+            Project? project = JsonFile.Read<Project>(path);
+            if (project is null || string.IsNullOrWhiteSpace(project.Name))
+            {
+                throw new InvalidDataException("Die Datei enthält keinen Projektnamen.");
+            }
+
+            if (project.SchemaVersion > Project.CurrentSchemaVersion)
+            {
+                throw new InvalidDataException($"Das Projekt wurde mit einer neueren Version gespeichert (Schema {project.SchemaVersion}).");
+            }
+
+            project.Rooms ??= [];
+            foreach (Room room in project.Rooms)
+            {
+                room.Combinations ??= [];
+                foreach (Combination combination in room.Combinations)
+                {
+                    combination.Fields ??= [];
+                }
+            }
+
+            return project;
+        }
+        catch (Exception ex) when (ex is JsonException or InvalidDataException or UnauthorizedAccessException or NotSupportedException or FileNotFoundException or DirectoryNotFoundException)
+        {
+            throw new IOException($"Das Projekt {Path.GetFileName(path)} kann nicht gelesen werden: {ex.Message}", ex);
+        }
+    }
+
+    public string Create(Project project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        Directory.CreateDirectory(DirectoryPath);
+        string baseName = FileNameOf(project.Name);
+        string path = Path.Combine(DirectoryPath, baseName + ".json");
+        for (int i = 2; File.Exists(path); i++)
+        {
+            path = Path.Combine(DirectoryPath, $"{baseName} ({i}).json");
+        }
+
+        project.CreatedAt ??= DateTime.Now;
+        if (!Save(path, project))
+        {
+            throw new IOException($"Das Projekt konnte nicht in {path} gespeichert werden.");
+        }
+
+        _logger.LogInformation("Project {Name} created in {Path}.", project.Name, path);
+        return path;
+    }
+
+    public bool Save(string path, Project project)
     {
         ArgumentNullException.ThrowIfNull(project);
         try
         {
-            JsonFile.WriteAtomically(ProjectPath, project);
+            project.ModifiedAt = DateTime.Now;
+            JsonFile.WriteAtomically(path, project);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            logger.LogError(ex, "The project {Path} could not be written.", ProjectPath);
+            _logger.LogError(ex, "The project {Path} could not be written.", path);
             return false;
         }
+    }
+
+    /// <summary>A file name from a project name, without characters Windows does not allow.</summary>
+    public static string FileNameOf(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        char[] invalid = Path.GetInvalidFileNameChars();
+        string clean = new string([.. name.Select(c => invalid.Contains(c) ? '_' : c)]).Trim().TrimEnd('.');
+        return clean.Length == 0 ? "Projekt" : clean;
     }
 }

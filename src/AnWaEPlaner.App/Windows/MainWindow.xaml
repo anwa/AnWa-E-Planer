@@ -16,6 +16,18 @@
     <aw:ChromeWindow.TitleBarContent>
         <StackPanel Orientation="Horizontal">
             <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnSwitchProjectClick"
+                    ToolTip="Projekt öffnen, wechseln oder neu anlegen"
+                    AutomationProperties.Name="Projekt wechseln">
+                <materialDesign:PackIcon Kind="FolderOpenOutline" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnProjectInfoClick"
+                    ToolTip="Projektdaten: Name, Adresse, Notizen"
+                    AutomationProperties.Name="Projektdaten">
+                <materialDesign:PackIcon Kind="PencilOutline" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
                     Click="OnCatalogClick"
                     ToolTip="Gerätedatenbank: Rahmen, Geräte und Abdeckungen, Bestand und Preise"
                     AutomationProperties.Name="Gerätedatenbank">

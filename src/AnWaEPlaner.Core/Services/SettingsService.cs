@@ -20,6 +20,25 @@ public sealed class AppSettings
 {
     /// <summary>Theme of the windows.</summary>
     public AppTheme Theme { get; set; } = AppTheme.System;
+
+    /// <summary>Paths of the most recently opened projects, the last one first.</summary>
+    public List<string> RecentProjects { get; set; } = [];
+
+    /// <summary>Maximum number of <see cref="RecentProjects"/>.</summary>
+    public const int MaxRecentProjects = 5;
+
+    /// <summary>Puts a project first in <see cref="RecentProjects"/> and keeps at most <see cref="MaxRecentProjects"/>.</summary>
+    public void AddRecentProject(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        RecentProjects ??= [];
+        RecentProjects.RemoveAll(p => string.Equals(p, path, StringComparison.OrdinalIgnoreCase));
+        RecentProjects.Insert(0, path);
+        if (RecentProjects.Count > MaxRecentProjects)
+        {
+            RecentProjects.RemoveRange(MaxRecentProjects, RecentProjects.Count - MaxRecentProjects);
+        }
+    }
 }
 
 /// <summary>Folder of the per-user data: settings, logs and projects.</summary>

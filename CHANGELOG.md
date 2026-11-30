@@ -2,6 +2,12 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.3.0 (2026-11-30)
+
+- New: Several projects, one file per house in `%LOCALAPPDATA%\AnWa-E-Planer\Projects`. The project dialog at start offers the last project, the recent projects, another project file and a new project; closing it ends the application.
+- New: Title bar buttons to switch the project and to edit its name, address and notes; the project name is shown in the window title.
+- Changed: The project of v0.2.0 (`Projects\Projekt.json`) appears in the project dialog and is opened unchanged.
+
 ## v0.2.0 (2026-11-30)
 
 - New: Rooms with switch combinations. A combination is a frame with one field per gang; each field holds a device insert and a cover, unless the insert brings its own cover (sockets).
