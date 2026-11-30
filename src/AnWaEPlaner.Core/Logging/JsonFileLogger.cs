@@ -17,10 +17,11 @@ public class LogFilePathProvider : ILogFilePathProvider
 {
     private readonly string _logDir;
 
-    public LogFilePathProvider(IConfiguration cfg)
+    public LogFilePathProvider(IConfiguration cfg, AnWaEPlaner.Core.Services.IUserDataLocation userData)
     {
-        var path = cfg["AnWaEPlaner:LogDirectory"] ?? "%LOCALAPPDATA%/AnWa-E-Planer/logs";
-        _logDir = Environment.ExpandEnvironmentVariables(path);
+        // Logs live in the user data folder unless the configuration names another folder.
+        string? path = cfg["AnWaEPlaner:LogDirectory"];
+        _logDir = path is null ? Path.Combine(userData.DirectoryPath, "logs") : Environment.ExpandEnvironmentVariables(path);
         Directory.CreateDirectory(_logDir);
     }
 

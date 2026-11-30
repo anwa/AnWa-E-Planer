@@ -4,7 +4,7 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.0 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.1 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -50,7 +50,7 @@ Install `AnWaEPlaner-Setup-X.Y.Z.msi` (German setup, per machine into `C:\Progra
 
 | What | Where |
 |---|---|
-| Settings (theme, recent projects) | `%LOCALAPPDATA%\AnWa-E-Planer\settings.json` |
+| Settings (theme, pane widths, recent projects) | `%LOCALAPPDATA%\AnWa-E-Planer\settings.json` |
 | Projects | `%LOCALAPPDATA%\AnWa-E-Planer\Projects\<Projektname>.json` |
 | Cable table | `%LOCALAPPDATA%\AnWa-E-Planer\cables.json` |
 | Minimum equipment values | `%LOCALAPPDATA%\AnWa-E-Planer\minimum-equipment.json` |
@@ -69,6 +69,8 @@ dotnet test
 dotnet format --verify-no-changes
 dotnet run --project src/AnWaEPlaner.App
 ```
+
+The environment variable `ANWA_E_PLANER_DATA` replaces the data folder `%LOCALAPPDATA%\AnWa-E-Planer` (settings, projects, logs), for example for test runs that must not touch the real data.
 
 ```text
 src/AnWaEPlaner.Core/         catalog, project, compatibility check, material list, CSV export, settings (no WPF)

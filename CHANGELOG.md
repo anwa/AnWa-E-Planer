@@ -2,6 +2,13 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.1 (2026-11-30)
+
+- Fixed: The cable length of a circuit could only be entered when the click hit the narrow input field exactly; a click elsewhere in the cell selected the cell, and the typed digits were lost. The length is now an ordinary table column: click the cell and type.
+- New: The widths of the panes can be changed with the splitters between Räume, Raum and Material, between Artikel and Details in the device database, and between FI-Schutzschalter and Stromkreise; the widths are saved.
+- New: In the device database, Marke, Lieferant, Serie, Kabeltyp, Auslösecharakteristik and FI-Typ are selection lists of the values already used, with free input; the Preisstand is chosen with a date picker.
+- New: Logs are written into the data folder; the environment variable `ANWA_E_PLANER_DATA` replaces the data folder.
+
 ## v0.8.0 (2026-11-30)
 
 - New: Boxes and cables are catalog articles with price and package size: Kaiser 1555-05 Geräte-Verbindungsdose (25 pieces) and NYM-J 3×1,5 to 5×10 as rings of 50/100 m or by the metre, from Elektro-Wandelt.

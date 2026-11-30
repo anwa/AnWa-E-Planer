@@ -32,8 +32,18 @@ public sealed class ArticleEditor : ObservableObject
     private readonly Article? _original;
     private ArticleKind _kind;
 
-    public ArticleEditor(Article? original, IReadOnlyList<Article> catalog, int stock)
+    public ArticleEditor(Article? original, IReadOnlyList<Article> catalog, int stock, IEnumerable<string>? cableTypes = null)
     {
+        static IReadOnlyList<string> Values(IEnumerable<string?> values)
+            => [.. values.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!.Trim()).Distinct(StringComparer.CurrentCultureIgnoreCase).Order(StringComparer.CurrentCulture)];
+
+        // The values the catalog already uses, offered in editable selection lists.
+        Brands = Values(catalog.Select(a => a.Brand));
+        Suppliers = Values(catalog.Select(a => a.Supplier));
+        DesignLines = Values(catalog.Select(a => a.DesignLine));
+        Characteristics = Values(catalog.Select(a => a.Characteristic));
+        RcdTypes = Values(catalog.Select(a => a.RcdType));
+        CableTypes = Values(catalog.Select(a => a.CableType).Concat(cableTypes ?? []));
         _original = original;
         Article source = original ?? new Article { Brand = "Busch-Jaeger", DesignLine = "Busch-balance SI", Kind = ArticleKind.Insert };
         _kind = source.Kind;
@@ -58,7 +68,7 @@ public sealed class ArticleEditor : ObservableObject
         CompatibilityConfirmed = source.CompatibilityConfirmed;
         Price = source.PriceEur?.ToString("0.00", s_german) ?? string.Empty;
         Supplier = source.Supplier ?? string.Empty;
-        PriceDate = source.PriceDate ?? string.Empty;
+        PriceDate = DateTime.TryParseExact(source.PriceDate, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime date) ? date : null;
         ProductUrl = source.ProductUrl ?? string.Empty;
         ImageUrl = source.ImageUrl ?? string.Empty;
         Stock = stock.ToString(s_german);
@@ -163,7 +173,20 @@ public sealed class ArticleEditor : ObservableObject
 
     public string Supplier { get; set; }
 
-    public string PriceDate { get; set; }
+    /// <summary>Date of the price; saved as yyyy-MM-dd.</summary>
+    public DateTime? PriceDate { get; set; }
+
+    public IReadOnlyList<string> Brands { get; }
+
+    public IReadOnlyList<string> Suppliers { get; }
+
+    public IReadOnlyList<string> DesignLines { get; }
+
+    public IReadOnlyList<string> Characteristics { get; }
+
+    public IReadOnlyList<string> RcdTypes { get; }
+
+    public IReadOnlyList<string> CableTypes { get; }
 
     public string ProductUrl { get; set; }
 
@@ -296,7 +319,7 @@ public sealed class ArticleEditor : ObservableObject
             CompatibilityConfirmed = CompatibilityConfirmed,
             Supplier = Optional(Supplier),
             PriceEur = price,
-            PriceDate = Optional(PriceDate),
+            PriceDate = PriceDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             ProductUrl = Optional(ProductUrl),
             ImageUrl = Optional(ImageUrl),
         };

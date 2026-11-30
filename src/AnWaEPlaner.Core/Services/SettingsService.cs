@@ -21,6 +21,9 @@ public sealed class AppSettings
     /// <summary>Theme of the windows.</summary>
     public AppTheme Theme { get; set; } = AppTheme.System;
 
+    /// <summary>Widths of the resizable panes in device-independent pixels, by pane name.</summary>
+    public Dictionary<string, double> PaneWidths { get; set; } = [];
+
     /// <summary>Paths of the most recently opened projects, the last one first.</summary>
     public List<string> RecentProjects { get; set; } = [];
 
@@ -47,11 +50,17 @@ public interface IUserDataLocation
     string DirectoryPath { get; }
 }
 
-/// <summary><c>%LOCALAPPDATA%\AnWa-E-Planer</c>.</summary>
+/// <summary>
+/// <c>%LOCALAPPDATA%\AnWa-E-Planer</c>, or the folder in the environment variable <see cref="OverrideVariable"/>, which
+/// tests and development runs use so that they never touch the user's data.
+/// </summary>
 public sealed class UserDataLocation : IUserDataLocation
 {
-    public string DirectoryPath { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppInfo.Product);
+    public const string OverrideVariable = "ANWA_E_PLANER_DATA";
+
+    public string DirectoryPath { get; } = Environment.GetEnvironmentVariable(OverrideVariable) is { Length: > 0 } folder
+        ? Path.GetFullPath(folder)
+        : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), AppInfo.Product);
 }
 
 public interface ISettingsService

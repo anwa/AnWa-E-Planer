@@ -29,9 +29,13 @@
     <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
         <Grid Margin="24,20,24,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="360" />
-                <ColumnDefinition Width="*" />
+                <ColumnDefinition x:Name="RcdColumn" Width="360*" MinWidth="280" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition x:Name="CircuitColumn" Width="900*" MinWidth="560" />
             </Grid.ColumnDefinitions>
+            <GridSplitter Grid.Column="1" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Cursor="SizeWE" Focusable="False"
+                          ToolTip="Breite ziehen" />
 
             <!-- Enclosure and RCDs -->
             <DockPanel Grid.Column="0">
@@ -101,7 +105,7 @@
             </DockPanel>
 
             <!-- Circuits -->
-            <DockPanel Grid.Column="1" Margin="16,0,0,0">
+            <DockPanel Grid.Column="2">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                         <Button Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Click="OnCableTableClick"
@@ -166,13 +170,15 @@
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Länge m" Width="96">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <TextBox Text="{Binding LengthText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Kabellänge in Metern" />
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
+                            <!-- A text column: clicking anywhere in the cell and typing starts the entry. -->
+                            <DataGridTextColumn Header="Länge m" Binding="{Binding LengthText, UpdateSourceTrigger=PropertyChanged}" Width="96">
+                                <DataGridTextColumn.CellStyle>
+                                    <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
+                                        <Setter Property="AutomationProperties.Name" Value="Kabellänge in Metern" />
+                                        <Setter Property="ToolTip" Value="Kabellänge in Metern, z. B. 18,5" />
+                                    </Style>
+                                </DataGridTextColumn.CellStyle>
+                            </DataGridTextColumn>
                             <DataGridTextColumn Header="Punkte" Binding="{Binding Points}" IsReadOnly="True" Width="76" />
                             <DataGridTemplateColumn Width="64" MinWidth="64">
                                 <DataGridTemplateColumn.CellTemplate>
