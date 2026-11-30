@@ -30,6 +30,16 @@
                             <TextBlock Text="Andere…" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
+                    <Button x:Name="DataButton"
+                            Style="{StaticResource MaterialDesignFlatButton}"
+                            Click="OnDataClick"
+                            ToolTip="Stammdaten und Projekte von einem anderen PC importieren oder für ihn exportieren"
+                            AutomationProperties.Name="Daten exportieren und importieren">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="SwapHorizontal" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Daten…" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="CancelButton"

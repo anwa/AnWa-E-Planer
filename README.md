@@ -4,7 +4,7 @@ AnWa-E-Planer is a Windows desktop tool that helps to plan the electrical instal
 
 ## Status
 
-The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.5 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+The user interface is German and uses the AnWa-Soft design (the look and feel of AnWa-Solar). Version 0.8.6 plans the switch, socket and data combinations and the further equipment of a house floor by floor and room by room, the distribution board with RCDs and circuits, checks the minimum equipment and the board, and produces the material list and the order list per supplier. It is installed with an MSI. The milestones are listed in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 ## Features
 
@@ -55,9 +55,20 @@ Install `AnWaEPlaner-Setup-X.Y.Z.msi` (German setup, per machine into `C:\Progra
 | Cable table | `%LOCALAPPDATA%\AnWa-E-Planer\cables.json` |
 | Minimum equipment values | `%LOCALAPPDATA%\AnWa-E-Planer\minimum-equipment.json` |
 | Own catalog entries and stock | `%LOCALAPPDATA%\AnWa-E-Planer\Catalog\own-articles.json`, `inventory.json` |
+| Backups made before an import | `%LOCALAPPDATA%\AnWa-E-Planer\Backups\Sicherung-<date>-<time>.zip` |
 | Logs | `%LOCALAPPDATA%\AnWa-E-Planer\logs\log-<date>.jsonl` |
 
 The theme button in the title bar switches between system, light and dark.
+
+### Moving to another PC
+
+The button *Daten exportieren und importieren* in the title bar, and *Daten…* in the project dialog at start, write the master data – own catalog entries, stock, minimum equipment values and cable table – and, if chosen, all projects into one ZIP file (`AnWa-E-Planer-Daten-<date>.zip`). On the other PC the same dialog imports the file:
+
+- The master data of that PC are replaced by those of the file; a table the file does not contain falls back to the shipped one.
+- The projects of the file are added; a project with the same file name is replaced, all others stay. The dialog names the projects that would be replaced before anything is written.
+- Before the import, all current data are saved as `Backups\Sicherung-<date>-<time>.zip`; such a backup can be imported again to undo the import.
+- The file is checked first: only the files listed above, each readable as what it is; anything else is rejected and nothing is changed.
+- Settings (theme, pane widths, recent projects) belong to each PC and are not transferred.
 
 ## Development
 

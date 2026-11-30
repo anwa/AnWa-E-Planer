@@ -1,0 +1,70 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.DataTransferWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 Style="{StaticResource AppDialog}"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False"
+                 Title="Daten exportieren und importieren"
+                 Width="640"
+                 SizeToContent="Height">
+    <DockPanel>
+        <Border Style="{StaticResource AnWaSoft.DialogButtonBar}">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="Schließen"
+                        Style="{StaticResource MaterialDesignOutlinedButton}"
+                        MinWidth="96"
+                        IsCancel="True" />
+            </StackPanel>
+        </Border>
+
+        <StackPanel Margin="24,20,24,16">
+            <TextBlock Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,16"
+                       Text="Für die Arbeit auf einem anderen PC: Die Stammdaten – eigene Artikel der Gerätedatenbank, Mein Bestand, die Mindestausstattung und die Kabeltabelle – und die Projekte kommen in eine ZIP-Datei. Einstellungen wie Design und Spaltenbreiten bleiben auf jedem PC, wie sie sind." />
+
+            <!-- Export -->
+            <materialDesign:Card Style="{StaticResource AnWaSoft.Card}" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Exportieren" Style="{StaticResource AnWaSoft.Text.CardTitle}" HorizontalAlignment="Left" />
+                    <TextBlock Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,8"
+                               Text="Speichert die Daten dieses PCs in eine ZIP-Datei, zum Beispiel auf einen USB-Stick oder in einen Cloud-Ordner." />
+                    <CheckBox x:Name="ExportProjectsBox" Content="Projekte einschließen" IsChecked="True" Margin="0,0,0,10" />
+                    <Button HorizontalAlignment="Left" Click="OnExportClick" AutomationProperties.Name="Exportieren">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="DatabaseExportOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Exportieren…" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </materialDesign:Card>
+
+            <!-- Import -->
+            <materialDesign:Card Style="{StaticResource AnWaSoft.Card}" Margin="0">
+                <StackPanel>
+                    <TextBlock Text="Importieren" Style="{StaticResource AnWaSoft.Text.CardTitle}" HorizontalAlignment="Left" />
+                    <TextBlock Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,4,0,8"
+                               Text="Ersetzt die Stammdaten dieses PCs durch die der Datei und übernimmt ihre Projekte; Projekte mit gleichem Dateinamen werden ersetzt, andere bleiben. Vorher wird eine Sicherung der vorhandenen Daten angelegt." />
+                    <Button HorizontalAlignment="Left" Style="{StaticResource MaterialDesignOutlinedButton}" Click="OnChooseImportClick"
+                            AutomationProperties.Name="Datei wählen">
+                        <StackPanel Orientation="Horizontal">
+                            <materialDesign:PackIcon Kind="FolderZipOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Datei wählen…" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <StackPanel x:Name="ImportPanel" Visibility="Collapsed" Margin="0,12,0,0">
+                        <TextBlock x:Name="ImportText" TextWrapping="Wrap" Margin="0,0,0,8" />
+                        <CheckBox x:Name="ImportProjectsBox" IsChecked="True" Margin="0,0,0,4" />
+                        <TextBlock x:Name="ReplaceText" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="24,0,0,10" />
+                        <Button HorizontalAlignment="Left" Click="OnImportClick" AutomationProperties.Name="Importieren">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="DatabaseImportOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Importieren" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+            </materialDesign:Card>
+        </StackPanel>
+    </DockPanel>
+</aw:ChromeWindow>

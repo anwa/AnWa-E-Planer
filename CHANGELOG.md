@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.8.6 (2026-11-30)
+
+- New: Daten exportieren und importieren, for working on another PC. The button in the title bar and Daten… in the project dialog at start write the master data (own catalog entries, Mein Bestand, minimum equipment, cable table) and, if chosen, the projects into one ZIP file, and import such a file: the master data are replaced, projects are added or replace the project with the same file name. The file is checked before anything is written, and the current data are saved first as a backup in the folder Backups. Settings stay on each PC.
+
 ## v0.8.5 (2026-11-30)
 
 - New: The switch combinations of a room can be sorted by hand. Drag a card by the handle left of Position im Raum onto another card; the target card is outlined, and the room scrolls when the mouse is near its upper or lower edge. The context menu of the handle has Nach oben and Nach unten. The order is saved with the project.
