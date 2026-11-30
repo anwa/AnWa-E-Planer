@@ -56,4 +56,4 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 
 - [x] WiX 5 installer (German, per machine, Start menu shortcut, no license page) and build recipe `tools/Build-Installer.ps1` as in AnWa-Solar
 - [x] `docs/DEPLOYMENT.md` with the build recipe and the build records
-- [ ] First release built from its tag in a clean worktree (v0.7.0)
+- [x] First release built from its tag in a clean worktree (v0.7.0)

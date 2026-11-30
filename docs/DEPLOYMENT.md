@@ -24,3 +24,4 @@ Installing and uninstalling change the machine; the user does it.
 
 | Version | Commit | Date | SDK | MSI SHA-256 | Result |
 |---|---|---|---|---|---|
+| 0.7.0 | `d2d2cff` | 2026-11-30 | 11.0.100 | `92B7FAD1A57B6C70682FB9A163B7DE7236379592D92E3A597D0EDA3C9A615B21` | Built from the tag in a clean worktree. Build without warnings, 49 tests passed. The published exe starts, logs version 0.7.0 and shows the project dialog (checked through UI automation). MSI properties checked read-only (name AnWa-E-Planer, version 0.7.0, manufacturer, UpgradeCode `E1D53E68-ACEC-4692-90CC-E1D8B88A8623`, per-machine, language 1031, 438 files including the five data files, no .pdb, application icon, Start menu shortcut, no license page); not installed by the agent. Replaces the local test build of 0.7.0 in `dist\installer`. |
