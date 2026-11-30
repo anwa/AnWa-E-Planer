@@ -30,15 +30,17 @@ public partial class MainWindow : ChromeWindow
     private readonly ICatalogStore _catalog;
     private readonly IProjectService _projects;
     private readonly IMinimumEquipmentStore _minimum;
+    private readonly ICableTableStore _cables;
     private readonly DispatcherTimer _saveTimer;
     private PlanningViewModel? _planning;
     private string? _projectPath;
     private bool _saveFailedReported;
 
     public MainWindow(ILogger<MainWindow> logger, ISettingsService settings, ILogFilePathProvider logPaths, ThemeService theme,
-        ICatalogStore catalog, IProjectService projects, IMinimumEquipmentStore minimum)
+        ICatalogStore catalog, IProjectService projects, IMinimumEquipmentStore minimum, ICableTableStore cables)
     {
         _minimum = minimum;
+        _cables = cables;
         _logger = logger;
         _settings = settings;
         _logPaths = logPaths;
@@ -231,6 +233,24 @@ public partial class MainWindow : ChromeWindow
     {
         var window = new CatalogWindow(_catalog) { Owner = this };
         window.ShowDialog();
+    }
+
+    private void OnBoardClick(object sender, RoutedEventArgs e)
+    {
+        if (_planning is null)
+        {
+            return;
+        }
+
+        var board = new BoardViewModel(_planning.Project, _catalog, _cables);
+        board.Changed += OnProjectChanged;
+        var window = new BoardWindow(board, _cables) { Owner = this };
+        window.ShowDialog();
+        board.Changed -= OnProjectChanged;
+
+        // Circuits may have been added, renamed or deleted; the rooms show them.
+        _planning.Reload();
+        _planning.Changed();
     }
 
     private void OnMinimumClick(object sender, RoutedEventArgs e)

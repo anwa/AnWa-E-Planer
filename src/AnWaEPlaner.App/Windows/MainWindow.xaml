@@ -34,6 +34,12 @@
                 <materialDesign:PackIcon Kind="DatabaseOutline" Width="22" Height="22" />
             </Button>
             <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnBoardClick"
+                    ToolTip="Verteiler und Stromkreise: FI, LS, Kabel und Längen"
+                    AutomationProperties.Name="Verteiler und Stromkreise">
+                <materialDesign:PackIcon Kind="ElectricSwitch" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
                     Click="OnMinimumClick"
                     ToolTip="Mindestausstattung nach DIN 18015-2: Werte je Raumart eintragen und bestätigen"
                     AutomationProperties.Name="Mindestausstattung">
@@ -112,6 +118,13 @@
                               IsEnabled="{Binding CoverEnabled}"
                               ToolTip="{Binding Cover.DisplayName}"
                               materialDesign:HintAssist.Hint="{Binding CoverHint}"
+                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                              Margin="0,8,0,0" />
+                    <ComboBox ItemsSource="{Binding CircuitOptions}"
+                              SelectedValuePath="Id"
+                              DisplayMemberPath="Name"
+                              SelectedValue="{Binding CircuitId}"
+                              materialDesign:HintAssist.Hint="Stromkreis"
                               Style="{StaticResource MaterialDesignFloatingHintComboBox}"
                               Margin="0,8,0,0" />
                     <TextBlock Text="{Binding IssueText}"
@@ -411,6 +424,14 @@
                                             <DataGridTextColumn Header="Beschreibung" Binding="{Binding Description}" Width="*" />
                                             <DataGridTextColumn Header="Menge" Binding="{Binding Quantity}" Width="80" />
                                             <DataGridTextColumn Header="Einheit" Binding="{Binding Unit}" IsReadOnly="True" Width="70" />
+                                            <DataGridTemplateColumn Header="Stromkreis" Width="170">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding CircuitOptions}" SelectedValuePath="Id" DisplayMemberPath="Name"
+                                                                  SelectedValue="{Binding CircuitId, UpdateSourceTrigger=PropertyChanged}" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
                                             <DataGridTemplateColumn Width="48">
                                                 <DataGridTemplateColumn.CellTemplate>
                                                     <DataTemplate>

@@ -80,6 +80,9 @@ public sealed class PlanningViewModel : ObservableObject
     /// <summary>Room types of the minimum equipment table, with an empty entry for "no type".</summary>
     public IReadOnlyList<string> RoomTypes { get; private set; } = [];
 
+    /// <summary>The circuits of the board, with "not assigned" first.</summary>
+    public IReadOnlyList<CircuitOption> CircuitOptions { get; private set; } = [];
+
     public RoomViewModel? SelectedRoom
     {
         get => _selectedRoom;
@@ -115,6 +118,8 @@ public sealed class PlanningViewModel : ObservableObject
         Room? selected = _selectedRoom?.Model;
         Frames = [.. Catalog.Articles.Where(a => a.Kind == ArticleKind.Frame)];
         RoomTypes = [string.Empty, .. Minimum.Table.RoomTypes];
+        CircuitOptions = [new CircuitOption(null, "kein Stromkreis"), .. Project.Board.Circuits.Select(c => new CircuitOption(c.Id, string.IsNullOrWhiteSpace(c.Name) ? "Stromkreis" : c.Name))];
+        OnPropertyChanged(nameof(CircuitOptions));
         OnPropertyChanged(nameof(Frames));
         OnPropertyChanged(nameof(RoomTypes));
         Floors.Clear();
@@ -253,6 +258,8 @@ public sealed class RoomViewModel : ObservableObject
     public IReadOnlyList<string> Floors => _owner.Floors;
 
     public IReadOnlyList<string> RoomTypes => _owner.RoomTypes;
+
+    public IReadOnlyList<CircuitOption> CircuitOptions => _owner.CircuitOptions;
 
     public int FloorIndex => _owner.FloorIndexOf(Model.Floor);
 
@@ -495,6 +502,22 @@ public sealed class EquipmentItemViewModel : ObservableObject
     }
 
     public string Unit => EquipmentItem.UnitOf(Model.Kind);
+
+    public IReadOnlyList<CircuitOption> CircuitOptions => _room.CircuitOptions;
+
+    public string? CircuitId
+    {
+        get => Model.CircuitId;
+        set
+        {
+            if (Model.CircuitId != value)
+            {
+                Model.CircuitId = value;
+                OnPropertyChanged();
+                _room.ContentChanged();
+            }
+        }
+    }
 }
 
 /// <summary>A frame with its fields.</summary>
@@ -524,6 +547,8 @@ public sealed class CombinationViewModel : ObservableObject
     public ICatalogStore Catalog => _owner.Catalog;
 
     public IReadOnlyList<Article> Frames => _owner.Frames;
+
+    public IReadOnlyList<CircuitOption> CircuitOptions => _owner.CircuitOptions;
 
     public ObservableCollection<FieldViewModel> Fields { get; } = [];
 
@@ -672,6 +697,22 @@ public sealed class FieldViewModel : ObservableObject
             Model.CoverArticleNumber = value?.ArticleNumber;
             OnPropertyChanged();
             _combination.FieldChanged();
+        }
+    }
+
+    public IReadOnlyList<CircuitOption> CircuitOptions => _combination.CircuitOptions;
+
+    public string? CircuitId
+    {
+        get => Model.CircuitId;
+        set
+        {
+            if (Model.CircuitId != value)
+            {
+                Model.CircuitId = value;
+                OnPropertyChanged();
+                _combination.FieldChanged();
+            }
         }
     }
 

@@ -39,6 +39,9 @@ public sealed record RoomListRow(string Floor, string Room, string Location, int
 /// <summary>The material of a project. This class owns the counting; the GUI and the CSV export use it.</summary>
 public sealed class MaterialList
 {
+    /// <summary>Room name of the distribution board parts in the room list.</summary>
+    public const string BoardRoom = "Verteiler";
+
     /// <summary>Text of the derived device boxes in the equipment rows.</summary>
     public const string DeviceBoxText = "Gerätedose UP (1 je Feld, aus den Kombinationen abgeleitet)";
 
@@ -105,6 +108,36 @@ public sealed class MaterialList
                 equipment[(item.Kind, description)] = equipment.GetValueOrDefault((item.Kind, description)) + item.Quantity;
                 roomRows.Add(new RoomListRow(room.Floor, room.Name, string.Empty, 0, EquipmentItem.KindName(item.Kind), string.Empty, null,
                     description, item.Quantity, EquipmentItem.UnitOf(item.Kind)));
+            }
+        }
+
+        // The distribution board: enclosure, RCDs, MCBs, and the cables of the circuits.
+        Board board = project.Board;
+        void AddBoard(string? number, string location, string part)
+        {
+            if (number is null)
+            {
+                return;
+            }
+
+            counts[number] = counts.GetValueOrDefault(number) + 1;
+            roomRows.Add(new RoomListRow(string.Empty, BoardRoom, location, 0, part, number, catalog.Find(number)));
+        }
+
+        AddBoard(board.EnclosureArticleNumber, string.Empty, "Verteiler");
+        foreach (RcdSlot rcd in board.Rcds)
+        {
+            AddBoard(rcd.ArticleNumber, rcd.Name, "FI-Schutzschalter");
+        }
+
+        foreach (Circuit circuit in board.Circuits)
+        {
+            AddBoard(circuit.BreakerArticleNumber, circuit.Name, "Leitungsschutzschalter");
+            if (!string.IsNullOrWhiteSpace(circuit.CableType) && circuit.CableLengthM is > 0 and { } length)
+            {
+                string cable = circuit.CableType.Trim();
+                equipment[(EquipmentKind.Cable, cable)] = equipment.GetValueOrDefault((EquipmentKind.Cable, cable)) + length;
+                roomRows.Add(new RoomListRow(string.Empty, BoardRoom, circuit.Name, 0, EquipmentItem.KindName(EquipmentKind.Cable), string.Empty, null, cable, length, "m"));
             }
         }
 

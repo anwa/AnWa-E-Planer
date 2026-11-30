@@ -1,5 +1,3 @@
-using System.Text.Json;
-
 using AnWaEPlaner.Core.Catalog;
 using AnWaEPlaner.Core.Projects;
 using AnWaEPlaner.Core.Services;
@@ -79,82 +77,18 @@ public sealed class MinimumEquipmentTable
     }
 }
 
-/// <summary>Loads the minimum equipment table: the user's copy, otherwise the shipped one.</summary>
-public interface IMinimumEquipmentStore
-{
-    MinimumEquipmentTable Table { get; }
-
-    /// <summary>True when the table is the user's copy.</summary>
-    bool IsOwn { get; }
-
-    event EventHandler? Changed;
-
-    void Load();
-
-    /// <summary>Saves the user's copy atomically; false when the file could not be written.</summary>
-    bool Save(MinimumEquipmentTable table);
-}
+/// <summary>The minimum equipment table: the user's copy, otherwise the shipped one.</summary>
+public interface IMinimumEquipmentStore : IUserTableStore<MinimumEquipmentTable>;
 
 /// <summary>
 /// The shipped table <c>Data\MinimumEquipment\din-18015-2.json</c> lists room types without values; the user enters and
 /// confirms the values, which are saved in <c>%LOCALAPPDATA%\AnWa-E-Planer\minimum-equipment.json</c>.
 /// </summary>
-public sealed class MinimumEquipmentStore(ILogger<MinimumEquipmentStore> logger, IUserDataLocation userData) : IMinimumEquipmentStore
+public sealed class MinimumEquipmentStore(ILogger<MinimumEquipmentStore> logger, IUserDataLocation userData)
+    : UserTableStore<MinimumEquipmentTable>(logger, Path.Combine(AppContext.BaseDirectory, "Data", "MinimumEquipment", "din-18015-2.json"), Path.Combine(userData.DirectoryPath, FileName)),
+      IMinimumEquipmentStore
 {
     public const string FileName = "minimum-equipment.json";
-
-    private readonly string _shippedPath = Path.Combine(AppContext.BaseDirectory, "Data", "MinimumEquipment", "din-18015-2.json");
-    private readonly string _ownPath = Path.Combine(userData.DirectoryPath, FileName);
-
-    public MinimumEquipmentTable Table { get; private set; } = new();
-
-    public bool IsOwn { get; private set; }
-
-    public event EventHandler? Changed;
-
-    public void Load()
-    {
-        IsOwn = File.Exists(_ownPath);
-        Table = Read(IsOwn ? _ownPath : _shippedPath) ?? (IsOwn ? Read(_shippedPath) : null) ?? new MinimumEquipmentTable();
-        Changed?.Invoke(this, EventArgs.Empty);
-    }
-
-    public bool Save(MinimumEquipmentTable table)
-    {
-        ArgumentNullException.ThrowIfNull(table);
-        if (table.Validate().Count > 0)
-        {
-            throw new ArgumentException("The table is not valid.", nameof(table));
-        }
-
-        try
-        {
-            JsonFile.WriteAtomically(_ownPath, table);
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-        {
-            logger.LogError(ex, "The minimum equipment table {Path} could not be written.", _ownPath);
-            return false;
-        }
-
-        Table = table;
-        IsOwn = true;
-        Changed?.Invoke(this, EventArgs.Empty);
-        return true;
-    }
-
-    private MinimumEquipmentTable? Read(string path)
-    {
-        try
-        {
-            return File.Exists(path) ? JsonFile.Read<MinimumEquipmentTable>(path) : null;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
-        {
-            logger.LogError(ex, "The minimum equipment table {Path} could not be read.", path);
-            return null;
-        }
-    }
 }
 
 /// <summary>State of one requirement; the names match the status kinds of the design library (others are neutral).</summary>

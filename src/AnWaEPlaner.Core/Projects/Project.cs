@@ -9,8 +9,11 @@ namespace AnWaEPlaner.Core.Projects;
 /// <summary>The planning of one house: its rooms.</summary>
 public sealed class Project
 {
-    /// <summary>Schema version this application writes; newer files are not opened. 2: floors, room data and equipment.</summary>
-    public const int CurrentSchemaVersion = 2;
+    /// <summary>
+    /// Schema version this application writes; newer files are not opened. 2: floors, room data and equipment;
+    /// 3: distribution board and circuits.
+    /// </summary>
+    public const int CurrentSchemaVersion = 3;
 
     /// <summary>Floor that rooms of schema 1, which had no floors, are put on.</summary>
     public const string DefaultFloor = "Erdgeschoss";
@@ -35,6 +38,9 @@ public sealed class Project
     /// <summary>All rooms; <see cref="Room.Floor"/> names the floor, the order within a floor is the list order.</summary>
     public List<Room> Rooms { get; set; } = [];
 
+    /// <summary>The distribution board with its RCDs and circuits.</summary>
+    public Board Board { get; set; } = new();
+
     /// <summary>
     /// Completes a project after loading: missing lists are created, schema 1 gets the default floor, and a room on an
     /// unknown floor is put on that floor's name, which is added to <see cref="Floors"/>.
@@ -42,6 +48,9 @@ public sealed class Project
     public void Normalize()
     {
         Rooms ??= [];
+        Board ??= new Board();
+        Board.Rcds ??= [];
+        Board.Circuits ??= [];
         Floors = [.. (Floors ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.CurrentCultureIgnoreCase)];
         if (Floors.Count == 0)
         {
@@ -132,6 +141,9 @@ public sealed class EquipmentItem
     /// <summary>Quantity in pieces, for cables in metres.</summary>
     public decimal Quantity { get; set; } = 1;
 
+    /// <summary>Circuit that supplies the item (<see cref="Circuit.Id"/>), when assigned.</summary>
+    public string? CircuitId { get; set; }
+
     /// <summary>German name of a kind.</summary>
     public static string KindName(EquipmentKind kind) => kind switch
     {
@@ -168,6 +180,50 @@ public sealed class Field
     public string? InsertArticleNumber { get; set; }
 
     public string? CoverArticleNumber { get; set; }
+
+    /// <summary>Circuit that supplies the device (<see cref="Circuit.Id"/>), when assigned.</summary>
+    public string? CircuitId { get; set; }
+}
+
+/// <summary>The distribution board: enclosure, residual current devices and circuits.</summary>
+public sealed class Board
+{
+    public string? EnclosureArticleNumber { get; set; }
+
+    public List<RcdSlot> Rcds { get; set; } = [];
+
+    public List<Circuit> Circuits { get; set; } = [];
+}
+
+/// <summary>A residual current device in the board; circuits refer to it by <see cref="Id"/>.</summary>
+public sealed class RcdSlot
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
+    /// <summary>Name in the board, for example "FI 1".</summary>
+    public string Name { get; set; } = string.Empty;
+
+    public string? ArticleNumber { get; set; }
+}
+
+/// <summary>A final circuit: its miniature circuit breaker, RCD, cable and length.</summary>
+public sealed class Circuit
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
+    /// <summary>Name, for example "Steckdosen Küche".</summary>
+    public string Name { get; set; } = string.Empty;
+
+    /// <summary>The RCD the circuit is behind (<see cref="RcdSlot.Id"/>), when assigned.</summary>
+    public string? RcdId { get; set; }
+
+    public string? BreakerArticleNumber { get; set; }
+
+    /// <summary>Cable type of the cable table, for example "NYM-J 3×1,5".</summary>
+    public string? CableType { get; set; }
+
+    /// <summary>Cable length in metres, entered by the user.</summary>
+    public decimal? CableLengthM { get; set; }
 }
 
 /// <summary>Project files: one JSON file per project in the projects folder.</summary>

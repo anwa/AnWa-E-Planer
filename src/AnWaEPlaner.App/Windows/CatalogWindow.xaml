@@ -110,6 +110,19 @@
                                 <TextBox Text="{Binding DesignLine}" materialDesign:HintAssist.Hint="Serie (sichtbares Teil, z. B. Busch-balance SI)" Style="{StaticResource Input}" />
                                 <TextBox Text="{Binding Gangs}" materialDesign:HintAssist.Hint="Anzahl Felder"
                                          Visibility="{Binding IsFrame, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <TextBox Text="{Binding Modules}" materialDesign:HintAssist.Hint="Teilungseinheiten (TE) gesamt"
+                                         Visibility="{Binding IsEnclosure, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <StackPanel Visibility="{Binding IsRailDevice, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBox Text="{Binding ModuleWidth}" materialDesign:HintAssist.Hint="Breite in TE" Style="{StaticResource Input}" />
+                                    <TextBox Text="{Binding Poles}" materialDesign:HintAssist.Hint="Polzahl" Style="{StaticResource Input}" />
+                                    <TextBox Text="{Binding RatedCurrent}" materialDesign:HintAssist.Hint="Nennstrom in A" Style="{StaticResource Input}" />
+                                </StackPanel>
+                                <TextBox Text="{Binding Characteristic}" materialDesign:HintAssist.Hint="Auslösecharakteristik (B, C)"
+                                         Visibility="{Binding IsMcb, Converter={StaticResource BoolToVisibility}}" Style="{StaticResource Input}" />
+                                <StackPanel Visibility="{Binding IsRcd, Converter={StaticResource BoolToVisibility}}">
+                                    <TextBox Text="{Binding ResidualCurrent}" materialDesign:HintAssist.Hint="Bemessungsfehlerstrom in mA" Style="{StaticResource Input}" />
+                                    <TextBox Text="{Binding RcdType}" materialDesign:HintAssist.Hint="FI-Typ (A, F, B)" Style="{StaticResource Input}" />
+                                </StackPanel>
                                 <CheckBox IsChecked="{Binding IncludesCover}" Content="Bringt die Abdeckung mit (z. B. Steckdose)" Margin="0,4,0,10"
                                           Visibility="{Binding IsInsert, Converter={StaticResource BoolToVisibility}}" />
                                 <StackPanel Visibility="{Binding IsCover, Converter={StaticResource BoolToVisibility}}" Margin="0,4,0,10">

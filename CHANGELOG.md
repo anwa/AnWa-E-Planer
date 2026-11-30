@@ -2,6 +2,15 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.5.0 (2026-11-30)
+
+- New: Distribution board and circuits (title bar). Hager enclosure, RCDs and circuits with MCB, cable type and cable length entered by hand; module use of the enclosure.
+- New: Every device field and equipment item of a room can be assigned to a circuit; the circuit list shows the number of assigned points.
+- New: Board check: circuit without MCB or RCD, multi-pole MCB behind a 2-pole RCD, MCB above the highest rating of the cable table, more modules than the enclosure has, missing cable or length.
+- New: Cable table with the highest MCB rating per cable type, entered and confirmed by the user; the shipped table lists the cable types without values.
+- New: Hager articles from Elektro-Wandelt: Kleinverteiler volta VU24NC, VU36NC, VU48NC; FI-Schutzschalter CDA225D, CDA240D, CDA425D, CDA440D, CDA463D; LS-Schalter MBN106, MBN110, MBN113, MBN116, MBN120, MBN125, MBN132, MCN116, MBN316, MBN320, with width in modules, poles, rated current, characteristic or RCD type.
+- New: The material list contains the board parts and the cables of the circuits in metres; the device database edits enclosures, RCDs and MCBs.
+
 ## v0.4.0 (2026-11-30)
 
 - New: Floors. Rooms are grouped by floor in the room list; floors are added, renamed, ordered and deleted in the dialog **Geschosse…**. Projects of earlier versions put all rooms on the floor "Erdgeschoss".
