@@ -94,3 +94,9 @@ docs/                         implementation plan, deployment
 ```
 
 The rules for working on this repository are in [AGENTS.md](AGENTS.md); changes are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+MIT License, see [LICENSE](LICENSE).
+
+The license covers the source code and documentation of this repository. The shipped catalog data (product names and texts, article numbers, prices, product images referenced by their address) come from the named manufacturers and suppliers; their rights stay with them.

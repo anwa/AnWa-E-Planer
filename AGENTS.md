@@ -61,7 +61,7 @@ dotnet format --verify-no-changes
 - `tools/Build-Installer.ps1` is the pinned build recipe: self-contained win-x64 publish, German MSI into `dist\installer\` with SHA-256. The installer project is not part of the solution. `dist/` is git-ignored.
 - The `UpgradeCode` in `Package.wxs` never changes once it is committed.
 - For a release, build from the tagged commit as `../AGENTS.md` and `docs/DEPLOYMENT.md` describe, and record the build in `docs/DEPLOYMENT.md`. Installing or uninstalling the MSI changes the machine; the user does it. Verify the MSI content read-only.
-- There is no license yet; the setup shows no license page. Adding a license is the user's decision.
+- The repository is licensed under the MIT License (`LICENSE`, user decision, 2026-12-01). The setup shows no license page; adding one is the user's decision.
 
 ## Domain Rules
 

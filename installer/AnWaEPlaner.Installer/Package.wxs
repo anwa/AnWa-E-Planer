@@ -6,7 +6,7 @@
     higher version replaces the installed one (major upgrade).
     The installation folder is read-only for the application: settings, projects, own catalog
     entries and logs live in %LOCALAPPDATA%\AnWa-E-Planer and are not removed on uninstall.
-    The project has no license yet, so the setup shows no license page.
+    The setup shows no license page; the MIT License is in the repository (LICENSE).
   -->
   <Package Name="AnWa-E-Planer"
            Manufacturer="Andreas Wansner"

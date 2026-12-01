@@ -16,7 +16,7 @@ pwsh tools/Build-Installer.ps1
 
 Smoke test: start `dist\publish\AnWa-E-Planer.exe` from the worktree and check that the project dialog opens and the log shows the expected version. Check the MSI read-only (name, version, manufacturer, UpgradeCode, per-machine, files without `.pdb`, the data files, Start menu shortcut). Then copy the MSI and its `.sha256` file into the repository's git-ignored `dist\installer\`, compare the SHA-256 and remove the worktree.
 
-The MSI installs per machine into `C:\Program Files\AnWa-E-Planer` with a Start menu shortcut. Settings, projects, own catalog entries, tables and logs in `%LOCALAPPDATA%\AnWa-E-Planer` are not part of the installation and stay on uninstall. The `UpgradeCode` in `installer/AnWaEPlaner.Installer/Package.wxs` never changes, so a higher version replaces the installed one. The project has no license yet, so the setup shows no license page.
+The MSI installs per machine into `C:\Program Files\AnWa-E-Planer` with a Start menu shortcut. Settings, projects, own catalog entries, tables and logs in `%LOCALAPPDATA%\AnWa-E-Planer` are not part of the installation and stay on uninstall. The `UpgradeCode` in `installer/AnWaEPlaner.Installer/Package.wxs` never changes, so a higher version replaces the installed one. The project is licensed under the MIT License (`LICENSE`); the setup shows no license page.
 
 Installing and uninstalling change the machine; the user does it.
 
