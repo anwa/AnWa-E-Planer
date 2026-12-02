@@ -1,0 +1,75 @@
+<aw:ChromeWindow x:Class="AnWaEPlaner.Windows.CircuitDiagramWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+                 xmlns:aw="https://anwa-soft.de/design/wpf"
+                 xmlns:services="clr-namespace:AnWaEPlaner.Services"
+                 Style="{StaticResource AppWindow}"
+                 Title="Übersichtsschaltpläne"
+                 Width="1360"
+                 Height="860"
+                 MinWidth="900"
+                 MinHeight="560"
+                 WindowStartupLocation="CenterOwner"
+                 ShowInTaskbar="False">
+    <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
+        <Grid Margin="24,20,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition x:Name="ListColumn" Width="300*" MinWidth="220" />
+                <ColumnDefinition Width="16" />
+                <ColumnDefinition x:Name="SheetColumn" Width="1000*" MinWidth="480" />
+            </Grid.ColumnDefinitions>
+            <GridSplitter Grid.Column="1" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
+                          ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Cursor="SizeWE" Focusable="False"
+                          ToolTip="Breite ziehen" />
+
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="STROMKREISE" Style="{StaticResource AnWaSoft.Text.SectionLabel}" />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}" Padding="0">
+                    <ListBox x:Name="CircuitList" SelectionChanged="OnCircuitSelected" AutomationProperties.Name="Stromkreise">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="4,2">
+                                    <TextBlock Text="{Binding Model.Label}" Style="{StaticResource AnWaSoft.Text.Value}" />
+                                    <TextBlock Text="{Binding Group.GroupHeader}" Style="{StaticResource AnWaSoft.Text.Muted}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </materialDesign:Card>
+            </DockPanel>
+
+            <DockPanel Grid.Column="2">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <CheckBox x:Name="PrintAll" Content="Alle Stromkreise drucken" VerticalAlignment="Center" Margin="0,0,16,0"
+                                  ToolTip="Druckt jeden Stromkreis auf eine eigene Seite" />
+                        <Button Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Click="OnSvgClick" AutomationProperties.Name="Als SVG speichern"
+                                ToolTip="Den angezeigten Plan als Vektorgrafik (SVG) speichern">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="FileImageOutline" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Als SVG speichern…" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Click="OnPrintClick" AutomationProperties.Name="Drucken / PDF" ToolTip="Drucken oder mit „Microsoft Print to PDF“ als PDF speichern, im Querformat">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Printer" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Drucken / PDF…" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <TextBlock Text="ÜBERSICHTSSCHALTPLAN" Style="{StaticResource AnWaSoft.Text.SectionLabel}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,0"
+                           Text="Der Plan entsteht aus der Zuordnung der Geräte zu den Stromkreisen: eine Abzweigdose je Raum, die Geräte des Raums dahinter. Die Verdrahtung ist schematisch." />
+                <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
+                    <ScrollViewer x:Name="SheetScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <Viewbox Width="{Binding ViewportWidth, ElementName=SheetScroll}" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
+                            <services:DiagramView x:Name="Sheet" AutomationProperties.Name="Übersichtsschaltplan" />
+                        </Viewbox>
+                    </ScrollViewer>
+                </materialDesign:Card>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</aw:ChromeWindow>

@@ -19,12 +19,14 @@ public partial class BoardWindow : ChromeWindow
 {
     private readonly BoardViewModel _board;
     private readonly ICableTableStore _cables;
+    private readonly ISettingsService _settings;
     private bool _arrangePending;
 
     public BoardWindow(BoardViewModel board, ICableTableStore cables, ISettingsService settings)
     {
         _board = board;
         _cables = cables;
+        _settings = settings;
         InitializeComponent();
         DataContext = board;
         PaneLayout.Attach(this, settings, "Board", RcdColumn, CircuitColumn);
@@ -83,6 +85,12 @@ public partial class BoardWindow : ChromeWindow
         {
             _board.RemoveCircuit(circuit);
         }
+    }
+
+    private void OnDiagramClick(object sender, RoutedEventArgs e)
+    {
+        CircuitGrid.CommitEdit(DataGridEditingUnit.Row, true);
+        new CircuitDiagramWindow(_board, _settings, CircuitGrid.SelectedItem as CircuitViewModel) { Owner = this }.ShowDialog();
     }
 
     private void OnCableTableClick(object sender, RoutedEventArgs e)

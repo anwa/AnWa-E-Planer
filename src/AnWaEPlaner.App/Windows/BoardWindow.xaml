@@ -109,6 +109,13 @@
             <DockPanel Grid.Column="2">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Click="OnDiagramClick" AutomationProperties.Name="Schaltpläne"
+                                ToolTip="Übersichtsschaltplan je Stromkreis: ansehen, drucken, als PDF oder SVG speichern">
+                            <StackPanel Orientation="Horizontal">
+                                <materialDesign:PackIcon Kind="Sitemap" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Schaltpläne…" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                         <Button Style="{StaticResource MaterialDesignOutlinedButton}" Margin="0,0,8,0" Click="OnCableTableClick"
                                 ToolTip="Kabeltypen und höchster LS-Nennstrom je Kabel">
                             <StackPanel Orientation="Horizontal">

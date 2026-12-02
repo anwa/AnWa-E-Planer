@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.9.0 (2026-12-02)
+
+- New: single-line diagram (Übersichtsschaltplan) per circuit. The button Schaltpläne… in the board window opens the diagrams of all circuits: RCD, MCB, cable with its number of conductors and length, and one junction box per room with the devices assigned to the circuit. A diagram is printed or saved as PDF through the print dialog (landscape; the shown circuit or all circuits, one page each) and saved as SVG file. The wiring is schematic, one junction box per room.
+
 ## v0.8.7 (2026-11-30)
 
 - Changed: the field Name of an RCD is now called Kennzeichen; existing names are kept as designations.
