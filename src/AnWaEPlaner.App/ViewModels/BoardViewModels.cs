@@ -198,6 +198,9 @@ public sealed class BoardViewModel : ObservableObject
 
     internal Article? Find(string? articleNumber) => _catalog.Find(articleNumber);
 
+    /// <summary>The single-line diagram of a circuit of this board.</summary>
+    internal CircuitDiagram DiagramOf(Circuit circuit) => CircuitDiagram.Build(_project, _catalog, circuit);
+
     /// <summary>The RCD view model with the given id, or <see cref="NoRcd"/>.</summary>
     internal object GroupOf(string? rcdId) => Rcds.FirstOrDefault(r => r.Model.Id == rcdId) ?? (object)NoRcd;
 

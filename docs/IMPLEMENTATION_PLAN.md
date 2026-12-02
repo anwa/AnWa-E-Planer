@@ -61,3 +61,9 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] WiX 5 installer (German, per machine, Start menu shortcut, no license page) and build recipe `tools/Build-Installer.ps1` as in AnWa-Solar
 - [x] `docs/DEPLOYMENT.md` with the build recipe and the build records
 - [x] First release built from its tag in a clean worktree (v0.7.0)
+
+## M9 – Single-line diagrams (`feature/circuit-diagram`, v0.9.0)
+
+- [x] Single-line diagram (Übersichtsschaltplan) per circuit, built from the project: RCD, MCB, cable with its number of conductors, one junction box per room with the devices of the circuit
+- [x] Window from the board with the list of circuits; print or PDF (landscape, one circuit or all, one page each) and SVG file
+- [ ] Printing checked by the user
