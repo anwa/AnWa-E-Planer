@@ -43,6 +43,34 @@ public enum DeviceFunction
     Data,
 }
 
+/// <summary>What a switch insert switches; it decides the symbol of the switch in the diagrams.</summary>
+public enum SwitchKind
+{
+    /// <summary>Off switch (Ausschalter).</summary>
+    Off,
+
+    /// <summary>Universal switch for off or two-way circuits (Aus- und Wechselschaltung).</summary>
+    OffOrTwoWay,
+
+    /// <summary>Two-way switch (Wechselschalter).</summary>
+    TwoWay,
+
+    /// <summary>Double two-way switch (Wechsel/Wechsel-Schaltung).</summary>
+    DoubleTwoWay,
+
+    /// <summary>Intermediate switch (Kreuzschalter).</summary>
+    Intermediate,
+
+    /// <summary>Series switch (Serienschalter).</summary>
+    Series,
+
+    /// <summary>Push-button (Taster).</summary>
+    Pushbutton,
+
+    /// <summary>Dimmer.</summary>
+    Dimmer,
+}
+
 /// <summary>
 /// One article of the catalog. Technical values, prices and compatibility come from manufacturer or supplier data;
 /// a value that is not known stays null.
@@ -77,6 +105,9 @@ public sealed class Article
 
     /// <summary>What an insert provides; <see cref="DeviceFunction.Other"/> for frames, covers and unknown inserts.</summary>
     public DeviceFunction Function { get; set; }
+
+    /// <summary>What a switch insert switches, as its manufacturer names it; null when unknown or no switch.</summary>
+    public SwitchKind? SwitchKind { get; set; }
 
     /// <summary>Number of outlets of an insert (for example 2 for a double data outlet); null counts as 1.</summary>
     public int? Outlets { get; set; }
@@ -174,6 +205,7 @@ public sealed class Article
         DesignLine = DesignLine,
         Gangs = Gangs,
         Function = Function,
+        SwitchKind = SwitchKind,
         Outlets = Outlets,
         Modules = Modules,
         ModuleWidth = ModuleWidth,

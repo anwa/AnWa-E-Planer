@@ -34,8 +34,11 @@ public sealed class DiagramDrawing
     public const string PlanningAidNote = "AnWa-E-Planer ist eine Planungshilfe und ersetzt nicht die Planung, Installation und Abnahme durch eine Elektrofachkraft.";
 
     private const double Trunk = 90;
-    private const double FirstDevice = Trunk + 160;
-    private const double DeviceSpacing = 130;
+    private const double FirstPoint = Trunk + 110;
+    private const double SymbolSlot = 46;
+    private const double MinPointWidth = 120;
+    private const double PointGap = 14;
+    private const double MaxPointWidth = 260;
     private const double RoomSpacing = 145;
 
     private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
@@ -59,8 +62,8 @@ public sealed class DiagramDrawing
     public static DiagramDrawing Of(CircuitDiagram diagram, DateTime date)
     {
         var d = new DiagramDrawing();
-        int widest = diagram.Rooms.Select(r => r.Items.Count).DefaultIfEmpty(0).Max();
-        d.Width = Math.Max(1100, FirstDevice + (Math.Max(widest, 1) * DeviceSpacing));
+        double widest = diagram.Rooms.Select(r => r.Points.Sum(p => PointWidth(p) + PointGap)).DefaultIfEmpty(0).Max();
+        d.Width = Math.Max(1100, FirstPoint + widest + 30);
 
         d.Text(30, 36, $"Übersichtsschaltplan – {diagram.CircuitLabel}", 18, bold: true);
         d.Text(30, 58, $"Projekt {diagram.ProjectName} · {date.ToString("d", s_german)}", 11);
@@ -193,63 +196,174 @@ public sealed class DiagramDrawing
     /// <summary>A number in the invariant form of path data, with at most two decimals.</summary>
     public static string N(double value) => Math.Round(value, 2).ToString("0.##", CultureInfo.InvariantCulture);
 
+    /// <summary>The width of a point: room for its symbols and, up to a limit, for its texts (about 6 px per character).</summary>
+    private static double PointWidth(DiagramPoint point)
+    {
+        int longest = Math.Max(point.Label.Length, point.Detail?.Length ?? 0);
+        return Math.Max(Math.Max(point.Symbols.Count * SymbolSlot, MinPointWidth), Math.Min((longest * 6.2) + 12, MaxPointWidth));
+    }
+
     private void Room(DiagramRoom room, double y)
     {
         const double x = Trunk;
-        const double box = x + 80;
-        Line(x, y, box - 10, y);
-        Circle(box, y, 10);
+        const double box = x + 60;
+        Line(x, y, box - 9, y);
+        Circle(box, y, 9);
         Text(box - 12, y - 18, string.IsNullOrWhiteSpace(room.Floor) ? room.Name : $"{room.Name} · {room.Floor}", 12, bold: true);
-        double last = FirstDevice + ((room.Items.Count - 1) * DeviceSpacing);
-        Line(box + 10, y, last, y);
-        for (int i = 0; i < room.Items.Count; i++)
+
+        double left = FirstPoint;
+        double lastCentre = box;
+        foreach (DiagramPoint point in room.Points)
         {
-            DiagramItem item = room.Items[i];
-            double cx = FirstDevice + (i * DeviceSpacing);
-            double cy = y + 48;
-            double top = Symbol(item.Symbol, cx, cy);
-            Line(cx, y, cx, top);
-            string count = item.Count == 1 ? string.Empty : $"{item.Count.ToString("0.##", s_german)}× ";
-            Text(cx, cy + 36, count + item.Label, 11, TextAnchor.Middle);
-            if (item.Detail is { } detail)
+            double width = PointWidth(point);
+            double centre = left + (width / 2);
+            double bar = y + 22;
+
+            // One supply line per point; the symbols of a combination hang side by side from a short bar.
+            Line(centre, y, centre, bar);
+            double first = centre - ((point.Symbols.Count - 1) * SymbolSlot / 2);
+            if (point.Symbols.Count > 1)
             {
-                Text(cx, cy + 51, Shorten(detail, 22), 10, TextAnchor.Middle);
+                Line(first, bar, first + ((point.Symbols.Count - 1) * SymbolSlot), bar);
             }
+
+            for (int i = 0; i < point.Symbols.Count; i++)
+            {
+                Symbol(point.Symbols[i], first + (i * SymbolSlot), bar);
+            }
+
+            int chars = (int)((width - 12) / 6.2);
+            Text(centre, y + 82, Shorten(point.Label, chars), 11, TextAnchor.Middle);
+            if (point.Detail is { } detail)
+            {
+                Text(centre, y + 97, Shorten(detail, chars + 2), 10, TextAnchor.Middle);
+            }
+
+            lastCentre = centre;
+            left += width + PointGap;
+        }
+
+        Line(box + 9, y, lastCentre, y);
+    }
+
+    /// <summary>
+    /// Draws a symbol after the symbols of installation plans, hanging from its supply line at (<paramref name="cx"/>,
+    /// <paramref name="top"/>) downwards.
+    /// </summary>
+    private void Symbol(DiagramSymbolSpec spec, double cx, double top)
+    {
+        double t = top;
+        switch (spec.Symbol)
+        {
+            case DiagramSymbol.Socket:
+                // Socket outlet with protective contact: the arc below the bar of the protective contact.
+                Line(cx, t, cx, t + 12);
+                Line(cx - 13, t + 12, cx + 13, t + 12);
+                Path($"M {N(cx - 13)} {N(t + 27)} A 13 13 0 0 1 {N(cx + 13)} {N(t + 27)}");
+                Multiple(spec.Multiple, cx, t + 22);
+                break;
+            case DiagramSymbol.Data:
+                Line(cx, t, cx, t + 12);
+                Path($"M {N(cx - 12)} {N(t + 27)} L {N(cx - 12)} {N(t + 12)} L {N(cx + 12)} {N(t + 12)} L {N(cx + 12)} {N(t + 27)}");
+                Multiple(spec.Multiple, cx, t + 22);
+                break;
+            case DiagramSymbol.Antenna:
+                Line(cx, t, cx, t + 12);
+                Path($"M {N(cx - 12)} {N(t + 27)} L {N(cx - 12)} {N(t + 12)} L {N(cx + 12)} {N(t + 12)} L {N(cx + 12)} {N(t + 27)}");
+                Path($"M {N(cx - 7)} {N(t + 27)} L {N(cx - 7)} {N(t + 17)} L {N(cx + 7)} {N(t + 17)} L {N(cx + 7)} {N(t + 27)}");
+                Multiple(spec.Multiple, cx, t + 22);
+                break;
+            case DiagramSymbol.Telephone:
+                Line(cx, t, cx, t + 12);
+                Path($"M {N(cx - 12)} {N(t + 27)} L {N(cx - 12)} {N(t + 12)} L {N(cx + 12)} {N(t + 12)} L {N(cx + 12)} {N(t + 27)}");
+                Text(cx, t + 25, "TP", 8, TextAnchor.Middle);
+                Multiple(spec.Multiple, cx, t + 22);
+                break;
+            case DiagramSymbol.Light:
+                Line(cx, t, cx, t + 8);
+                Circle(cx, t + 20, 12);
+                Line(cx - 8.5, t + 11.5, cx + 8.5, t + 28.5);
+                Line(cx - 8.5, t + 28.5, cx + 8.5, t + 11.5);
+                break;
+            case DiagramSymbol.Pushbutton:
+                Line(cx, t, cx, t + 10);
+                Circle(cx, t + 20, 10);
+                Circle(cx, t + 20, 6);
+                break;
+            case DiagramSymbol.Appliance:
+                Line(cx, t, cx, t + 8);
+                Path($"M {N(cx - 12)} {N(t + 8)} L {N(cx + 12)} {N(t + 8)} L {N(cx + 12)} {N(t + 32)} L {N(cx - 12)} {N(t + 32)} Z");
+                Text(cx, t + 26, "E", 15, TextAnchor.Middle, bold: true);
+                break;
+            default:
+                Switch(spec.Symbol, cx, t);
+                break;
         }
     }
 
-    /// <summary>Draws a symbol around its centre and returns the y of its top, where the supply line ends.</summary>
-    private double Symbol(DiagramSymbol symbol, double cx, double cy)
+    /// <summary>Switches: a small circle with the levers of the kind (one for off, two opposite for two-way, four for intermediate).</summary>
+    private void Switch(DiagramSymbol symbol, double cx, double t)
     {
+        const double r = 6;
+        double cy = t + 24;
+        Line(cx, t, cx, cy - r);
+        Circle(cx, cy, r);
+
+        // A lever leaves the circle at an angle (counter-clockwise from the right) and ends in a short hook that bends
+        // back towards the horizontal, as in the symbols of installation plans.
+        void Lever(double degrees)
+        {
+            double dx = Math.Cos(degrees * Math.PI / 180);
+            double dy = -Math.Sin(degrees * Math.PI / 180);
+            double sx = cx + (dx * r);
+            double sy = cy + (dy * r);
+            double ex = sx + (dx * 13);
+            double ey = sy + (dy * 13);
+            Path($"M {N(sx)} {N(sy)} L {N(ex)} {N(ey)} L {N(ex + (Math.Sign(dx) * 3.5))} {N(ey - (Math.Sign(dy) * 3.5))}");
+        }
+
         switch (symbol)
         {
-            case DiagramSymbol.Light:
-                Circle(cx, cy, 14);
-                Line(cx - 9.9, cy - 9.9, cx + 9.9, cy + 9.9);
-                Line(cx - 9.9, cy + 9.9, cx + 9.9, cy - 9.9);
-                return cy - 14;
-            case DiagramSymbol.Switch:
-                Circle(cx, cy, 9);
-                Path($"M {N(cx + 6.4)} {N(cy - 6.4)} L {N(cx + 17)} {N(cy - 17)} L {N(cx + 23)} {N(cy - 11)}");
-                return cy - 9;
-            case DiagramSymbol.Socket:
-                // Socket outlet with protective contact: a cup with the earthing bar above it.
-                Path($"M {N(cx - 14)} {N(cy)} A 14 14 0 0 0 {N(cx + 14)} {N(cy)} Z");
-                Line(cx - 10, cy - 6, cx + 10, cy - 6);
-                Line(cx, cy - 14, cx, cy);
-                return cy - 14;
+            case DiagramSymbol.SwitchTwoWay:
+                Lever(45);
+                Lever(225);
+                break;
+            case DiagramSymbol.SwitchDoubleTwoWay:
+                Lever(25);
+                Lever(65);
+                Lever(205);
+                Lever(245);
+                break;
+            case DiagramSymbol.SwitchIntermediate:
+                Lever(45);
+                Lever(135);
+                Lever(225);
+                Lever(315);
+                break;
+            case DiagramSymbol.SwitchSeries:
+                Lever(25);
+                Lever(65);
+                break;
+            case DiagramSymbol.Dimmer:
+                Lever(45);
+                Path($"M {N(cx + 6)} {N(cy - 13)} L {N(cx + 16)} {N(cy - 9)} L {N(cx + 16)} {N(cy - 17)} Z");
+                break;
             default:
-                string text = symbol switch
-                {
-                    DiagramSymbol.Data => "LAN",
-                    DiagramSymbol.Tv => "TV",
-                    DiagramSymbol.Telephone => "Tel",
-                    _ => "?",
-                };
-                Path($"M {N(cx - 17)} {N(cy - 11)} L {N(cx + 17)} {N(cy - 11)} L {N(cx + 17)} {N(cy + 11)} L {N(cx - 17)} {N(cy + 11)} Z");
-                Text(cx, cy + 4, text, 10, TextAnchor.Middle);
-                return cy - 11;
+                Lever(45);
+                break;
         }
+    }
+
+    /// <summary>Several outlets in one symbol: a stroke through the right side and their number (/2, /4).</summary>
+    private void Multiple(int count, double cx, double y)
+    {
+        if (count <= 1)
+        {
+            return;
+        }
+
+        Line(cx + 6, y + 6, cx + 18, y - 6);
+        Text(cx + 19, y - 4, count.ToString(CultureInfo.InvariantCulture), 11);
     }
 
     private static string Shorten(string text, int length) => text.Length <= length ? text : string.Concat(text.AsSpan(0, length - 1), "…");

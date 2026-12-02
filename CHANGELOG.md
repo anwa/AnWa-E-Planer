@@ -2,6 +2,12 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.9.1 (2026-12-02)
+
+- Changed: the single-line diagram uses the symbols of installation plans: socket outlet with protective contact, off, two-way, double two-way, intermediate and series switch, push-button, dimmer, data and antenna outlet, appliance.
+- Changed: every switch combination is one point of the diagram with the fields that belong to the circuit, in their order; the sockets of a frame are one symbol with their number (/2, /4), as are data outlets. Two switches in one frame stay two switches. Every light outlet and further equipment item is a point of its own, with its description.
+- New: catalog field Schaltung for switch inserts (Ausschalter, Aus- und Wechselschalter, Wechsel-, Doppelwechsel-, Kreuz-, Serienschalter, Taster, Dimmer); it decides the switch symbol. The shipped Busch-Jaeger inserts carry it as their product names state it, for example 2000/7 US Kreuzschaltung.
+
 ## v0.9.0 (2026-12-02)
 
 - New: single-line diagram (Übersichtsschaltplan) per circuit. The button Schaltpläne… in the board window opens the diagrams of all circuits: RCD, MCB, cable with its number of conductors and length, and one junction box per room with the devices assigned to the circuit. A diagram is printed or saved as PDF through the print dialog (landscape; the shown circuit or all circuits, one page each) and saved as SVG file. The wiring is schematic, one junction box per room.

@@ -66,4 +66,13 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 
 - [x] Single-line diagram (Übersichtsschaltplan) per circuit, built from the project: RCD, MCB, cable with its number of conductors, one junction box per room with the devices of the circuit
 - [x] Window from the board with the list of circuits; print or PDF (landscape, one circuit or all, one page each) and SVG file
+- [x] Symbols of installation plans; one point per switch combination with its fields on the circuit, sockets and data outlets of a frame as one symbol /n; switch symbol from the catalog field Schaltung (v0.9.1)
 - [ ] Printing checked by the user
+
+## M10 – Wiring editor (`feature/wiring-editor`, v0.10.0)
+
+- [ ] Wiring of a circuit saved in the project: junction boxes and cable sections between board, boxes and installation points, with cable type, number of conductors and length
+- [ ] Junction boxes and points moved freely with the mouse on a grid; the cable sections follow; the start layout is the automatic one
+- [ ] Use of a universal switch (off or two-way) set per field where the catalog does not decide it
+- [ ] Cable length of a circuit as the sum of its sections per cable type when sections are entered; otherwise the length entered by hand
+- [ ] Junction box as catalog article; the number of boxes of the wiring in the material list

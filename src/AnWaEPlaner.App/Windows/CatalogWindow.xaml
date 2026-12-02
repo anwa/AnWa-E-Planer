@@ -148,6 +148,13 @@
                                               materialDesign:HintAssist.Hint="Funktion (für die Mindestausstattung)"
                                               Style="{StaticResource MaterialDesignFloatingHintComboBox}"
                                               Margin="0,0,0,10" />
+                                    <ComboBox ItemsSource="{x:Static vm:ArticleEditor.SwitchKinds}"
+                                              SelectedValue="{Binding SwitchKind}"
+                                              SelectedValuePath="Kind"
+                                              DisplayMemberPath="Text"
+                                              materialDesign:HintAssist.Hint="Schaltung (nur Schalter; wie im Herstellertext, für das Schaltzeichen)"
+                                              Style="{StaticResource MaterialDesignFloatingHintComboBox}"
+                                              Margin="0,0,0,10" />
                                     <TextBox Text="{Binding Outlets}" materialDesign:HintAssist.Hint="Anschlüsse (z. B. 2 bei Doppel-Datendose; leer = 1)" Style="{StaticResource Input}" />
                                 </StackPanel>
                                 <CheckBox IsChecked="{Binding IncludesCover}" Content="Bringt die Abdeckung mit (z. B. Steckdose)" Margin="0,4,0,10"

@@ -6,28 +6,53 @@ using AnWaEPlaner.Core.Projects;
 
 namespace AnWaEPlaner.Core.Planning;
 
-/// <summary>Symbol of a consumer in the single-line diagram.</summary>
+/// <summary>Graphical symbol of a device in the diagram, after the symbols of installation plans.</summary>
 public enum DiagramSymbol
 {
-    Light,
-    Switch,
+    /// <summary>Socket outlet with protective contact.</summary>
     Socket,
+
+    /// <summary>Light outlet (Leuchte).</summary>
+    Light,
+
+    SwitchOff,
+    SwitchTwoWay,
+    SwitchDoubleTwoWay,
+    SwitchIntermediate,
+    SwitchSeries,
+    Pushbutton,
+    Dimmer,
+
+    /// <summary>Data outlet (Datensteckdose).</summary>
     Data,
-    Tv,
+
+    /// <summary>Antenna outlet (TV/SAT).</summary>
+    Antenna,
+
+    /// <summary>Telephone outlet.</summary>
     Telephone,
-    Other,
+
+    /// <summary>Electrical appliance in general.</summary>
+    Appliance,
 }
 
-/// <summary>Equal devices of a room on the circuit, for example "3× Steckdose 20 EUC-914".</summary>
-public sealed record DiagramItem(DiagramSymbol Symbol, string Label, string? Detail, decimal Count);
+/// <summary>One symbol of a point; <see cref="Multiple"/> above 1 is drawn with a stroke and the number (/2, /4).</summary>
+public sealed record DiagramSymbolSpec(DiagramSymbol Symbol, int Multiple = 1);
 
-/// <summary>A room with the devices of the circuit in it; the diagram shows it as one junction box.</summary>
-public sealed record DiagramRoom(string Floor, string Name, IReadOnlyList<DiagramItem> Items);
+/// <summary>
+/// One installation point of a room on the circuit: a switch combination with the symbols of its fields that belong to
+/// the circuit, or a further equipment item such as a light outlet.
+/// </summary>
+public sealed record DiagramPoint(IReadOnlyList<DiagramSymbolSpec> Symbols, string Label, string? Detail);
+
+/// <summary>A room with the points of the circuit in it; the diagram shows it as one junction box.</summary>
+public sealed record DiagramRoom(string Floor, string Name, IReadOnlyList<DiagramPoint> Points);
 
 /// <summary>
 /// The content of the single-line diagram (Übersichtsschaltplan) of one circuit: its RCD, its MCB, its cable and the
-/// devices assigned to it, grouped by room. The wiring is not known to the project, so the diagram is schematic: one
-/// junction box per room, the devices of the room behind it.
+/// devices assigned to it, grouped by room as installation points: one per switch combination, one per further
+/// equipment item. The wiring is not known to the project, so the diagram is schematic: one junction box per room, the
+/// points of the room behind it.
 /// </summary>
 public sealed partial record CircuitDiagram(
     string ProjectName,
@@ -58,40 +83,23 @@ public sealed partial record CircuitDiagram(
             .Select(r => r.room);
         foreach (Room room in ordered)
         {
-            var items = new List<DiagramItem>();
-            foreach (Field field in room.Combinations.SelectMany(c => c.Fields).Where(f => f.CircuitId == circuit.Id))
+            var points = new List<DiagramPoint>();
+            foreach (Combination combination in room.Combinations)
             {
-                Article? insert = catalog.Find(field.InsertArticleNumber);
-                (DiagramSymbol symbol, string label) = insert?.Function switch
+                if (PointOf(combination, circuit, catalog) is { } point)
                 {
-                    DeviceFunction.Socket => (DiagramSymbol.Socket, insert.Outlets is > 1 and { } outlets ? $"Steckdose {outlets}-fach" : "Steckdose"),
-                    DeviceFunction.Switch => (DiagramSymbol.Switch, "Schalter"),
-                    DeviceFunction.Data => (DiagramSymbol.Data, "Datendose"),
-                    _ => (DiagramSymbol.Other, insert is null ? "Gerät ohne Einsatz" : "Gerät"),
-                };
-                Add(items, symbol, label, insert?.Type, 1);
+                    points.Add(point);
+                }
             }
 
             foreach (EquipmentItem item in room.Equipment.Where(e => e.CircuitId == circuit.Id))
             {
-                DiagramSymbol? symbol = item.Kind switch
-                {
-                    EquipmentKind.LightOutlet => DiagramSymbol.Light,
-                    EquipmentKind.Network => DiagramSymbol.Data,
-                    EquipmentKind.Tv => DiagramSymbol.Tv,
-                    EquipmentKind.Telephone => DiagramSymbol.Telephone,
-                    EquipmentKind.Other => DiagramSymbol.Other,
-                    _ => null, // boxes and cables are no consumers
-                };
-                if (symbol is { } s)
-                {
-                    Add(items, s, EquipmentItem.KindName(item.Kind), string.IsNullOrWhiteSpace(item.Description) ? null : item.Description.Trim(), item.Quantity);
-                }
+                points.AddRange(PointsOf(item));
             }
 
-            if (items.Count > 0)
+            if (points.Count > 0)
             {
-                rooms.Add(new DiagramRoom(room.Floor, string.IsNullOrWhiteSpace(room.Name) ? "Raum" : room.Name, items));
+                rooms.Add(new DiagramRoom(room.Floor, string.IsNullOrWhiteSpace(room.Name) ? "Raum" : room.Name, points));
             }
         }
 
@@ -112,16 +120,113 @@ public sealed partial record CircuitDiagram(
     public static int? ConductorsOf(string? cableType)
         => cableType is not null && ConductorPattern().Match(cableType) is { Success: true } match ? int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture) : null;
 
-    private static void Add(List<DiagramItem> items, DiagramSymbol symbol, string label, string? detail, decimal count)
+    /// <summary>Largest number of equal equipment items that are drawn one by one; more are one symbol with a count.</summary>
+    public const int MaxSeparateItems = 8;
+
+    /// <summary>The symbol of a switch insert, from the kind its manufacturer names; a switch of unknown kind is drawn as off switch.</summary>
+    public static DiagramSymbol SymbolOf(SwitchKind? kind) => kind switch
     {
-        int index = items.FindIndex(i => i.Symbol == symbol && i.Label == label && i.Detail == detail);
+        SwitchKind.TwoWay => DiagramSymbol.SwitchTwoWay,
+        SwitchKind.DoubleTwoWay => DiagramSymbol.SwitchDoubleTwoWay,
+        SwitchKind.Intermediate => DiagramSymbol.SwitchIntermediate,
+        SwitchKind.Series => DiagramSymbol.SwitchSeries,
+        SwitchKind.Pushbutton => DiagramSymbol.Pushbutton,
+        SwitchKind.Dimmer => DiagramSymbol.Dimmer,
+        _ => DiagramSymbol.SwitchOff,
+    };
+
+    /// <summary>
+    /// The point of a combination with the fields that belong to the circuit, in the order of the fields; the sockets of a
+    /// frame are one socket symbol with their number (/2, /4), as are the data outlets; switches stay one symbol each.
+    /// </summary>
+    private static DiagramPoint? PointOf(Combination combination, Circuit circuit, ICatalogStore catalog)
+    {
+        List<Field> fields = [.. combination.Fields.Where(f => f.CircuitId == circuit.Id)];
+        if (fields.Count == 0)
+        {
+            return null;
+        }
+
+        var symbols = new List<DiagramSymbolSpec>();
+        var types = new List<(string Type, int Count)>();
+        foreach (Field field in fields)
+        {
+            Article? insert = catalog.Find(field.InsertArticleNumber);
+            string type = insert is null ? "ohne Einsatz" : string.IsNullOrWhiteSpace(insert.Type) ? insert.Name : insert.Type;
+            int typeIndex = types.FindIndex(t => t.Type == type);
+            if (typeIndex < 0)
+            {
+                types.Add((type, 1));
+            }
+            else
+            {
+                types[typeIndex] = (type, types[typeIndex].Count + 1);
+            }
+
+            int outlets = Math.Max(insert?.Outlets ?? 1, 1);
+            switch (insert?.Function)
+            {
+                case DeviceFunction.Socket:
+                    Merge(symbols, DiagramSymbol.Socket, outlets);
+                    break;
+                case DeviceFunction.Data:
+                    Merge(symbols, DiagramSymbol.Data, outlets);
+                    break;
+                case DeviceFunction.Switch:
+                    symbols.Add(new DiagramSymbolSpec(SymbolOf(insert.SwitchKind)));
+                    break;
+                default:
+                    symbols.Add(new DiagramSymbolSpec(DiagramSymbol.Appliance));
+                    break;
+            }
+        }
+
+        string detail = string.Join(" + ", types.Select(t => t.Count == 1 ? t.Type : $"{t.Count}× {t.Type}"));
+        return new DiagramPoint(symbols, string.IsNullOrWhiteSpace(combination.Location) ? "Kombination" : combination.Location.Trim(), detail);
+    }
+
+    private static void Merge(List<DiagramSymbolSpec> symbols, DiagramSymbol symbol, int count)
+    {
+        int index = symbols.FindIndex(s => s.Symbol == symbol);
         if (index < 0)
         {
-            items.Add(new DiagramItem(symbol, label, detail, count));
+            symbols.Add(new DiagramSymbolSpec(symbol, count));
         }
         else
         {
-            items[index] = items[index] with { Count = items[index].Count + count };
+            symbols[index] = symbols[index] with { Multiple = symbols[index].Multiple + count };
+        }
+    }
+
+    /// <summary>The points of an equipment item: one per piece, or one with the count when there are many or the quantity is not whole.</summary>
+    private static IEnumerable<DiagramPoint> PointsOf(EquipmentItem item)
+    {
+        DiagramSymbol? symbol = item.Kind switch
+        {
+            EquipmentKind.LightOutlet => DiagramSymbol.Light,
+            EquipmentKind.Network => DiagramSymbol.Data,
+            EquipmentKind.Tv => DiagramSymbol.Antenna,
+            EquipmentKind.Telephone => DiagramSymbol.Telephone,
+            EquipmentKind.Other => DiagramSymbol.Appliance,
+            _ => null, // boxes and cables are no consumers
+        };
+        if (symbol is not { } s || item.Quantity <= 0)
+        {
+            yield break;
+        }
+
+        string label = string.IsNullOrWhiteSpace(item.Description) ? EquipmentItem.KindName(item.Kind) : item.Description.Trim();
+        string? detail = string.IsNullOrWhiteSpace(item.Description) ? null : EquipmentItem.KindName(item.Kind);
+        if (item.Quantity == decimal.Truncate(item.Quantity) && item.Quantity <= MaxSeparateItems)
+        {
+            for (int i = 0; i < (int)item.Quantity; i++)
+            {
+                yield return new DiagramPoint([new DiagramSymbolSpec(s)], label, detail);
+            }
+        }
+        else
+        {
+            yield return new DiagramPoint([new DiagramSymbolSpec(s)], $"{item.Quantity.ToString("0.##", s_german)}× {label}", detail);
         }
     }
 

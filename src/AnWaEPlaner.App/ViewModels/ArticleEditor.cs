@@ -13,6 +13,9 @@ public sealed record KindOption(ArticleKind Kind, string Text);
 /// <summary>A device function with its German name, for the selection list.</summary>
 public sealed record FunctionOption(DeviceFunction Function, string Text);
 
+/// <summary>A switch kind in a selection list; <see cref="Kind"/> null stands for "not stated".</summary>
+public sealed record SwitchKindOption(SwitchKind? Kind, string Text);
+
 /// <summary>An insert in the compatibility list of a cover.</summary>
 public sealed class InsertChoice(Article insert, bool selected) : ObservableObject
 {
@@ -66,6 +69,7 @@ public sealed class ArticleEditor : ObservableObject
         RcdType = source.RcdType ?? string.Empty;
         CableType = source.CableType ?? string.Empty;
         Function = source.Function;
+        SwitchKind = source.SwitchKind;
         Outlets = source.Outlets?.ToString(s_german) ?? string.Empty;
         PackageQuantity = source.PackageQuantity?.ToString("0.##", s_german) ?? string.Empty;
         IncludesCover = source.IncludesCover;
@@ -93,6 +97,22 @@ public sealed class ArticleEditor : ObservableObject
         new(DeviceFunction.Data, "Datenanschluss (LAN)"),
         new(DeviceFunction.Other, "Sonstiges"),
     ];
+
+    public static IReadOnlyList<SwitchKindOption> SwitchKinds { get; } =
+    [
+        new(null, "nicht angegeben"),
+        new(Core.Catalog.SwitchKind.Off, "Ausschalter"),
+        new(Core.Catalog.SwitchKind.OffOrTwoWay, "Aus- und Wechselschalter"),
+        new(Core.Catalog.SwitchKind.TwoWay, "Wechselschalter"),
+        new(Core.Catalog.SwitchKind.DoubleTwoWay, "Doppelwechselschalter"),
+        new(Core.Catalog.SwitchKind.Intermediate, "Kreuzschalter"),
+        new(Core.Catalog.SwitchKind.Series, "Serienschalter"),
+        new(Core.Catalog.SwitchKind.Pushbutton, "Taster"),
+        new(Core.Catalog.SwitchKind.Dimmer, "Dimmer"),
+    ];
+
+    /// <summary>What a switch insert switches, as the manufacturer names it; decides the symbol in the diagrams.</summary>
+    public SwitchKind? SwitchKind { get; set; }
 
     /// <summary>What an insert provides; counted by the minimum equipment check.</summary>
     public DeviceFunction Function { get; set; }
@@ -325,6 +345,7 @@ public sealed class ArticleEditor : ObservableObject
             DesignLine = Optional(DesignLine),
             Gangs = gangs,
             Function = IsInsert ? Function : DeviceFunction.Other,
+            SwitchKind = IsInsert && Function == DeviceFunction.Switch ? SwitchKind : null,
             Outlets = outlets,
             Modules = modules,
             ModuleWidth = moduleWidth,
