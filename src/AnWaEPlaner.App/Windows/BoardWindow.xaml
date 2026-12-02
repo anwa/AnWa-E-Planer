@@ -203,6 +203,13 @@
                                     <Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}">
                                         <Setter Property="AutomationProperties.Name" Value="Kabellänge in Metern" />
                                         <Setter Property="ToolTip" Value="Kabellänge in Metern, z. B. 18,5" />
+                                        <Setter Property="IsEnabled" Value="{Binding CanEditLength}" />
+                                        <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding CanEditLength}" Value="False">
+                                                <Setter Property="ToolTip" Value="Summe der Leitungsabschnitte aus der Verdrahtung (Schaltpläne…)" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
                                     </Style>
                                 </DataGridTextColumn.CellStyle>
                             </DataGridTextColumn>

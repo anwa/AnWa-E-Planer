@@ -43,7 +43,19 @@ public sealed record DiagramSymbolSpec(DiagramSymbol Symbol, int Multiple = 1);
 /// One installation point of a room on the circuit: a switch combination with the symbols of its fields that belong to
 /// the circuit, or a further equipment item such as a light outlet.
 /// </summary>
-public sealed record DiagramPoint(IReadOnlyList<DiagramSymbolSpec> Symbols, string Label, string? Detail);
+/// <param name="Key">The key the wiring refers to (<see cref="PointKey"/>).</param>
+/// <param name="Room">The room of the point.</param>
+/// <param name="Symbols">The symbols, side by side.</param>
+/// <param name="Label">Position or description.</param>
+/// <param name="Detail">Types or kind.</param>
+/// <param name="UniversalSwitches">The fields with a universal switch insert, whose use the user can set.</param>
+public sealed record DiagramPoint(
+    string Key,
+    string Room,
+    IReadOnlyList<DiagramSymbolSpec> Symbols,
+    string Label,
+    string? Detail,
+    IReadOnlyList<Field>? UniversalSwitches = null);
 
 /// <summary>A room with the points of the circuit in it; the diagram shows it as one junction box.</summary>
 public sealed record DiagramRoom(string Floor, string Name, IReadOnlyList<DiagramPoint> Points);
@@ -66,6 +78,11 @@ public sealed partial record CircuitDiagram(
     decimal? CableLengthM,
     IReadOnlyList<DiagramRoom> Rooms)
 {
+    /// <summary>The wiring the user planned, completed with the points it does not hold yet; null for the automatic layout.</summary>
+    public CircuitWiring? Wiring { get; init; }
+
+    public IEnumerable<DiagramPoint> Points => Rooms.SelectMany(r => r.Points);
+
     private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
 
     /// <summary>Collects the diagram of <paramref name="circuit"/> from the project and the catalog.</summary>
@@ -86,7 +103,7 @@ public sealed partial record CircuitDiagram(
             var points = new List<DiagramPoint>();
             foreach (Combination combination in room.Combinations)
             {
-                if (PointOf(combination, circuit, catalog) is { } point)
+                if (PointOf(combination, room, circuit, catalog) is { } point)
                 {
                     points.Add(point);
                 }
@@ -94,7 +111,7 @@ public sealed partial record CircuitDiagram(
 
             foreach (EquipmentItem item in room.Equipment.Where(e => e.CircuitId == circuit.Id))
             {
-                points.AddRange(PointsOf(item));
+                points.AddRange(PointsOf(item, room));
             }
 
             if (points.Count > 0)
@@ -103,7 +120,7 @@ public sealed partial record CircuitDiagram(
             }
         }
 
-        return new CircuitDiagram(
+        var diagram = new CircuitDiagram(
             project.Name,
             circuit.Label,
             rcd is null ? null : Designation.Label(rcd.Name, null, "FI"),
@@ -112,8 +129,9 @@ public sealed partial record CircuitDiagram(
             breaker is null ? null : BreakerDescription(breaker),
             string.IsNullOrWhiteSpace(circuit.CableType) ? null : circuit.CableType.Trim(),
             ConductorsOf(circuit.CableType),
-            circuit.CableLengthM,
+            circuit.WiringLengthM ?? circuit.CableLengthM,
             rooms);
+        return circuit.Wiring is null ? diagram : diagram with { Wiring = WiringLayout.Sync(circuit.Wiring, diagram) };
     }
 
     /// <summary>Number of conductors of a cable type such as "NYM-J 3×1,5"; null when the type does not name it.</summary>
@@ -124,7 +142,7 @@ public sealed partial record CircuitDiagram(
     public const int MaxSeparateItems = 8;
 
     /// <summary>The symbol of a switch insert, from the kind its manufacturer names; a switch of unknown kind is drawn as off switch.</summary>
-    public static DiagramSymbol SymbolOf(SwitchKind? kind) => kind switch
+    public static DiagramSymbol SymbolOf(SwitchKind? kind, SwitchKind? use = null) => (kind == SwitchKind.OffOrTwoWay && use is SwitchKind.TwoWay ? SwitchKind.TwoWay : kind) switch
     {
         SwitchKind.TwoWay => DiagramSymbol.SwitchTwoWay,
         SwitchKind.DoubleTwoWay => DiagramSymbol.SwitchDoubleTwoWay,
@@ -139,7 +157,7 @@ public sealed partial record CircuitDiagram(
     /// The point of a combination with the fields that belong to the circuit, in the order of the fields; the sockets of a
     /// frame are one socket symbol with their number (/2, /4), as are the data outlets; switches stay one symbol each.
     /// </summary>
-    private static DiagramPoint? PointOf(Combination combination, Circuit circuit, ICatalogStore catalog)
+    private static DiagramPoint? PointOf(Combination combination, Room room, Circuit circuit, ICatalogStore catalog)
     {
         List<Field> fields = [.. combination.Fields.Where(f => f.CircuitId == circuit.Id)];
         if (fields.Count == 0)
@@ -173,7 +191,7 @@ public sealed partial record CircuitDiagram(
                     Merge(symbols, DiagramSymbol.Data, outlets);
                     break;
                 case DeviceFunction.Switch:
-                    symbols.Add(new DiagramSymbolSpec(SymbolOf(insert.SwitchKind)));
+                    symbols.Add(new DiagramSymbolSpec(SymbolOf(insert.SwitchKind, field.SwitchUse)));
                     break;
                 default:
                     symbols.Add(new DiagramSymbolSpec(DiagramSymbol.Appliance));
@@ -182,7 +200,14 @@ public sealed partial record CircuitDiagram(
         }
 
         string detail = string.Join(" + ", types.Select(t => t.Count == 1 ? t.Type : $"{t.Count}× {t.Type}"));
-        return new DiagramPoint(symbols, string.IsNullOrWhiteSpace(combination.Location) ? "Kombination" : combination.Location.Trim(), detail);
+        List<Field> universal = [.. fields.Where(f => catalog.Find(f.InsertArticleNumber)?.SwitchKind == SwitchKind.OffOrTwoWay)];
+        return new DiagramPoint(
+            PointKey.Of(combination),
+            room.Name,
+            symbols,
+            string.IsNullOrWhiteSpace(combination.Location) ? "Kombination" : combination.Location.Trim(),
+            detail,
+            universal);
     }
 
     private static void Merge(List<DiagramSymbolSpec> symbols, DiagramSymbol symbol, int count)
@@ -199,7 +224,7 @@ public sealed partial record CircuitDiagram(
     }
 
     /// <summary>The points of an equipment item: one per piece, or one with the count when there are many or the quantity is not whole.</summary>
-    private static IEnumerable<DiagramPoint> PointsOf(EquipmentItem item)
+    private static IEnumerable<DiagramPoint> PointsOf(EquipmentItem item, Room room)
     {
         DiagramSymbol? symbol = item.Kind switch
         {
@@ -221,12 +246,12 @@ public sealed partial record CircuitDiagram(
         {
             for (int i = 0; i < (int)item.Quantity; i++)
             {
-                yield return new DiagramPoint([new DiagramSymbolSpec(s)], label, detail);
+                yield return new DiagramPoint(PointKey.Of(item, i), room.Name, [new DiagramSymbolSpec(s)], label, detail);
             }
         }
         else
         {
-            yield return new DiagramPoint([new DiagramSymbolSpec(s)], $"{item.Quantity.ToString("0.##", s_german)}× {label}", detail);
+            yield return new DiagramPoint(PointKey.Of(item, 0), room.Name, [new DiagramSymbolSpec(s)], $"{item.Quantity.ToString("0.##", s_german)}× {label}", detail);
         }
     }
 

@@ -1,0 +1,205 @@
+using AnWaEPlaner.Core.Catalog;
+using AnWaEPlaner.Core.Planning;
+using AnWaEPlaner.Core.Projects;
+using AnWaEPlaner.Core.Services;
+
+namespace AnWaEPlaner.Core.Tests;
+
+public sealed class WiringTests
+{
+    private const string Box = "12.1555-05";
+
+    private static Project Project()
+    {
+        var circuit = new Circuit { Id = "c1", Designation = "F1", Name = "Licht", BreakerArticleNumber = "04.MBN116", CableType = "NYM-J 3×1,5", CableLengthM = 30 };
+        return new Project
+        {
+            Name = "Testhaus",
+            Floors = ["Erdgeschoss"],
+            Board = new Board { Circuits = [circuit] },
+            Rooms =
+            [
+                new Room
+                {
+                    Name = "Flur", Floor = "Erdgeschoss",
+                    Combinations =
+                    [
+                        new Combination { Id = "k1", Location = "Tür", Fields = [new Field { InsertArticleNumber = TestCatalog.TwoWay, CircuitId = "c1" }] },
+                    ],
+                    Equipment = [new EquipmentItem { Id = "e1", Kind = EquipmentKind.LightOutlet, Quantity = 2, CircuitId = "c1" }],
+                },
+            ],
+        };
+    }
+
+    private static CableTable Cables() => new()
+    {
+        Confirmed = true,
+        Rows = [new CableRow { CableType = "NYM-J 3×1,5", MaxBreakerA = 16 }, new CableRow { CableType = "NYM-J 3×2,5", MaxBreakerA = 20 }],
+    };
+
+    [Fact]
+    public void Default_wiring_has_the_feed_a_box_per_room_and_every_point_connected()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+
+        CircuitWiring wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, project.Board.Circuits[0]));
+
+        Assert.Single(wiring.Nodes, n => n.Kind == WiringNodeKind.Feed);
+        Assert.Equal("Flur · Erdgeschoss", Assert.Single(wiring.Nodes, n => n.Kind == WiringNodeKind.JunctionBox).Label);
+        Assert.Equal(["c:k1", "e:e1:0", "e:e1:1"], wiring.Nodes.Where(n => n.Kind == WiringNodeKind.Point).Select(n => n.PointKey));
+        Assert.All(wiring.Nodes, n => Assert.True(wiring.IsConnected(n.Id)));
+        Assert.Equal(4, wiring.Sections.Count);
+    }
+
+    [Fact]
+    public void Sync_removes_points_that_left_and_adds_new_ones_unconnected()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+
+        // One light outlet less, a socket more.
+        project.Rooms[0].Equipment[0].Quantity = 1;
+        project.Rooms[0].Combinations.Add(new Combination { Id = "k2", Fields = [new Field { InsertArticleNumber = TestCatalog.Socket, CircuitId = "c1" }] });
+        CircuitWiring synced = CircuitDiagram.Build(project, catalog.Store, circuit).Wiring!;
+
+        Assert.DoesNotContain(synced.Nodes, n => n.PointKey == "e:e1:1");
+        WiringNode added = Assert.Single(synced.Nodes, n => n.PointKey == "c:k2");
+        Assert.False(synced.IsConnected(added.Id));
+        Assert.True(added.Y > circuit.Wiring.Nodes.Max(n => n.Y));
+        Assert.Equal(4, circuit.Wiring.Nodes.Count(n => n.Kind != WiringNodeKind.JunctionBox)); // the stored wiring is not changed by the sync
+
+        BoardResult result = BoardChecker.Check(project, catalog.Store, Cables());
+        Assert.Contains(result.Issues, i => i.Text.Contains("nicht alle Geräte angeschlossen", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Connect_refuses_loops_and_doubles_and_remove_keeps_points()
+    {
+        var wiring = new CircuitWiring();
+        var a = new WiringNode { Kind = WiringNodeKind.JunctionBox };
+        var b = new WiringNode { Kind = WiringNodeKind.Point, PointKey = "c:x" };
+        wiring.Nodes.AddRange([a, b]);
+
+        Assert.NotNull(wiring.Connect(a.Id, b.Id));
+        Assert.Null(wiring.Connect(b.Id, a.Id));
+        Assert.Null(wiring.Connect(a.Id, a.Id));
+
+        wiring.Remove(b.Id);
+        Assert.Contains(b, wiring.Nodes);
+        Assert.Empty(wiring.Sections);
+        wiring.Remove(a.Id);
+        Assert.DoesNotContain(a, wiring.Nodes);
+    }
+
+    [Fact]
+    public void Section_lengths_replace_the_cable_length_per_cable_type()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        circuit.Wiring.Sections[0].LengthM = 12;
+        circuit.Wiring.Sections[1].LengthM = 3.5m;
+        circuit.Wiring.Sections[2].LengthM = 4;
+        circuit.Wiring.Sections[2].CableType = "NYM-J 3×2,5";
+
+        Assert.Equal([("NYM-J 3×1,5", 15.5m), ("NYM-J 3×2,5", 4m)], circuit.CableRuns());
+        Assert.Equal(19.5m, circuit.WiringLengthM);
+        Assert.Equal(19.5m, CircuitDiagram.Build(project, catalog.Store, circuit).CableLengthM);
+    }
+
+    [Fact]
+    public void Junction_boxes_are_ordered_as_the_chosen_box_or_listed_without_article()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        circuit.Wiring.Nodes.Add(new WiringNode { Kind = WiringNodeKind.JunctionBox, Label = "AD 2" });
+
+        MaterialList without = MaterialList.Build(project, catalog.Store);
+        Assert.Contains(without.Equipment, e => e.KindText == MaterialList.JunctionBoxName && e.Quantity == 2);
+
+        project.JunctionBoxArticleNumber = Box;
+        MaterialList with = MaterialList.Build(project, catalog.Store);
+        Assert.DoesNotContain(with.Equipment, e => e.KindText == MaterialList.JunctionBoxName);
+        Assert.Contains("2 Abzweigdosen laut Verdrahtung", with.Rows.Single(r => r.ArticleNumber == Box).Note, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Board_check_covers_the_cable_types_of_the_sections()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.BreakerArticleNumber = "04.MBN120";
+        circuit.CableType = "NYM-J 3×2,5";
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        circuit.Wiring.Sections[1].CableType = "NYM-J 3×1,5";
+
+        BoardResult result = BoardChecker.Check(project, catalog.Store, Cables());
+
+        Assert.Contains(result.Issues, i => i.State == CheckState.Error && i.Text.Contains("NYM-J 3×1,5 erlaubt", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Universal_switch_is_drawn_as_its_use()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Field field = project.Rooms[0].Combinations[0].Fields[0];
+
+        Assert.Equal(DiagramSymbol.SwitchOff, CircuitDiagram.Build(project, catalog.Store, project.Board.Circuits[0]).Points.First().Symbols[0].Symbol);
+        field.SwitchUse = SwitchKind.TwoWay;
+        CircuitDiagram diagram = CircuitDiagram.Build(project, catalog.Store, project.Board.Circuits[0]);
+        Assert.Equal(DiagramSymbol.SwitchTwoWay, diagram.Points.First().Symbols[0].Symbol);
+        Assert.Same(field, Assert.Single(diagram.Points.First().UniversalSwitches!));
+    }
+
+    [Fact]
+    public void Planned_wiring_is_drawn_with_lengths_hits_and_unconnected_points()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        WiringSection section = circuit.Wiring.Sections[1];
+        section.LengthM = 3.5m;
+        WiringNode lamp = circuit.Wiring.Nodes.Last();
+        circuit.Wiring.Sections.RemoveAll(s => s.ToId == lamp.Id);
+
+        DiagramDrawing drawing = DiagramDrawing.Of(CircuitDiagram.Build(project, catalog.Store, circuit), new DateTime(2026, 12, 2), new DiagramSelection(SectionId: section.Id));
+
+        string[] texts = [.. drawing.Elements.OfType<DiagramText>().Select(t => t.Text)];
+        Assert.Contains("3,5 m", texts);
+        Assert.Contains("nicht angeschlossen", texts);
+        Assert.Contains(drawing.Elements, e => e.Tone == DiagramTone.Selected);
+        Assert.Equal(new DiagramHit(lamp.Id, false), drawing.HitTest(lamp.X, lamp.Y + 20));
+        WiringNode box = circuit.Wiring.Find(section.FromId)!;
+        WiringNode target = circuit.Wiring.Find(section.ToId)!;
+        Assert.Equal(new DiagramHit(section.Id, true), drawing.HitTest((box.X + target.X) / 2, box.Y));
+    }
+
+    [Fact]
+    public void Project_with_wiring_survives_saving_and_loading()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        circuit.Wiring.Sections[0].LengthM = 7;
+
+        string json = System.Text.Json.JsonSerializer.Serialize(project, JsonFile.Options);
+        Project loaded = System.Text.Json.JsonSerializer.Deserialize<Project>(json, JsonFile.Options)!;
+        loaded.Normalize();
+
+        Assert.Equal(Projects.Project.CurrentSchemaVersion, loaded.SchemaVersion);
+        Assert.Equal("k1", loaded.Rooms[0].Combinations[0].Id);
+        Assert.Equal(circuit.Wiring.Nodes.Select(n => (n.Id, n.Kind, n.PointKey, n.X, n.Y)), loaded.Board.Circuits[0].Wiring!.Nodes.Select(n => (n.Id, n.Kind, n.PointKey, n.X, n.Y)));
+        Assert.Equal(7m, loaded.Board.Circuits[0].Wiring!.Sections[0].LengthM);
+    }
+}

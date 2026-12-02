@@ -2,6 +2,15 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.10.0 (2026-12-02)
+
+- New: wiring editor in the diagram window (Verdrahtung bearbeiten). Junction boxes are set, moved and named, cable sections are drawn between the feed, the boxes and the devices, and devices are moved with the mouse on a grid. A section takes cable type, number of conductors and length; the diagram shows them with the conductor strokes. Zurücksetzen… returns to the automatic layout.
+- New: the use of a universal switch insert (Aus- und Wechselschaltung) is set per switch as off or two-way switch and decides its symbol.
+- New: when the sections of a wiring have lengths, the cable length of the circuit is their sum per cable type; the board shows it, and the material list orders it per cable type.
+- New: junction boxes of the wiring in the material list, as the box chosen under Abzweigdose in the material panel or counted without article.
+- New: the board check checks the cable type of every section against the MCB and names circuits whose wiring does not reach all devices.
+- Changed: projects are saved with schema 4 (ids of combinations and equipment items, wiring, use of universal switches); earlier versions of AnWa-E-Planer do not open them.
+
 ## v0.9.1 (2026-12-02)
 
 - Changed: the single-line diagram uses the symbols of installation plans: socket outlet with protective contact, off, two-way, double two-way, intermediate and series switch, push-button, dimmer, data and antenna outlet, appliance.

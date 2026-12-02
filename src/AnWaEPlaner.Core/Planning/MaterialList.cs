@@ -134,9 +134,8 @@ public sealed class MaterialList
         foreach (Circuit circuit in board.Circuits)
         {
             AddBoard(circuit.BreakerArticleNumber, circuit.Label, "Leitungsschutzschalter");
-            if (!string.IsNullOrWhiteSpace(circuit.CableType) && circuit.CableLengthM is > 0 and { } length)
+            foreach ((string cable, decimal length) in circuit.CableRuns())
             {
-                string cable = circuit.CableType.Trim();
                 equipment[(EquipmentKind.Cable, cable)] = equipment.GetValueOrDefault((EquipmentKind.Cable, cable)) + length;
                 roomRows.Add(new RoomListRow(string.Empty, BoardRoom, circuit.Label, 0, EquipmentItem.KindName(EquipmentKind.Cable), string.Empty, null, cable, length, "m"));
             }
@@ -158,6 +157,23 @@ public sealed class MaterialList
             foreach ((EquipmentKind, string) key in equipment.Keys.Where(k => k.Kind == EquipmentKind.FlushBox).ToList())
             {
                 equipment.Remove(key);
+            }
+        }
+
+        // Junction boxes of the wiring: whole packs of the chosen box, or listed without article.
+        int junctionBoxes = board.Circuits.Sum(c => c.Wiring?.JunctionBoxCount ?? 0);
+        bool junctionBoxesWithoutArticle = false;
+        if (junctionBoxes > 0)
+        {
+            if (catalog.Find(project.JunctionBoxArticleNumber) is { Kind: ArticleKind.Box } junctionBox)
+            {
+                counts[junctionBox.ArticleNumber] = counts.GetValueOrDefault(junctionBox.ArticleNumber) + Packs(junctionBoxes, junctionBox);
+                string note = $"{junctionBoxes} Abzweigdosen laut Verdrahtung";
+                notes[junctionBox.ArticleNumber] = notes.TryGetValue(junctionBox.ArticleNumber, out string? other) ? $"{other}; {note}" : note;
+            }
+            else
+            {
+                junctionBoxesWithoutArticle = true;
             }
         }
 
@@ -187,6 +203,11 @@ public sealed class MaterialList
             equipmentRows.Add(new EquipmentRow(EquipmentItem.KindName(EquipmentKind.FlushBox), DeviceBoxText, deviceBoxes, "Stk."));
         }
 
+        if (junctionBoxesWithoutArticle)
+        {
+            equipmentRows.Add(new EquipmentRow(JunctionBoxName, "laut Verdrahtung der Stromkreise", junctionBoxes, "Stk."));
+        }
+
         equipmentRows.AddRange(equipment
             .OrderBy(e => e.Key.Kind)
             .ThenBy(e => e.Key.Description, StringComparer.CurrentCulture)
@@ -199,6 +220,9 @@ public sealed class MaterialList
             .ThenBy(r => r.Type, StringComparer.CurrentCulture)];
         return new MaterialList(rows, equipmentRows, roomRows);
     }
+
+    /// <summary>Name of the junction boxes of the wiring in the material list.</summary>
+    public const string JunctionBoxName = "Abzweigdose";
 
     /// <summary>Comparable form of a cable type: "NYM-J 3x1,5 mm²" and "NYM-J 3×1,5" are the same.</summary>
     public static string CableKey(string cableType)

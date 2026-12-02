@@ -140,7 +140,7 @@ public sealed class BoardTests
 
         Assert.NotNull(project.Board);
         Assert.Empty(project.Board.Circuits);
-        Assert.Equal(3, project.SchemaVersion);
+        Assert.Equal(Projects.Project.CurrentSchemaVersion, project.SchemaVersion);
     }
 
     [Fact]
