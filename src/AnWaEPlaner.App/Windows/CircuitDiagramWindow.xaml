@@ -6,18 +6,29 @@
                  xmlns:services="clr-namespace:AnWaEPlaner.Services"
                  Style="{StaticResource AppWindow}"
                  Title="Übersichtsschaltpläne"
-                 Width="1360"
-                 Height="860"
-                 MinWidth="900"
-                 MinHeight="560"
+                 Width="1460"
+                 Height="900"
+                 MinWidth="1000"
+                 MinHeight="600"
                  WindowStartupLocation="CenterOwner"
-                 ShowInTaskbar="False">
+                 ShowInTaskbar="False"
+                 PreviewKeyDown="OnKeyDown">
+    <aw:ChromeWindow.Resources>
+        <Style x:Key="Tool" TargetType="ToggleButton" BasedOn="{StaticResource MaterialDesignFlatToggleButton}">
+            <Setter Property="Width" Value="36" />
+            <Setter Property="Height" Value="36" />
+            <Setter Property="Margin" Value="0,0,4,0" />
+        </Style>
+        <Style x:Key="Input" TargetType="TextBox" BasedOn="{StaticResource MaterialDesignFloatingHintTextBox}">
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+    </aw:ChromeWindow.Resources>
     <Grid Background="{DynamicResource AnWaSoft.Brush.PanelBackground}">
         <Grid Margin="24,20,24,16">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="ListColumn" Width="300*" MinWidth="220" />
+                <ColumnDefinition x:Name="ListColumn" Width="280*" MinWidth="200" />
                 <ColumnDefinition Width="16" />
-                <ColumnDefinition x:Name="SheetColumn" Width="1000*" MinWidth="480" />
+                <ColumnDefinition x:Name="SheetColumn" Width="1100*" MinWidth="480" />
             </Grid.ColumnDefinitions>
             <GridSplitter Grid.Column="1" Width="16" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent"
                           ResizeBehavior="PreviousAndNext" ResizeDirection="Columns" Cursor="SizeWE" Focusable="False"
@@ -58,14 +69,65 @@
                             </StackPanel>
                         </Button>
                     </StackPanel>
-                    <TextBlock Text="ÜBERSICHTSSCHALTPLAN" Style="{StaticResource AnWaSoft.Text.SectionLabel}" VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="EditToggle" Style="{StaticResource MaterialDesignSwitchToggleButton}" Checked="OnEditChanged" Unchecked="OnEditChanged"
+                                      AutomationProperties.Name="Verdrahtung bearbeiten" ToolTip="Abzweigdosen, Leitungen, Aderzahlen und Längen bearbeiten" />
+                        <TextBlock Text="VERDRAHTUNG BEARBEITEN" Style="{StaticResource AnWaSoft.Text.SectionLabel}" VerticalAlignment="Center" Margin="8,0,16,0" />
+                        <StackPanel x:Name="Tools" Orientation="Horizontal" Visibility="Collapsed">
+                            <ToggleButton x:Name="SelectTool" Style="{StaticResource Tool}" IsChecked="True" Checked="OnToolChecked" Unchecked="OnToolUnchecked"
+                                          AutomationProperties.Name="Auswählen und verschieben" ToolTip="Auswählen und verschieben (Dosen und Geräte mit der Maus ziehen)">
+                                <materialDesign:PackIcon Kind="CursorDefaultOutline" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="BoxTool" Style="{StaticResource Tool}" Checked="OnToolChecked" Unchecked="OnToolUnchecked"
+                                          AutomationProperties.Name="Abzweigdose setzen" ToolTip="Abzweigdose setzen: in den Plan klicken">
+                                <materialDesign:PackIcon Kind="CircleOutline" />
+                            </ToggleButton>
+                            <ToggleButton x:Name="ConnectTool" Style="{StaticResource Tool}" Checked="OnToolChecked" Unchecked="OnToolUnchecked"
+                                          AutomationProperties.Name="Verbinden" ToolTip="Verbinden: erst den Anfang, dann das Ende anklicken (Einspeisung, Dose oder Gerät)">
+                                <materialDesign:PackIcon Kind="VectorPolyline" />
+                            </ToggleButton>
+                            <Button Style="{StaticResource MaterialDesignIconButton}" Width="36" Height="36" Click="OnDeleteClick"
+                                    AutomationProperties.Name="Löschen" ToolTip="Ausgewählte Leitung oder Abzweigdose löschen (Entf)">
+                                <materialDesign:PackIcon Kind="DeleteOutline" />
+                            </Button>
+                            <Button Style="{StaticResource MaterialDesignFlatButton}" Click="OnResetClick" Margin="8,0,0,0"
+                                    AutomationProperties.Name="Verdrahtung zurücksetzen" ToolTip="Die geplante Verdrahtung verwerfen und wieder automatisch anordnen">
+                                <TextBlock Text="Zurücksetzen…" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
                 </DockPanel>
-                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,0"
-                           Text="Der Plan entsteht aus der Zuordnung der Geräte zu den Stromkreisen: eine Abzweigdose je Raum, die Geräte des Raums dahinter. Die Verdrahtung ist schematisch." />
+                <TextBlock x:Name="HintText" DockPanel.Dock="Bottom" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" Margin="0,10,0,0" />
+
+                <!-- Properties of the selection while editing -->
+                <materialDesign:Card x:Name="PropertiesCard" DockPanel.Dock="Right" Style="{StaticResource AnWaSoft.Card}" Width="290" Margin="16,0,0,0" Visibility="Collapsed">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <TextBlock x:Name="SelectionTitle" Style="{StaticResource AnWaSoft.Text.CardTitle}" TextWrapping="Wrap" Margin="0,0,0,12" />
+                            <StackPanel x:Name="SectionPanel" Visibility="Collapsed">
+                                <ComboBox x:Name="SectionCable" IsEditable="True" LostFocus="OnSectionChanged" KeyDown="OnFieldKeyDown"
+                                          AutomationProperties.Name="Kabeltyp des Abschnitts"
+                                          materialDesign:HintAssist.Hint="Kabeltyp (leer = wie Stromkreis)" Style="{StaticResource MaterialDesignFloatingHintComboBox}" Margin="0,0,0,12" />
+                                <TextBox x:Name="SectionConductors" LostFocus="OnSectionChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Adern des Abschnitts"
+                                         materialDesign:HintAssist.Hint="Adern (leer = aus dem Kabeltyp)" Style="{StaticResource Input}" />
+                                <TextBox x:Name="SectionLength" LostFocus="OnSectionChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Länge des Abschnitts"
+                                         materialDesign:HintAssist.Hint="Länge in m" Style="{StaticResource Input}" />
+                            </StackPanel>
+                            <StackPanel x:Name="BoxPanel" Visibility="Collapsed">
+                                <TextBox x:Name="BoxLabel" LostFocus="OnBoxChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Bezeichnung der Abzweigdose"
+                                         materialDesign:HintAssist.Hint="Bezeichnung der Abzweigdose" Style="{StaticResource Input}" />
+                            </StackPanel>
+                            <StackPanel x:Name="SwitchPanel" />
+                            <TextBlock x:Name="SelectionHint" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </materialDesign:Card>
+
                 <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
                     <ScrollViewer x:Name="SheetScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Viewbox Width="{Binding ViewportWidth, ElementName=SheetScroll}" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
-                            <services:DiagramView x:Name="Sheet" AutomationProperties.Name="Übersichtsschaltplan" />
+                            <services:DiagramView x:Name="Sheet" AutomationProperties.Name="Übersichtsschaltplan"
+                                                  MouseLeftButtonDown="OnSheetMouseDown" MouseMove="OnSheetMouseMove" MouseLeftButtonUp="OnSheetMouseUp" />
                         </Viewbox>
                     </ScrollViewer>
                 </materialDesign:Card>

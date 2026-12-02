@@ -186,6 +186,14 @@ public static class BoardChecker
         foreach (Circuit circuit in board.Circuits)
         {
             devices.Add(CheckCircuit(circuit, board, catalog, cables, issues));
+
+            // A planned wiring must reach every device of the circuit, also those assigned after it was drawn.
+            if (circuit.Wiring is not null
+                && CircuitDiagram.Build(project, catalog, circuit).Wiring is { } wiring
+                && wiring.Nodes.Any(n => n.Kind == WiringNodeKind.Point && !wiring.IsConnected(n.Id)))
+            {
+                issues.Add(new(CheckState.Warning, $"{circuit.Label}: in der Verdrahtung sind nicht alle Geräte angeschlossen.", circuit.Id));
+            }
         }
 
         List<Article> known = [.. devices.OfType<Article>()];
@@ -235,20 +243,30 @@ public static class BoardChecker
         {
             Add(CheckState.Warning, "kein Kabel gewählt.");
         }
-        else if (cables.Find(circuit.CableType) is not { } cable)
+
+        // The cable of the circuit and every other cable type of its wiring is checked against the MCB.
+        IEnumerable<string> types = new[] { circuit.CableType }
+            .Concat(circuit.Wiring?.Sections.Select(s => s.CableType) ?? [])
+            .Where(t => !string.IsNullOrWhiteSpace(t))
+            .Select(t => t!.Trim())
+            .Distinct(StringComparer.CurrentCultureIgnoreCase);
+        foreach (string type in types)
         {
-            Add(CheckState.Warning, $"{circuit.CableType} steht nicht in der Kabeltabelle.");
-        }
-        else if (cable.MaxBreakerA is not { } max)
-        {
-            Add(CheckState.Warning, $"für {circuit.CableType} ist in der Kabeltabelle kein höchster LS-Nennstrom eingetragen.");
-        }
-        else if (breaker?.RatedCurrentA is { } rated && rated > max)
-        {
-            Add(CheckState.Error, $"LS {rated:0.#} A ist größer als für {circuit.CableType} erlaubt ({max:0.#} A laut Kabeltabelle).");
+            if (cables.Find(type) is not { } cable)
+            {
+                Add(CheckState.Warning, $"{type} steht nicht in der Kabeltabelle.");
+            }
+            else if (cable.MaxBreakerA is not { } max)
+            {
+                Add(CheckState.Warning, $"für {type} ist in der Kabeltabelle kein höchster LS-Nennstrom eingetragen.");
+            }
+            else if (breaker?.RatedCurrentA is { } rated && rated > max)
+            {
+                Add(CheckState.Error, $"LS {rated:0.#} A ist größer als für {type} erlaubt ({max:0.#} A laut Kabeltabelle).");
+            }
         }
 
-        if (circuit.CableLengthM is null && !string.IsNullOrWhiteSpace(circuit.CableType))
+        if (circuit.CableLengthM is null && circuit.Wiring is not { HasLengths: true } && !string.IsNullOrWhiteSpace(circuit.CableType))
         {
             Add(CheckState.Warning, "Kabellänge fehlt.");
         }

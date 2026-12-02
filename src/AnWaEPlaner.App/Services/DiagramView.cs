@@ -14,6 +14,8 @@ public sealed class DiagramView : FrameworkElement
 {
     private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
     private static readonly FontFamily s_font = new("Segoe UI");
+    private static readonly Brush s_selected = Frozen(Color.FromRgb(0x1E, 0x6F, 0xD9));
+    private static readonly Brush s_warning = Frozen(Color.FromRgb(0xC6, 0x28, 0x28));
 
     private DiagramDrawing? _drawing;
 
@@ -26,6 +28,20 @@ public sealed class DiagramView : FrameworkElement
             InvalidateMeasure();
             InvalidateVisual();
         }
+    }
+
+    private static Brush BrushOf(DiagramTone tone) => tone switch
+    {
+        DiagramTone.Selected => s_selected,
+        DiagramTone.Warning => s_warning,
+        _ => Brushes.Black,
+    };
+
+    private static SolidColorBrush Frozen(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
     }
 
     protected override Size MeasureOverride(Size availableSize) => _drawing is null ? default : new Size(_drawing.Width, _drawing.Height);
@@ -45,13 +61,14 @@ public sealed class DiagramView : FrameworkElement
             switch (element)
             {
                 case DiagramPath path:
-                    var pen = new Pen(Brushes.Black, path.Stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
+                    Brush stroke = BrushOf(path.Tone);
+                    var pen = new Pen(stroke, path.Tone == DiagramTone.Selected ? path.Stroke + 1 : path.Stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
                     pen.Freeze();
-                    drawingContext.DrawGeometry(path.Filled ? Brushes.Black : null, pen, Geometry.Parse(path.Data));
+                    drawingContext.DrawGeometry(path.Filled ? stroke : null, pen, Geometry.Parse(path.Data));
                     break;
                 case DiagramText text:
                     var typeface = new Typeface(s_font, FontStyles.Normal, text.Bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal);
-                    var formatted = new FormattedText(text.Text, s_german, FlowDirection.LeftToRight, typeface, text.Size, Brushes.Black, pixelsPerDip);
+                    var formatted = new FormattedText(text.Text, s_german, FlowDirection.LeftToRight, typeface, text.Size, BrushOf(text.Tone), pixelsPerDip);
                     double x = text.Anchor switch
                     {
                         TextAnchor.Middle => text.X - (formatted.WidthIncludingTrailingWhitespace / 2),

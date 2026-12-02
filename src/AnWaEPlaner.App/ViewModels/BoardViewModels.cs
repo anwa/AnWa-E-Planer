@@ -398,6 +398,9 @@ public sealed class CircuitViewModel : ObservableObject
         _lengthText = model.CableLengthM?.ToString("0.##", s_german) ?? string.Empty;
     }
 
+    /// <summary>False when the sections of the wiring have lengths; the length is then their sum.</summary>
+    public bool CanEditLength => Model.WiringLengthM is null;
+
     public Circuit Model { get; }
 
     public BoardViewModel Board => _board;
@@ -483,10 +486,10 @@ public sealed class CircuitViewModel : ObservableObject
     /// <summary>Cable length in metres as text; an invalid entry is kept as text and not saved.</summary>
     public string LengthText
     {
-        get => _lengthText;
+        get => Model.WiringLengthM is { } wiring ? wiring.ToString("0.##", s_german) : _lengthText;
         set
         {
-            if (!SetProperty(ref _lengthText, value))
+            if (!CanEditLength || !SetProperty(ref _lengthText, value))
             {
                 return;
             }
@@ -517,6 +520,14 @@ public sealed class CircuitViewModel : ObservableObject
     internal void RcdChanged() => OnPropertyChanged(nameof(RcdId));
 
     internal void GroupChanged() => OnPropertyChanged(nameof(Group));
+
+    /// <summary>The wiring of the circuit changed: its length may now come from the sections.</summary>
+    internal void WiringChanged()
+    {
+        OnPropertyChanged(nameof(LengthText));
+        OnPropertyChanged(nameof(CanEditLength));
+        _board.Update();
+    }
 
     internal void Rechecked()
     {

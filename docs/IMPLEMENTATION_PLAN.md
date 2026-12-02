@@ -71,8 +71,9 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 
 ## M10 – Wiring editor (`feature/wiring-editor`, v0.10.0)
 
-- [ ] Wiring of a circuit saved in the project: junction boxes and cable sections between board, boxes and installation points, with cable type, number of conductors and length
-- [ ] Junction boxes and points moved freely with the mouse on a grid; the cable sections follow; the start layout is the automatic one
-- [ ] Use of a universal switch (off or two-way) set per field where the catalog does not decide it
-- [ ] Cable length of a circuit as the sum of its sections per cable type when sections are entered; otherwise the length entered by hand
-- [ ] Junction box as catalog article; the number of boxes of the wiring in the material list
+- [x] Wiring of a circuit saved in the project (schema 4): junction boxes and cable sections between board, boxes and installation points, with cable type, number of conductors and length
+- [x] Junction boxes and points moved freely with the mouse on a grid; the cable sections follow; the start layout is the automatic one
+- [x] Use of a universal switch (off or two-way) set per field where the catalog does not decide it
+- [x] Cable length of a circuit as the sum of its sections per cable type when sections are entered; otherwise the length entered by hand
+- [x] Junction box as catalog article; the number of boxes of the wiring in the material list
+- [x] Board check: cable types of the sections against the MCB, devices the wiring does not reach

@@ -11,9 +11,10 @@ public sealed class Project
 {
     /// <summary>
     /// Schema version this application writes; newer files are not opened. 2: floors, room data and equipment;
-    /// 3: distribution board and circuits.
+    /// 3: distribution board and circuits; 4: ids of combinations and equipment, wiring of circuits, use of universal
+    /// switches.
     /// </summary>
-    public const int CurrentSchemaVersion = 3;
+    public const int CurrentSchemaVersion = 4;
 
     /// <summary>Floor that rooms of schema 1, which had no floors, are put on.</summary>
     public const string DefaultFloor = "Erdgeschoss";
@@ -44,6 +45,9 @@ public sealed class Project
     /// <summary>Box article for the device boxes and the extra flush-mounted boxes; null uses the first box of the catalog.</summary>
     public string? DeviceBoxArticleNumber { get; set; }
 
+    /// <summary>Box article for the junction boxes of the wiring; null lists them without article.</summary>
+    public string? JunctionBoxArticleNumber { get; set; }
+
     /// <summary>
     /// Completes a project after loading: missing lists are created, schema 1 gets the default floor, and a room on an
     /// unknown floor is put on that floor's name, which is added to <see cref="Floors"/>.
@@ -54,6 +58,11 @@ public sealed class Project
         Board ??= new Board();
         Board.Rcds ??= [];
         Board.Circuits ??= [];
+        foreach (Circuit circuit in Board.Circuits)
+        {
+            circuit.Wiring?.Normalize();
+        }
+
         Board.Sort();
         Floors = [.. (Floors ?? []).Where(f => !string.IsNullOrWhiteSpace(f)).Distinct(StringComparer.CurrentCultureIgnoreCase)];
         if (Floors.Count == 0)
@@ -68,6 +77,12 @@ public sealed class Project
             foreach (Combination combination in room.Combinations)
             {
                 combination.Fields ??= [];
+                combination.Id = NewIdIfEmpty(combination.Id);
+            }
+
+            foreach (EquipmentItem item in room.Equipment)
+            {
+                item.Id = NewIdIfEmpty(item.Id);
             }
 
             if (string.IsNullOrWhiteSpace(room.Floor))
@@ -82,6 +97,8 @@ public sealed class Project
 
         SchemaVersion = CurrentSchemaVersion;
     }
+
+    private static string NewIdIfEmpty(string? id) => string.IsNullOrWhiteSpace(id) ? Guid.NewGuid().ToString("N") : id;
 
     /// <summary>Summary of the project for project lists.</summary>
     public ProjectInfo Info(string path) => new(path, Name, Address, ModifiedAt ?? File.GetLastWriteTime(path), Rooms.Count);
@@ -155,6 +172,9 @@ public enum EquipmentKind
 /// <summary>A further equipment item of a room, without catalog article.</summary>
 public sealed class EquipmentItem
 {
+    /// <summary>Key of the item; the wiring of a circuit refers to it.</summary>
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
     public EquipmentKind Kind { get; set; }
 
     /// <summary>What exactly, for example "Deckenauslass Esstisch" or "NYM-J 3×1,5".</summary>
@@ -188,6 +208,9 @@ public sealed class EquipmentItem
 /// </summary>
 public sealed class Combination
 {
+    /// <summary>Key of the combination; the wiring of a circuit refers to it.</summary>
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
     /// <summary>Position in the room, for example "Tür links".</summary>
     public string Location { get; set; } = string.Empty;
 
@@ -205,6 +228,12 @@ public sealed class Field
 
     /// <summary>Circuit that supplies the device (<see cref="Circuit.Id"/>), when assigned.</summary>
     public string? CircuitId { get; set; }
+
+    /// <summary>
+    /// How a universal switch insert (<see cref="Catalog.SwitchKind.OffOrTwoWay"/>) is used: off or two-way switch;
+    /// null for other inserts or when not set.
+    /// </summary>
+    public Catalog.SwitchKind? SwitchUse { get; set; }
 }
 
 /// <summary>The distribution board: enclosure, residual current devices and circuits.</summary>
@@ -372,8 +401,33 @@ public sealed class Circuit
     /// <summary>Cable type of the cable table, for example "NYM-J 3×1,5".</summary>
     public string? CableType { get; set; }
 
-    /// <summary>Cable length in metres, entered by the user.</summary>
+    /// <summary>Cable length in metres, entered by the user; replaced by the sections of the wiring when they have lengths.</summary>
     public decimal? CableLengthM { get; set; }
+
+    /// <summary>The wiring as the user planned it; null until the user edits it.</summary>
+    public CircuitWiring? Wiring { get; set; }
+
+    /// <summary>
+    /// The cable of the circuit per cable type: the sections of the wiring when they have lengths (a section without
+    /// cable type uses the cable type of the circuit), otherwise the cable type and length of the circuit.
+    /// </summary>
+    public IReadOnlyList<(string CableType, decimal LengthM)> CableRuns()
+    {
+        if (Wiring is { HasLengths: true } wiring)
+        {
+            return [.. wiring.Sections
+                .Where(s => s.LengthM is > 0)
+                .Select(s => (Type: (s.CableType ?? CableType)?.Trim(), Length: s.LengthM!.Value))
+                .Where(r => !string.IsNullOrWhiteSpace(r.Type))
+                .GroupBy(r => r.Type!, StringComparer.CurrentCultureIgnoreCase)
+                .Select(g => (g.Key, g.Sum(r => r.Length)))];
+        }
+
+        return !string.IsNullOrWhiteSpace(CableType) && CableLengthM is > 0 and { } length ? [(CableType.Trim(), length)] : [];
+    }
+
+    /// <summary>Total length of the sections of the wiring, when they have lengths.</summary>
+    public decimal? WiringLengthM => Wiring is { HasLengths: true } wiring ? wiring.Sections.Sum(s => s.LengthM ?? 0) : null;
 }
 
 /// <summary>Project files: one JSON file per project in the projects folder.</summary>

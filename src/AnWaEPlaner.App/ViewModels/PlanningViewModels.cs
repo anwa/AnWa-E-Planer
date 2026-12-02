@@ -30,6 +30,9 @@ public abstract class ObservableObject : INotifyPropertyChanged
     }
 }
 
+/// <summary>A box article in a selection list; <see cref="ArticleNumber"/> null stands for "without article".</summary>
+public sealed record BoxOption(string? ArticleNumber, string Text);
+
 /// <summary>
 /// The planning of the project in the main window: floors, rooms, their combinations and equipment, the minimum
 /// equipment check and the material list. Every change is written into the <see cref="Project"/> model at once and
@@ -98,6 +101,24 @@ public sealed class PlanningViewModel : ObservableObject
         }
     }
 
+    /// <summary>Box articles for the junction boxes of the wiring, with "without article" first.</summary>
+    public IReadOnlyList<BoxOption> JunctionBoxOptions { get; private set; } = [];
+
+    /// <summary>Box article the junction boxes of the wiring are ordered as; null lists them without article.</summary>
+    public string? JunctionBoxArticleNumber
+    {
+        get => Project.JunctionBoxArticleNumber;
+        set
+        {
+            if (value != Project.JunctionBoxArticleNumber)
+            {
+                Project.JunctionBoxArticleNumber = value;
+                OnPropertyChanged();
+                Changed();
+            }
+        }
+    }
+
     /// <summary>The circuits of the board, with "not assigned" first.</summary>
     public IReadOnlyList<CircuitOption> CircuitOptions { get; private set; } = [];
 
@@ -138,6 +159,9 @@ public sealed class PlanningViewModel : ObservableObject
         RoomTypes = [string.Empty, .. Minimum.Table.RoomTypes];
         Boxes = [.. Catalog.Articles.Where(a => a.Kind == ArticleKind.Box)];
         OnPropertyChanged(nameof(Boxes));
+        JunctionBoxOptions = [new BoxOption(null, "ohne Artikel (nur gezählt)"), .. Boxes.Select(b => new BoxOption(b.ArticleNumber, b.DisplayName))];
+        OnPropertyChanged(nameof(JunctionBoxOptions));
+        OnPropertyChanged(nameof(JunctionBoxArticleNumber));
         OnPropertyChanged(nameof(DeviceBox));
         CircuitOptions = [new CircuitOption(null, "kein Stromkreis"), .. Project.Board.Circuits.Select(c => new CircuitOption(c.Id, c.Label))];
         OnPropertyChanged(nameof(CircuitOptions));
