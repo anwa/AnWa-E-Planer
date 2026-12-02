@@ -33,6 +33,7 @@ public sealed class CircuitDiagramTests
                     [
                         new Combination
                         {
+                            Location = "Arbeitsplatte",
                             Fields =
                             [
                                 new Field { InsertArticleNumber = TestCatalog.Socket, CircuitId = "c1" },
@@ -67,11 +68,15 @@ public sealed class CircuitDiagramTests
         Assert.Equal("B16 · 1-polig · Hager MBN116", diagram.McbText);
         Assert.Equal(3, diagram.Conductors);
         Assert.Equal(["Küche", "Bad"], diagram.Rooms.Select(r => r.Name));
-        Assert.Equal(
-            [(DiagramSymbol.Socket, "Steckdose", 2m), (DiagramSymbol.Switch, "Schalter", 1m), (DiagramSymbol.Light, "Leuchtenauslass", 2m)],
-            diagram.Rooms[0].Items.Select(i => (i.Symbol, i.Label, i.Count)));
-        Assert.Equal("20 EUC-914", diagram.Rooms[0].Items[0].Detail);
-        Assert.Equal("Spiegel", diagram.Rooms[1].Items[0].Detail);
+
+        // The frame is one point: its two sockets on the circuit are one socket symbol /2, the universal switch an off
+        // switch; the socket on the other circuit is left out. The two light outlets are two points, the box none.
+        DiagramPoint frame = diagram.Rooms[0].Points[0];
+        Assert.Equal([new DiagramSymbolSpec(DiagramSymbol.Socket, 2), new DiagramSymbolSpec(DiagramSymbol.SwitchOff)], frame.Symbols);
+        Assert.Equal(("Arbeitsplatte", "2× 20 EUC-914 + 2000/6 US"), (frame.Label, frame.Detail));
+        Assert.Equal(3, diagram.Rooms[0].Points.Count);
+        Assert.All(diagram.Rooms[0].Points.Skip(1), p => Assert.Equal([new DiagramSymbolSpec(DiagramSymbol.Light)], p.Symbols));
+        Assert.Equal(("Spiegel", "Leuchtenauslass"), (diagram.Rooms[1].Points[0].Label, diagram.Rooms[1].Points[0].Detail));
     }
 
     [Fact]
@@ -97,6 +102,30 @@ public sealed class CircuitDiagramTests
     }
 
     [Theory]
+    [InlineData(TestCatalog.TwoWay, DiagramSymbol.SwitchOff)]
+    [InlineData(TestCatalog.DoubleTwoWay, DiagramSymbol.SwitchDoubleTwoWay)]
+    [InlineData(TestCatalog.Intermediate, DiagramSymbol.SwitchIntermediate)]
+    [InlineData("02.2CKA001012A1085", DiagramSymbol.SwitchSeries)]
+    public void Switch_symbol_follows_the_switch_kind_of_the_catalog(string articleNumber, DiagramSymbol expected)
+    {
+        using var catalog = new TestCatalog();
+
+        Assert.Equal(expected, CircuitDiagram.SymbolOf(catalog.Store.Find(articleNumber)!.SwitchKind));
+    }
+
+    [Fact]
+    public void Many_equal_items_are_one_point_with_their_count()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        project.Rooms[0].Equipment[0].Quantity = 12;
+
+        CircuitDiagram diagram = CircuitDiagram.Build(project, catalog.Store, project.Board.Circuits[0]);
+
+        Assert.Equal("12× Spiegel", diagram.Rooms[1].Points.Single().Label);
+    }
+
+    [Theory]
     [InlineData("NYM-J 3×1,5", 3)]
     [InlineData("NYM-J 5x2,5", 5)]
     [InlineData("H07V-K 1,5", null)]
@@ -117,7 +146,7 @@ public sealed class CircuitDiagramTests
         Assert.Equal(drawing.Elements.OfType<DiagramPath>().Count(), svg.Descendants(ns + "path").Count());
         Assert.Contains(svg.Descendants(ns + "text"), t => t.Value == "Übersichtsschaltplan – -2F11 Küche");
         Assert.Contains(svg.Descendants(ns + "text"), t => t.Value == "NYM-J 3×1,5 · 18,5 m");
-        Assert.Contains(svg.Descendants(ns + "text"), t => t.Value == "2× Steckdose");
+        Assert.Contains(svg.Descendants(ns + "text"), t => t.Value == "2× 20 EUC-914 + 2000/6 US");
         Assert.All(svg.Descendants(ns + "path"), p => Assert.DoesNotContain(",", p.Attribute("d")!.Value, StringComparison.Ordinal));
     }
 }
