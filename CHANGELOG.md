@@ -2,6 +2,14 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.10.2 (2026-12-03)
+
+- Changed: a light has its line towards the other end of the cable: up when it is below the box, down when it is above, left or right when it is beside (within 2.5 grids in height); with several cables one line per side.
+- Changed: a socket or another device connected at its top that is fed from below gets a small detour: one grid above it, 2.5 grids sideways, then down into it.
+- New: Abgang an der Abzweigdose per cable: automatic (straight or diagonal), horizontal, up, down, left or right; it replaces the check box of v0.10.1, whose setting is kept as horizontal.
+- Changed: boxes and devices can be moved over the whole sheet below the title, also above the first box beside the board.
+- Fixed: of overlapping cable labels the one nearest to the mouse is picked.
+
 ## v0.10.1 (2026-12-03)
 
 - New: the conductor strokes and the cable text of a section are dragged along their cable with the mouse.

@@ -49,6 +49,23 @@ public sealed record DiagramText(double X, double Y, string Text, double Size = 
 /// <summary>What the editor shows as selected: a node, a section, and the node a new section starts at.</summary>
 public sealed record DiagramSelection(string? NodeId = null, string? SectionId = null, string? ConnectFromId = null);
 
+/// <summary>How a cable has to meet an end: in any direction, horizontally or vertically.</summary>
+public enum CableAxis
+{
+    Any,
+    Horizontal,
+    Vertical,
+}
+
+/// <summary>The side of a light where its supply line leaves the circle.</summary>
+public enum LightSide
+{
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
 /// <summary>A node, a section or the label of a section under the mouse.</summary>
 public sealed record DiagramHit(string Id, bool IsSection, bool IsLabel = false);
 
@@ -67,13 +84,16 @@ public sealed class DiagramDrawing
     private const double MaxPointWidth = 260;
     private const double BoxRadius = 9;
     private const double DiagonalExit = 24;
+    private const double ExitStub = 20;
+    private const double DetourUp = 10;
+    private const double DetourSide = 25;
 
     private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
 
     private readonly List<DiagramElement> _elements = [];
     private readonly List<(string Id, double X, double Y, double W, double H)> _nodeHits = [];
     private readonly List<(string Id, double X1, double Y1, double X2, double Y2)> _sectionHits = [];
-    private readonly List<(string Id, double X, double Y, double W, double H)> _labelHits = [];
+    private readonly List<(string Id, double X, double Y, double W, double H, double AX, double AY)> _labelHits = [];
 
     private DiagramTone _tone = DiagramTone.Normal;
 
@@ -96,61 +116,212 @@ public sealed class DiagramDrawing
     }
 
     /// <summary>
-    /// The legs of a section between two connection points. Aligned points are joined straight. A cable that leaves a
-    /// junction box towards a point neither beside nor below or above it leaves the box diagonally, then runs
-    /// horizontally and vertically to it, unless <paramref name="straightExit"/> asks for the horizontal exit; other
-    /// cables run towards a device first horizontally, towards a box or the feed first vertically.
+    /// The legs of a section between two connection points, with the axes the ends need: a device that is connected at
+    /// its top is met vertically, the feed too; a box and a round switch take any direction. Aligned ends are joined
+    /// straight. At a junction box the cable leaves as <paramref name="exit"/> says: automatically it leaves diagonally
+    /// towards the other end, which it then reaches horizontally and vertically; otherwise horizontally, up, down, left
+    /// or right, with a short stub when the other end lies the other way. Without a box, a cable runs towards a device
+    /// first horizontally and towards the feed or a box first vertically.
     /// </summary>
-    public static IReadOnlyList<(double X, double Y)> Route((double X, double Y) from, WiringNodeKind fromKind, (double X, double Y) to, WiringNodeKind toKind, bool straightExit = false)
+    public static IReadOnlyList<(double X, double Y)> Route(
+        (double X, double Y) from,
+        WiringNodeKind fromKind,
+        CableAxis fromAxis,
+        (double X, double Y) to,
+        WiringNodeKind toKind,
+        CableAxis toAxis,
+        BoxExit exit = BoxExit.Auto)
     {
-        if (Math.Abs(from.X - to.X) < 0.5 || Math.Abs(from.Y - to.Y) < 0.5)
+        // The box end is worked out first; a section that ends at a box is routed from the box and turned round.
+        if (fromKind != WiringNodeKind.JunctionBox && toKind == WiringNodeKind.JunctionBox)
         {
-            return [from, to];
+            List<(double X, double Y)> back = Legs(to, true, CableAxis.Any, from, fromKind == WiringNodeKind.Point, fromAxis, exit);
+            back.Reverse();
+            return back;
         }
 
-        bool fromBox = fromKind == WiringNodeKind.JunctionBox;
-        if ((fromBox || toKind == WiringNodeKind.JunctionBox) && !straightExit)
+        return Legs(from, fromKind == WiringNodeKind.JunctionBox, fromAxis, to, toKind == WiringNodeKind.Point, toAxis, exit);
+    }
+
+    /// <summary>The route with the axes that suit the kinds of the ends: a device and the feed are met vertically.</summary>
+    public static IReadOnlyList<(double X, double Y)> Route((double X, double Y) from, WiringNodeKind fromKind, (double X, double Y) to, WiringNodeKind toKind, bool straightExit = false)
+        => Route(from, fromKind, AxisOf(fromKind), to, toKind, AxisOf(toKind), straightExit ? BoxExit.Horizontal : BoxExit.Auto);
+
+    private static CableAxis AxisOf(WiringNodeKind kind) => kind == WiringNodeKind.JunctionBox ? CableAxis.Any : CableAxis.Vertical;
+
+    private static List<(double X, double Y)> Legs((double X, double Y) s, bool sBox, CableAxis sAxis, (double X, double Y) t, bool towardPoint, CableAxis tAxis, BoxExit exit)
+    {
+        bool directed = sBox && exit is BoxExit.Up or BoxExit.Down or BoxExit.Left or BoxExit.Right;
+        bool aligned = Math.Abs(s.X - t.X) < 0.5 || Math.Abs(s.Y - t.Y) < 0.5;
+        if (aligned && (!directed || Direction(s, t) == exit))
         {
-            ((double X, double Y) box, (double X, double Y) target) = fromBox ? (from, to) : (to, from);
-            double dx = Math.Sign(target.X - box.X);
-            double dy = Math.Sign(target.Y - box.Y);
-            double run = Math.Min(Math.Min(Math.Abs(target.X - box.X), Math.Abs(target.Y - box.Y)), DiagonalExit);
-            (double X, double Y) bend = (box.X + (dx * run), box.Y + (dy * run));
-            List<(double X, double Y)> legs = [box, bend, (target.X, bend.Y), target];
-            for (int i = legs.Count - 1; i > 0; i--)
-            {
-                if (Math.Abs(legs[i].X - legs[i - 1].X) < 0.5 && Math.Abs(legs[i].Y - legs[i - 1].Y) < 0.5)
-                {
-                    legs.RemoveAt(i);
-                }
-            }
-
-            if (!fromBox)
-            {
-                legs.Reverse();
-            }
-
-            return legs;
+            return [s, t];
         }
 
-        (double X, double Y) corner = toKind == WiringNodeKind.Point ? (to.X, from.Y) : (from.X, to.Y);
-        return [from, corner, to];
+        List<(double X, double Y)> legs = [s];
+        (double X, double Y) current = s;
+        CableAxis leave = sAxis;
+        if (sBox)
+        {
+            switch (exit)
+            {
+                case BoxExit.Auto when !aligned:
+                    double dx = Math.Sign(t.X - s.X);
+                    double dy = Math.Sign(t.Y - s.Y);
+                    double run = Math.Min(Math.Min(Math.Abs(t.X - s.X), Math.Abs(t.Y - s.Y)), DiagonalExit);
+                    current = (s.X + (dx * run), s.Y + (dy * run));
+                    legs.Add(current);
+                    leave = CableAxis.Any;
+                    break;
+                case BoxExit.Horizontal:
+                    leave = CableAxis.Horizontal;
+                    break;
+                case BoxExit.Left or BoxExit.Right:
+                    double side = exit == BoxExit.Right ? 1 : -1;
+                    if (Math.Sign(t.X - s.X) == side)
+                    {
+                        leave = CableAxis.Horizontal;
+                    }
+                    else
+                    {
+                        current = (s.X + (side * ExitStub), s.Y);
+                        legs.Add(current);
+                        leave = CableAxis.Vertical;
+                    }
+
+                    break;
+                case BoxExit.Up or BoxExit.Down:
+                    double way = exit == BoxExit.Down ? 1 : -1;
+                    if (Math.Sign(t.Y - s.Y) == way)
+                    {
+                        leave = CableAxis.Vertical;
+                    }
+                    else
+                    {
+                        current = (s.X, s.Y + (way * ExitStub));
+                        legs.Add(current);
+                        leave = CableAxis.Horizontal;
+                    }
+
+                    break;
+            }
+        }
+
+        legs.AddRange(Corners(current, leave, t, tAxis, towardPoint));
+        for (int i = legs.Count - 1; i > 0; i--)
+        {
+            if (Math.Abs(legs[i].X - legs[i - 1].X) < 0.5 && Math.Abs(legs[i].Y - legs[i - 1].Y) < 0.5)
+            {
+                legs.RemoveAt(i);
+            }
+        }
+
+        return legs;
+    }
+
+    private static BoxExit Direction((double X, double Y) s, (double X, double Y) t)
+        => Math.Abs(t.X - s.X) >= Math.Abs(t.Y - s.Y) ? (t.X > s.X ? BoxExit.Right : BoxExit.Left) : (t.Y > s.Y ? BoxExit.Down : BoxExit.Up);
+
+    /// <summary>The corners from a point to the end, leaving and arriving along the axes asked for.</summary>
+    private static IEnumerable<(double X, double Y)> Corners((double X, double Y) c, CableAxis leave, (double X, double Y) t, CableAxis arrive, bool towardPoint)
+    {
+        if (Math.Abs(c.X - t.X) < 0.5 || Math.Abs(c.Y - t.Y) < 0.5)
+        {
+            return [t];
+        }
+
+        if (leave == CableAxis.Any)
+        {
+            leave = arrive switch
+            {
+                CableAxis.Vertical => CableAxis.Horizontal,
+                CableAxis.Horizontal => CableAxis.Vertical,
+                _ => towardPoint ? CableAxis.Horizontal : CableAxis.Vertical,
+            };
+        }
+
+        if (arrive == CableAxis.Any)
+        {
+            arrive = leave == CableAxis.Horizontal ? CableAxis.Vertical : CableAxis.Horizontal;
+        }
+
+        return (leave, arrive) switch
+        {
+            (CableAxis.Horizontal, CableAxis.Vertical) => [(t.X, c.Y), t],
+            (CableAxis.Vertical, CableAxis.Horizontal) => [(c.X, t.Y), t],
+            (CableAxis.Horizontal, _) => [((c.X + t.X) / 2, c.Y), ((c.X + t.X) / 2, t.Y), t],
+            _ => [(c.X, (c.Y + t.Y) / 2), (t.X, (c.Y + t.Y) / 2), t],
+        };
     }
 
     /// <summary>
-    /// Where cables meet a node: the centre of a junction box or the feed; at a device with one round symbol (light,
-    /// switch, push-button) the centre of its circle, so that a cable from a switch to the next device starts at the
-    /// switch; at other devices the top of the point.
+    /// Where cables meet a node when the other end is not known: the centre of a junction box or the feed; at a switch
+    /// or push-button the centre of its circle; at other devices, lights included, the top of the point.
     /// </summary>
     public static (double X, double Y) ConnectionOf(WiringNode node, DiagramPoint? point)
     {
         ArgumentNullException.ThrowIfNull(node);
-        if (node.Kind == WiringNodeKind.Point && point is { Symbols.Count: 1 } && CircleCentre(point.Symbols[0].Symbol) is { } offset)
+        if (node.Kind == WiringNodeKind.Point && point is { Symbols.Count: 1 } && point.Symbols[0].Symbol != DiagramSymbol.Light
+            && CircleCentre(point.Symbols[0].Symbol) is { } offset)
         {
             return (node.X, node.Y + offset);
         }
 
         return (node.X, node.Y);
+    }
+
+    /// <summary>
+    /// The side of a light its line to the other end leaves at: up when the other end is above it, down when below,
+    /// left or right when the other end is at about the same height (within <see cref="BesideTolerance"/>).
+    /// </summary>
+    public static LightSide SideOf(WiringNode light, (double X, double Y) other)
+    {
+        ArgumentNullException.ThrowIfNull(light);
+        double dx = other.X - light.X;
+        double dy = other.Y - (light.Y + LightCentre);
+        return Math.Abs(dy) <= BesideTolerance ? (dx < 0 ? LightSide.Left : LightSide.Right) : (dy < 0 ? LightSide.Up : LightSide.Down);
+    }
+
+    /// <summary>The difference in height up to which the other end counts as beside a light.</summary>
+    public const double BesideTolerance = 25;
+
+    private const double LightCentre = 20;
+    private const double LightReach = 20;
+
+    private static (double X, double Y) LightEnd(WiringNode light, LightSide side) => side switch
+    {
+        LightSide.Down => (light.X, light.Y + LightCentre + LightReach),
+        LightSide.Left => (light.X - LightReach, light.Y + LightCentre),
+        LightSide.Right => (light.X + LightReach, light.Y + LightCentre),
+        _ => (light.X, light.Y),
+    };
+
+    private static bool IsLight(DiagramPoint? point) => point is { Symbols.Count: 1 } && point.Symbols[0].Symbol == DiagramSymbol.Light;
+
+    /// <summary>A device that cables meet at its top: everything but a single switch, push-button or light.</summary>
+    private static bool IsTopConnected(WiringNode node, DiagramPoint? point)
+        => node.Kind == WiringNodeKind.Point && !IsLight(point) && !(point is { Symbols.Count: 1 } && CircleCentre(point.Symbols[0].Symbol) is not null);
+
+    /// <summary>The reference position of a node for deciding directions: its centre.</summary>
+    private static (double X, double Y) CentreOf(WiringNode node, DiagramPoint? point)
+        => node.Kind == WiringNodeKind.Point ? (node.X, node.Y + (point is { Symbols.Count: 1 } && CircleCentre(point.Symbols[0].Symbol) is { } c ? c : 20)) : (node.X, node.Y);
+
+    /// <summary>Where a section meets a node, with the axis it needs there.</summary>
+    private static ((double X, double Y) End, CableAxis Axis) EndOf(WiringNode node, DiagramPoint? point, (double X, double Y) other)
+    {
+        if (IsLight(point))
+        {
+            LightSide side = SideOf(node, other);
+            return (LightEnd(node, side), side is LightSide.Left or LightSide.Right ? CableAxis.Horizontal : CableAxis.Vertical);
+        }
+
+        return node.Kind switch
+        {
+            WiringNodeKind.Feed => ((node.X, node.Y), CableAxis.Vertical),
+            WiringNodeKind.JunctionBox => ((node.X, node.Y), CableAxis.Any),
+            _ when IsTopConnected(node, point) => ((node.X, node.Y), CableAxis.Vertical),
+            _ => (ConnectionOf(node, point), CableAxis.Any),
+        };
     }
 
     /// <summary>The distance from the top of a symbol to the centre of its circle; null for symbols without circle.</summary>
@@ -180,6 +351,7 @@ public sealed class DiagramDrawing
         d.Board(diagram);
 
         DiagramPoint? PointOf(WiringNode node) => node.PointKey is not null ? points.GetValueOrDefault(node.PointKey) : null;
+        Dictionary<string, HashSet<LightSide>> lightSides = LightSides(wiring, points);
 
         // Sections first, so that symbols and boxes, filled white, lie on top of them.
         foreach (WiringSection section in wiring.Sections)
@@ -220,7 +392,7 @@ public sealed class DiagramDrawing
                     break;
                 case WiringNodeKind.Point when node.PointKey is not null && points.TryGetValue(node.PointKey, out DiagramPoint? point):
                     double width = PointWidth(point);
-                    d.Point(point, node.X, node.Y, width);
+                    d.Point(point, node.X, node.Y, width, lightSides.GetValueOrDefault(node.Id));
                     if (node.HeightCm is { } height)
                     {
                         d.Text(node.X, node.Y + 89, $"Höhe {height} cm", 9, TextAnchor.Middle);
@@ -263,13 +435,19 @@ public sealed class DiagramDrawing
     /// </summary>
     public DiagramHit? HitTest(double x, double y)
     {
-        for (int i = _labelHits.Count - 1; i >= 0; i--)
+        // Of overlapping labels the one whose stroke is nearest wins.
+        (string Id, double Distance) label = (string.Empty, double.MaxValue);
+        foreach ((string id, double hx, double hy, double w, double h, double ax, double ay) in _labelHits)
         {
-            (string id, double hx, double hy, double w, double h) = _labelHits[i];
-            if (x >= hx && x <= hx + w && y >= hy && y <= hy + h)
+            if (x >= hx && x <= hx + w && y >= hy && y <= hy + h && Length(x, y, ax, ay) < label.Distance)
             {
-                return new DiagramHit(id, true, IsLabel: true);
+                label = (id, Length(x, y, ax, ay));
             }
+        }
+
+        if (label.Distance < double.MaxValue)
+        {
+            return new DiagramHit(label.Id, true, IsLabel: true);
         }
 
         for (int i = _nodeHits.Count - 1; i >= 0; i--)
@@ -385,7 +563,7 @@ public sealed class DiagramDrawing
     /// </summary>
     private void Section(WiringSection section, WiringNode from, WiringNode to, DiagramPoint? fromPoint, DiagramPoint? toPoint, CircuitDiagram diagram, bool planned)
     {
-        List<(double X, double Y)> legs = [.. Route(ConnectionOf(from, fromPoint), from.Kind, ConnectionOf(to, toPoint), to.Kind, section.StraightExit)];
+        List<(double X, double Y)> legs = Legs(section, from, fromPoint, to, toPoint);
         Trim(legs, 0, from.Kind == WiringNodeKind.JunctionBox);
         Trim(legs, legs.Count - 1, to.Kind == WiringNodeKind.JunctionBox);
         var path = new StringBuilder($"M {N(legs[0].X)} {N(legs[0].Y)}");
@@ -469,7 +647,78 @@ public sealed class DiagramDrawing
 
         double left = horizontal ? Math.Min(mx - 10, mx - (textWidth / 2)) : mx - 10;
         double width = horizontal ? Math.Max(30, textWidth + 4) : Math.Max(30, textWidth + 20);
-        _labelHits.Add((section.Id, left, my - 18, width, 36));
+        _labelHits.Add((section.Id, left, my - 18, width, 36, mx, my));
+    }
+
+    /// <summary>
+    /// The legs of a section: its ends after the kinds and positions of the nodes, a small detour over a device that is
+    /// connected at its top but fed from below (one grid up, sideways, then down into it), and the route between.
+    /// </summary>
+    private static List<(double X, double Y)> Legs(WiringSection section, WiringNode from, DiagramPoint? fromPoint, WiringNode to, DiagramPoint? toPoint)
+    {
+        ((double X, double Y) a, CableAxis aAxis) = EndOf(from, fromPoint, CentreOf(to, toPoint));
+        ((double X, double Y) b, CableAxis bAxis) = EndOf(to, toPoint, CentreOf(from, fromPoint));
+        List<(double X, double Y)> head = [a];
+        List<(double X, double Y)> tail = [b];
+        if (IsTopConnected(to, toPoint) && a.Y > b.Y + 5)
+        {
+            tail = Detour(b, a);
+        }
+
+        if (IsTopConnected(from, fromPoint) && b.Y > a.Y + 5)
+        {
+            head = Detour(a, b);
+            head.Reverse();
+        }
+
+        IReadOnlyList<(double X, double Y)> middle = Route(head[^1], head.Count > 1 ? WiringNodeKind.Point : from.Kind, head.Count > 1 ? CableAxis.Vertical : aAxis,
+            tail[0], tail.Count > 1 ? WiringNodeKind.Point : to.Kind, tail.Count > 1 ? CableAxis.Vertical : bAxis, section.EffectiveExit);
+        List<(double X, double Y)> legs = [.. head.Take(head.Count - 1), .. middle, .. tail.Skip(1)];
+        for (int i = legs.Count - 1; i > 0; i--)
+        {
+            if (Math.Abs(legs[i].X - legs[i - 1].X) < 0.5 && Math.Abs(legs[i].Y - legs[i - 1].Y) < 0.5)
+            {
+                legs.RemoveAt(i);
+            }
+        }
+
+        return legs;
+    }
+
+    /// <summary>The detour into the top of a device from below: up beside it, one grid above it, across, and down.</summary>
+    private static List<(double X, double Y)> Detour((double X, double Y) top, (double X, double Y) other)
+    {
+        double side = other.X < top.X ? -1 : 1;
+        return [(top.X + (side * DetourSide), top.Y - DetourUp), (top.X, top.Y - DetourUp), top];
+    }
+
+    /// <summary>The sides of every light where its sections leave it.</summary>
+    private static Dictionary<string, HashSet<LightSide>> LightSides(CircuitWiring wiring, Dictionary<string, DiagramPoint> points)
+    {
+        var sides = new Dictionary<string, HashSet<LightSide>>();
+        DiagramPoint? PointOf(WiringNode node) => node.PointKey is not null ? points.GetValueOrDefault(node.PointKey) : null;
+        foreach (WiringSection section in wiring.Sections)
+        {
+            if (wiring.Find(section.FromId) is not { } from || wiring.Find(section.ToId) is not { } to)
+            {
+                continue;
+            }
+
+            foreach ((WiringNode light, WiringNode other) in new[] { (from, to), (to, from) })
+            {
+                if (IsLight(PointOf(light)))
+                {
+                    if (!sides.TryGetValue(light.Id, out HashSet<LightSide>? set))
+                    {
+                        sides[light.Id] = set = [];
+                    }
+
+                    set.Add(SideOf(light, CentreOf(other, PointOf(other))));
+                }
+            }
+        }
+
+        return sides;
     }
 
     private static double LegLength(List<(double X, double Y)> legs, int i)
@@ -504,7 +753,7 @@ public sealed class DiagramDrawing
     }
 
     /// <summary>A point with its symbols hanging from (<paramref name="x"/>, <paramref name="y"/>) and its texts below.</summary>
-    private void Point(DiagramPoint point, double x, double y, double width)
+    private void Point(DiagramPoint point, double x, double y, double width, IReadOnlyCollection<LightSide>? lightSides = null)
     {
         double first = x - ((point.Symbols.Count - 1) * SymbolSlot / 2);
         if (point.Symbols.Count > 1)
@@ -514,7 +763,7 @@ public sealed class DiagramDrawing
 
         for (int i = 0; i < point.Symbols.Count; i++)
         {
-            Symbol(point.Symbols[i], first + (i * SymbolSlot), y);
+            Symbol(point.Symbols[i], first + (i * SymbolSlot), y, lightSides);
         }
 
         int chars = (int)((width - 12) / 6.2);
@@ -590,7 +839,7 @@ public sealed class DiagramDrawing
     /// Draws a symbol after the symbols of installation plans, hanging from its supply line at (<paramref name="cx"/>,
     /// <paramref name="top"/>) downwards.
     /// </summary>
-    private void Symbol(DiagramSymbolSpec spec, double cx, double top)
+    private void Symbol(DiagramSymbolSpec spec, double cx, double top, IReadOnlyCollection<LightSide>? lightSides = null)
     {
         double t = top;
         switch (spec.Symbol)
@@ -620,7 +869,26 @@ public sealed class DiagramDrawing
                 Multiple(spec.Multiple, cx, t + 22);
                 break;
             case DiagramSymbol.Light:
-                Line(cx, t, cx, t + 8);
+                // The supply lines leave the light towards their other ends; without a cable it hangs from above.
+                foreach (LightSide side in lightSides is { Count: > 0 } ? lightSides : [LightSide.Up])
+                {
+                    switch (side)
+                    {
+                        case LightSide.Down:
+                            Line(cx, t + 32, cx, t + 40);
+                            break;
+                        case LightSide.Left:
+                            Line(cx - 20, t + 20, cx - 12, t + 20);
+                            break;
+                        case LightSide.Right:
+                            Line(cx + 12, t + 20, cx + 20, t + 20);
+                            break;
+                        default:
+                            Line(cx, t, cx, t + 8);
+                            break;
+                    }
+                }
+
                 Circle(cx, t + 20, 12);
                 Line(cx - 8.5, t + 11.5, cx + 8.5, t + 28.5);
                 Line(cx - 8.5, t + 28.5, cx + 8.5, t + 11.5);

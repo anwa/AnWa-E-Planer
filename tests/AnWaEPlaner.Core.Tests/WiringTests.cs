@@ -218,6 +218,66 @@ public sealed class WiringTests
         Assert.DoesNotContain(drawing.Elements.OfType<DiagramPath>(), p => p.Fill == DiagramFill.Black && !p.Data.Contains(" A 3 3 ", StringComparison.Ordinal));
     }
 
+    [Theory]
+    [InlineData(100, 100, LightSide.Up)]
+    [InlineData(100, 300, LightSide.Down)]
+    [InlineData(40, 215, LightSide.Left)]
+    [InlineData(400, 200, LightSide.Right)]
+    public void Light_line_leaves_towards_the_other_end(double x, double y, LightSide expected)
+    {
+        var light = new WiringNode { Kind = WiringNodeKind.Point, X = 200, Y = 400 - 200 };
+
+        // The light's circle is at (200, 220): below a box at (x, y) its line goes up, above it down, beside it sideways.
+        Assert.Equal(expected, DiagramDrawing.SideOf(light, (x, y)));
+    }
+
+    [Fact]
+    public void Exit_side_at_the_box_is_followed()
+    {
+        (double, double) box = (100, 100);
+
+        // Right: out to the right, then down to a device below-right.
+        Assert.Equal([(100.0, 100.0), (300.0, 100.0), (300.0, 200.0)],
+            DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, CableAxis.Any, (300, 200), WiringNodeKind.Point, CableAxis.Vertical, BoxExit.Right));
+
+        // Right towards a device directly below: a stub to the right first.
+        Assert.Equal([(100.0, 100.0), (120.0, 100.0), (120.0, 150.0), (100.0, 150.0), (100.0, 200.0)],
+            DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, CableAxis.Any, (100, 200), WiringNodeKind.Point, CableAxis.Vertical, BoxExit.Right));
+
+        // Up towards a device below-right: a stub up, then across and down.
+        Assert.Equal([(100.0, 100.0), (100.0, 80.0), (300.0, 80.0), (300.0, 200.0)],
+            DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, CableAxis.Any, (300, 200), WiringNodeKind.Point, CableAxis.Vertical, BoxExit.Up));
+    }
+
+    [Fact]
+    public void Socket_above_its_box_is_fed_with_a_detour_from_above_and_lights_point_down()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        project.Rooms[0].Combinations.Add(new Combination { Id = "k2", Location = "Wand", Fields = [new Field { InsertArticleNumber = TestCatalog.Socket, CircuitId = "c1" }] });
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        WiringNode box = circuit.Wiring.Nodes.Single(n => n.Kind == WiringNodeKind.JunctionBox);
+        WiringNode socket = circuit.Wiring.Nodes.Single(n => n.PointKey == "c:k2");
+        socket.X = box.X + 200;
+        socket.Y = box.Y - 120;
+        WiringNode lamp = circuit.Wiring.Nodes.Single(n => n.PointKey == "e:e1:0");
+        lamp.X = box.X + 300;
+        lamp.Y = box.Y - 120;
+
+        DiagramDrawing drawing = DiagramDrawing.Of(CircuitDiagram.Build(project, catalog.Store, circuit), new DateTime(2026, 12, 3));
+        string socketSection = circuit.Wiring.Sections.Single(s => s.ToId == socket.Id).Id;
+
+        // The cable ends at the top of the socket, coming down from one grid above it, on the side of the box.
+        string path = drawing.Elements.OfType<DiagramPath>().Select(p => p.Data).Single(d => d.EndsWith($"L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y)}", StringComparison.Ordinal));
+        Assert.Contains($"L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y - 10)} L", path, StringComparison.Ordinal);
+        Assert.Contains($"L {DiagramDrawing.N(socket.X - 25)} {DiagramDrawing.N(socket.Y - 10)} L", path, StringComparison.Ordinal);
+        Assert.Equal(new DiagramHit(socketSection, true), drawing.HitTest(socket.X - 12, socket.Y - 10));
+
+        // The light above the box has its line downwards: a stroke below the circle.
+        Assert.Contains(drawing.Elements.OfType<DiagramPath>(), p => p.Data == $"M {DiagramDrawing.N(lamp.X)} {DiagramDrawing.N(lamp.Y + 32)} L {DiagramDrawing.N(lamp.X)} {DiagramDrawing.N(lamp.Y + 40)}");
+    }
+
     [Fact]
     public void Label_moves_along_its_cable_and_heights_are_shown()
     {

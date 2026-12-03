@@ -321,8 +321,9 @@ public partial class CircuitDiagramWindow : ChromeWindow
         }
 
         Point position = e.GetPosition(Sheet);
-        double x = WiringLayout.Snap(position.X - drag.DX);
-        double y = WiringLayout.Snap(Math.Max(position.Y - drag.DY, WiringLayout.FeedY + 20));
+        // The whole sheet below the title can be used, also beside the board above the first box.
+        double x = WiringLayout.Snap(Math.Max(position.X - drag.DX, 20));
+        double y = WiringLayout.Snap(Math.Max(position.Y - drag.DY, 80));
         if (x != node.X || y != node.Y)
         {
             // The first move turns the draft into the planned wiring; the node is the same object there.
@@ -450,7 +451,7 @@ public partial class CircuitDiagramWindow : ChromeWindow
             SectionCable.Text = section.CableType ?? string.Empty;
             SectionConductors.Text = section.Conductors?.ToString(s_german) ?? string.Empty;
             SectionLength.Text = section.LengthM?.ToString("0.##", s_german) ?? string.Empty;
-            StraightExit.IsChecked = section.StraightExit;
+            SectionExit.SelectedIndex = (int)section.EffectiveExit;
             SelectionHint.Text = "Ohne Kabeltyp gilt der Kabeltyp des Stromkreises. Sobald Leitungen Längen haben, ist die Kabellänge des Stromkreises ihre Summe je Kabeltyp. Aderzahl und Beschriftung kannst du mit der Maus entlang der Leitung ziehen.";
             return;
         }
@@ -509,14 +510,18 @@ public partial class CircuitDiagramWindow : ChromeWindow
         Changed();
     }
 
-    private void OnStraightExitChanged(object sender, RoutedEventArgs e)
+    /// <summary>The exit at the junction box: the items of the selection follow the order of <see cref="BoxExit"/>.</summary>
+    private void OnExitChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (EditWiring?.Sections.FirstOrDefault(s => s.Id == _selectedSection) is not { } shown || shown.StraightExit == (StraightExit.IsChecked == true))
+        if (SectionExit.SelectedIndex < 0 || EditWiring?.Sections.FirstOrDefault(s => s.Id == _selectedSection) is not { } shown
+            || shown.EffectiveExit == (BoxExit)SectionExit.SelectedIndex)
         {
             return;
         }
 
-        Modify().Sections.First(s => s.Id == shown.Id).StraightExit = StraightExit.IsChecked == true;
+        WiringSection section = Modify().Sections.First(s => s.Id == shown.Id);
+        section.Exit = (BoxExit)SectionExit.SelectedIndex;
+        section.StraightExit = false;
         Changed();
     }
 
