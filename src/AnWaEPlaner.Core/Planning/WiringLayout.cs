@@ -20,8 +20,8 @@ public static class WiringLayout
     private const double BoxX = Trunk + 60;
     private const double FirstPointX = Trunk + 110;
     private const double FirstRoomY = 300;
-    private const double RoomSpacing = 150;
-    private const double PointDrop = 22;
+    private const double RoomSpacing = 185;
+    private const double PointDrop = 50;
     private const double PointGap = 14;
 
     public static double Snap(double value) => Math.Round(value / Grid) * Grid;

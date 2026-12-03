@@ -29,6 +29,9 @@ public sealed class WiringNode
     public double X { get; set; }
 
     public double Y { get; set; }
+
+    /// <summary>Mounting height in centimetres above the finished floor, entered by the user; null when not stated.</summary>
+    public int? HeightCm { get; set; }
 }
 
 /// <summary>A cable section between two nodes.</summary>
@@ -48,6 +51,12 @@ public sealed class WiringSection
 
     /// <summary>Length in metres, entered by the user.</summary>
     public decimal? LengthM { get; set; }
+
+    /// <summary>Where the conductor strokes and the cable text sit along the cable, 0 at the start, 1 at the end; null in the middle of the longest leg.</summary>
+    public double? LabelAt { get; set; }
+
+    /// <summary>True lets the cable leave a junction box straight (horizontally first) instead of diagonally.</summary>
+    public bool StraightExit { get; set; }
 }
 
 /// <summary>
@@ -93,8 +102,11 @@ public sealed class CircuitWiring
 
     public CircuitWiring Clone() => new()
     {
-        Nodes = [.. Nodes.Select(n => new WiringNode { Id = n.Id, Kind = n.Kind, PointKey = n.PointKey, Label = n.Label, X = n.X, Y = n.Y })],
-        Sections = [.. Sections.Select(s => new WiringSection { Id = s.Id, FromId = s.FromId, ToId = s.ToId, CableType = s.CableType, Conductors = s.Conductors, LengthM = s.LengthM })],
+        Nodes = [.. Nodes.Select(n => new WiringNode { Id = n.Id, Kind = n.Kind, PointKey = n.PointKey, Label = n.Label, X = n.X, Y = n.Y, HeightCm = n.HeightCm })],
+        Sections = [.. Sections.Select(s => new WiringSection
+        {
+            Id = s.Id, FromId = s.FromId, ToId = s.ToId, CableType = s.CableType, Conductors = s.Conductors, LengthM = s.LengthM, LabelAt = s.LabelAt, StraightExit = s.StraightExit,
+        })],
     };
 
     /// <summary>Completes a wiring after loading: missing lists are created.</summary>

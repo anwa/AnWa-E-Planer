@@ -26,14 +26,22 @@ public enum DiagramTone
     Warning,
 }
 
+/// <summary>How a closed path is filled: not at all, black, or white so that cables behind it do not show.</summary>
+public enum DiagramFill
+{
+    None,
+    Black,
+    White,
+}
+
 /// <summary>A drawn element of a diagram.</summary>
 public abstract record DiagramElement(DiagramTone Tone);
 
 /// <summary>
 /// A path in the path syntax that SVG and WPF share (M, L, A, Z with numbers separated by spaces), drawn with a black
-/// line; <see cref="Filled"/> paths are also filled.
+/// line and filled as <see cref="Fill"/> says.
 /// </summary>
-public sealed record DiagramPath(string Data, bool Filled = false, double Stroke = 1.5, DiagramTone Tone = DiagramTone.Normal) : DiagramElement(Tone);
+public sealed record DiagramPath(string Data, DiagramFill Fill = DiagramFill.None, double Stroke = 1.5, DiagramTone Tone = DiagramTone.Normal) : DiagramElement(Tone);
 
 /// <summary>A text whose baseline starts, centres or ends at the point.</summary>
 public sealed record DiagramText(double X, double Y, string Text, double Size = 12, TextAnchor Anchor = TextAnchor.Start, bool Bold = false, DiagramTone Tone = DiagramTone.Normal) : DiagramElement(Tone);
@@ -41,8 +49,8 @@ public sealed record DiagramText(double X, double Y, string Text, double Size = 
 /// <summary>What the editor shows as selected: a node, a section, and the node a new section starts at.</summary>
 public sealed record DiagramSelection(string? NodeId = null, string? SectionId = null, string? ConnectFromId = null);
 
-/// <summary>A node or section of the wiring under the mouse.</summary>
-public sealed record DiagramHit(string Id, bool IsSection);
+/// <summary>A node, a section or the label of a section under the mouse.</summary>
+public sealed record DiagramHit(string Id, bool IsSection, bool IsLabel = false);
 
 /// <summary>
 /// A diagram as size and elements, independent of WPF: the window and the print draw it, <see cref="ToSvg"/> writes it
@@ -58,12 +66,14 @@ public sealed class DiagramDrawing
     private const double MinPointWidth = 120;
     private const double MaxPointWidth = 260;
     private const double BoxRadius = 9;
+    private const double DiagonalExit = 24;
 
     private static readonly CultureInfo s_german = CultureInfo.GetCultureInfo("de-DE");
 
     private readonly List<DiagramElement> _elements = [];
     private readonly List<(string Id, double X, double Y, double W, double H)> _nodeHits = [];
     private readonly List<(string Id, double X1, double Y1, double X2, double Y2)> _sectionHits = [];
+    private readonly List<(string Id, double X, double Y, double W, double H)> _labelHits = [];
 
     private DiagramTone _tone = DiagramTone.Normal;
 
@@ -86,16 +96,71 @@ public sealed class DiagramDrawing
     }
 
     /// <summary>
-    /// The legs of a section from node <paramref name="from"/> to node <paramref name="to"/>: towards a point first
-    /// horizontally, then down or up to it; towards a box or the feed first vertically, then horizontally.
+    /// The legs of a section between two connection points. Aligned points are joined straight. A cable that leaves a
+    /// junction box towards a point neither beside nor below or above it leaves the box diagonally, then runs
+    /// horizontally and vertically to it, unless <paramref name="straightExit"/> asks for the horizontal exit; other
+    /// cables run towards a device first horizontally, towards a box or the feed first vertically.
     /// </summary>
-    public static IReadOnlyList<(double X, double Y)> Route(WiringNode from, WiringNode to)
+    public static IReadOnlyList<(double X, double Y)> Route((double X, double Y) from, WiringNodeKind fromKind, (double X, double Y) to, WiringNodeKind toKind, bool straightExit = false)
     {
-        ArgumentNullException.ThrowIfNull(from);
-        ArgumentNullException.ThrowIfNull(to);
-        (double X, double Y) corner = to.Kind == WiringNodeKind.Point ? (to.X, from.Y) : (from.X, to.Y);
-        return [(from.X, from.Y), corner, (to.X, to.Y)];
+        if (Math.Abs(from.X - to.X) < 0.5 || Math.Abs(from.Y - to.Y) < 0.5)
+        {
+            return [from, to];
+        }
+
+        bool fromBox = fromKind == WiringNodeKind.JunctionBox;
+        if ((fromBox || toKind == WiringNodeKind.JunctionBox) && !straightExit)
+        {
+            ((double X, double Y) box, (double X, double Y) target) = fromBox ? (from, to) : (to, from);
+            double dx = Math.Sign(target.X - box.X);
+            double dy = Math.Sign(target.Y - box.Y);
+            double run = Math.Min(Math.Min(Math.Abs(target.X - box.X), Math.Abs(target.Y - box.Y)), DiagonalExit);
+            (double X, double Y) bend = (box.X + (dx * run), box.Y + (dy * run));
+            List<(double X, double Y)> legs = [box, bend, (target.X, bend.Y), target];
+            for (int i = legs.Count - 1; i > 0; i--)
+            {
+                if (Math.Abs(legs[i].X - legs[i - 1].X) < 0.5 && Math.Abs(legs[i].Y - legs[i - 1].Y) < 0.5)
+                {
+                    legs.RemoveAt(i);
+                }
+            }
+
+            if (!fromBox)
+            {
+                legs.Reverse();
+            }
+
+            return legs;
+        }
+
+        (double X, double Y) corner = toKind == WiringNodeKind.Point ? (to.X, from.Y) : (from.X, to.Y);
+        return [from, corner, to];
     }
+
+    /// <summary>
+    /// Where cables meet a node: the centre of a junction box or the feed; at a device with one round symbol (light,
+    /// switch, push-button) the centre of its circle, so that a cable from a switch to the next device starts at the
+    /// switch; at other devices the top of the point.
+    /// </summary>
+    public static (double X, double Y) ConnectionOf(WiringNode node, DiagramPoint? point)
+    {
+        ArgumentNullException.ThrowIfNull(node);
+        if (node.Kind == WiringNodeKind.Point && point is { Symbols.Count: 1 } && CircleCentre(point.Symbols[0].Symbol) is { } offset)
+        {
+            return (node.X, node.Y + offset);
+        }
+
+        return (node.X, node.Y);
+    }
+
+    /// <summary>The distance from the top of a symbol to the centre of its circle; null for symbols without circle.</summary>
+    private static double? CircleCentre(DiagramSymbol symbol) => symbol switch
+    {
+        DiagramSymbol.Light or DiagramSymbol.Pushbutton => 20,
+        DiagramSymbol.SwitchOff or DiagramSymbol.SwitchTwoWay or DiagramSymbol.SwitchDoubleTwoWay or DiagramSymbol.SwitchIntermediate
+            or DiagramSymbol.SwitchSeries or DiagramSymbol.Dimmer => 24,
+        _ => null,
+    };
 
     /// <summary>
     /// Draws the single-line diagram of a circuit: the RCD, the MCB and the cable at the top, below it the wiring the
@@ -114,13 +179,15 @@ public sealed class DiagramDrawing
         d.Text(30, 58, $"Projekt {diagram.ProjectName} · {date.ToString("d", s_german)}", 11);
         d.Board(diagram);
 
-        // Sections first, so that symbols and boxes lie on top of them.
+        DiagramPoint? PointOf(WiringNode node) => node.PointKey is not null ? points.GetValueOrDefault(node.PointKey) : null;
+
+        // Sections first, so that symbols and boxes, filled white, lie on top of them.
         foreach (WiringSection section in wiring.Sections)
         {
             if (wiring.Find(section.FromId) is { } from && wiring.Find(section.ToId) is { } to)
             {
                 d._tone = section.Id == selection.SectionId ? DiagramTone.Selected : DiagramTone.Normal;
-                d.Section(section, from, to, diagram, planned);
+                d.Section(section, from, to, PointOf(from), PointOf(to), diagram, planned);
             }
         }
 
@@ -132,7 +199,7 @@ public sealed class DiagramDrawing
             switch (node.Kind)
             {
                 case WiringNodeKind.Feed:
-                    d.Path($"M {N(node.X - 3)} {N(node.Y)} A 3 3 0 1 0 {N(node.X + 3)} {N(node.Y)} A 3 3 0 1 0 {N(node.X - 3)} {N(node.Y)} Z", filled: true);
+                    d.Path($"M {N(node.X - 3)} {N(node.Y)} A 3 3 0 1 0 {N(node.X + 3)} {N(node.Y)} A 3 3 0 1 0 {N(node.X - 3)} {N(node.Y)} Z", DiagramFill.Black);
                     d._nodeHits.Add((node.Id, node.X - 8, node.Y - 8, 16, 16));
                     break;
                 case WiringNodeKind.JunctionBox:
@@ -142,6 +209,11 @@ public sealed class DiagramDrawing
                         d.Text(node.X - 12, node.Y - 16, node.Label, 12, bold: true);
                     }
 
+                    if (node.HeightCm is { } boxHeight)
+                    {
+                        d.Text(node.X + 12, node.Y + 20, $"{boxHeight} cm", 9);
+                    }
+
                     d._nodeHits.Add((node.Id, node.X - 12, node.Y - 12, 24, 24));
                     right = Math.Max(right, node.X + 20 + (node.Label.Length * 7));
                     bottom = Math.Max(bottom, node.Y + 30);
@@ -149,15 +221,20 @@ public sealed class DiagramDrawing
                 case WiringNodeKind.Point when node.PointKey is not null && points.TryGetValue(node.PointKey, out DiagramPoint? point):
                     double width = PointWidth(point);
                     d.Point(point, node.X, node.Y, width);
+                    if (node.HeightCm is { } height)
+                    {
+                        d.Text(node.X, node.Y + 89, $"Höhe {height} cm", 9, TextAnchor.Middle);
+                    }
+
                     if (planned && !wiring.IsConnected(node.Id))
                     {
                         d._tone = DiagramTone.Warning;
-                        d.Text(node.X, node.Y + 89, "nicht angeschlossen", 9, TextAnchor.Middle);
+                        d.Text(node.X, node.Y + 102, "nicht angeschlossen", 9, TextAnchor.Middle);
                     }
 
-                    d._nodeHits.Add((node.Id, node.X - (width / 2), node.Y - 4, width, 84));
+                    d._nodeHits.Add((node.Id, node.X - (width / 2), node.Y - 4, width, 98));
                     right = Math.Max(right, node.X + (width / 2));
-                    bottom = Math.Max(bottom, node.Y + 95);
+                    bottom = Math.Max(bottom, node.Y + 108);
                     break;
             }
         }
@@ -180,9 +257,21 @@ public sealed class DiagramDrawing
         return d;
     }
 
-    /// <summary>The node or section at a position: nodes before sections, the nearest section within 6 px.</summary>
+    /// <summary>
+    /// The label, node or section at a position: labels first (they are small and can be moved away), then nodes, then
+    /// the nearest section within 6 px.
+    /// </summary>
     public DiagramHit? HitTest(double x, double y)
     {
+        for (int i = _labelHits.Count - 1; i >= 0; i--)
+        {
+            (string id, double hx, double hy, double w, double h) = _labelHits[i];
+            if (x >= hx && x <= hx + w && y >= hy && y <= hy + h)
+            {
+                return new DiagramHit(id, true, IsLabel: true);
+            }
+        }
+
         for (int i = _nodeHits.Count - 1; i >= 0; i--)
         {
             (string id, double hx, double hy, double w, double h) = _nodeHits[i];
@@ -204,6 +293,36 @@ public sealed class DiagramDrawing
 
         return best.Distance <= 6 ? new DiagramHit(best.Id, true) : null;
     }
+
+    /// <summary>The position along a section (0 at its start, 1 at its end) nearest to a point; null for an unknown section.</summary>
+    public double? PositionOnSection(string sectionId, double x, double y)
+    {
+        List<(double X1, double Y1, double X2, double Y2)> segments = [.. _sectionHits.Where(h => h.Id == sectionId).Select(h => (h.X1, h.Y1, h.X2, h.Y2))];
+        double total = segments.Sum(g => Length(g.X1, g.Y1, g.X2, g.Y2));
+        if (segments.Count == 0 || total <= 0)
+        {
+            return null;
+        }
+
+        (double Distance, double At) best = (double.MaxValue, 0);
+        double before = 0;
+        foreach ((double x1, double y1, double x2, double y2) in segments)
+        {
+            double length = Length(x1, y1, x2, y2);
+            double t = length == 0 ? 0 : Math.Clamp((((x - x1) * (x2 - x1)) + ((y - y1) * (y2 - y1))) / (length * length), 0, 1);
+            double distance = Length(x, y, x1 + (t * (x2 - x1)), y1 + (t * (y2 - y1)));
+            if (distance < best.Distance)
+            {
+                best = (distance, (before + (t * length)) / total);
+            }
+
+            before += length;
+        }
+
+        return Math.Round(best.At, 3);
+    }
+
+    private static double Length(double x1, double y1, double x2, double y2) => Math.Sqrt(((x2 - x1) * (x2 - x1)) + ((y2 - y1) * (y2 - y1)));
 
     private static double DistanceToSegment(double x, double y, double x1, double y1, double x2, double y2)
     {
@@ -260,10 +379,13 @@ public sealed class DiagramDrawing
         Text(x + 40, 236, cable, 11);
     }
 
-    /// <summary>A cable section along its legs; in a planned wiring with the conductor strokes, cable type and length.</summary>
-    private void Section(WiringSection section, WiringNode from, WiringNode to, CircuitDiagram diagram, bool planned)
+    /// <summary>
+    /// A cable section along its legs; in a planned wiring with the conductor strokes, cable type and length where the
+    /// section's <see cref="WiringSection.LabelAt"/> puts them.
+    /// </summary>
+    private void Section(WiringSection section, WiringNode from, WiringNode to, DiagramPoint? fromPoint, DiagramPoint? toPoint, CircuitDiagram diagram, bool planned)
     {
-        List<(double X, double Y)> legs = [.. Route(from, to)];
+        List<(double X, double Y)> legs = [.. Route(ConnectionOf(from, fromPoint), from.Kind, ConnectionOf(to, toPoint), to.Kind, section.StraightExit)];
         Trim(legs, 0, from.Kind == WiringNodeKind.JunctionBox);
         Trim(legs, legs.Count - 1, to.Kind == WiringNodeKind.JunctionBox);
         var path = new StringBuilder($"M {N(legs[0].X)} {N(legs[0].Y)}");
@@ -274,31 +396,48 @@ public sealed class DiagramDrawing
         }
 
         Path(path.ToString());
-        if (!planned)
+        if (!planned || legs.Count < 2)
         {
             return;
         }
 
-        // Label on the longest leg.
+        // The label sits where the user put it, or in the middle of the longest leg.
+        double total = 0;
         int longest = 1;
-        for (int i = 2; i < legs.Count; i++)
+        for (int i = 1; i < legs.Count; i++)
         {
+            total += LegLength(legs, i);
             if (LegLength(legs, i) > LegLength(legs, longest))
             {
                 longest = i;
             }
         }
 
-        (double x1, double y1) = legs[longest - 1];
-        (double x2, double y2) = legs[longest];
-        double mx = (x1 + x2) / 2;
-        double my = (y1 + y2) / 2;
-        bool horizontal = Math.Abs(x2 - x1) >= Math.Abs(y2 - y1);
+        double at = section.LabelAt ?? ((Enumerable.Range(1, longest - 1).Sum(i => LegLength(legs, i)) + (LegLength(legs, longest) / 2)) / Math.Max(total, 1));
+        double remaining = Math.Clamp(at, 0, 1) * total;
+        int leg = 1;
+        while (leg < legs.Count - 1 && remaining > LegLength(legs, leg))
+        {
+            remaining -= LegLength(legs, leg);
+            leg++;
+        }
+
+        (double x1, double y1) = legs[leg - 1];
+        (double x2, double y2) = legs[leg];
+        double legLength = Math.Max(LegLength(legs, leg), 0.001);
+        double ux = (x2 - x1) / legLength;
+        double uy = (y2 - y1) / legLength;
+        double mx = x1 + (ux * remaining);
+        double my = y1 + (uy * remaining);
+
+        // Conductor stroke: oblique to the cable, 45 degrees turned against it.
+        double sx = ((ux * 0.7071) + (uy * 0.7071)) * 7;
+        double sy = ((uy * 0.7071) - (ux * 0.7071)) * 7;
+        Line(mx - sx, my - sy, mx + sx, my + sy);
         int? conductors = section.Conductors ?? CircuitDiagram.ConductorsOf(section.CableType ?? diagram.CableType);
-        Line(mx - 5, my + 6, mx + 5, my - 6);
         if (conductors is { } count)
         {
-            Text(mx + 6, my - 7, count.ToString(CultureInfo.InvariantCulture), 10);
+            Text(mx + 7, my - 8, count.ToString(CultureInfo.InvariantCulture), 10);
         }
 
         var parts = new List<string>();
@@ -312,22 +451,29 @@ public sealed class DiagramDrawing
             parts.Add($"{length.ToString("0.#", s_german)} m");
         }
 
+        double textWidth = 0;
+        bool horizontal = Math.Abs(ux) >= Math.Abs(uy);
         if (parts.Count > 0)
         {
             string text = string.Join(" · ", parts);
+            textWidth = text.Length * 5.2;
             if (horizontal)
             {
                 Text(mx, my + 15, text, 9, TextAnchor.Middle);
             }
             else
             {
-                Text(mx + 8, my + 12, text, 9);
+                Text(mx + 9, my + 12, text, 9);
             }
         }
+
+        double left = horizontal ? Math.Min(mx - 10, mx - (textWidth / 2)) : mx - 10;
+        double width = horizontal ? Math.Max(30, textWidth + 4) : Math.Max(30, textWidth + 20);
+        _labelHits.Add((section.Id, left, my - 18, width, 36));
     }
 
     private static double LegLength(List<(double X, double Y)> legs, int i)
-        => Math.Abs(legs[i].X - legs[i - 1].X) + Math.Abs(legs[i].Y - legs[i - 1].Y);
+        => Length(legs[i - 1].X, legs[i - 1].Y, legs[i].X, legs[i].Y);
 
     /// <summary>Lets a line end at the edge of a junction box instead of its centre.</summary>
     private static void Trim(List<(double X, double Y)> legs, int index, bool box)
@@ -403,7 +549,7 @@ public sealed class DiagramDrawing
                     case DiagramPath path:
                         writer.WriteStartElement("path", ns);
                         writer.WriteAttributeString("d", path.Data);
-                        writer.WriteAttributeString("fill", path.Filled ? "black" : "none");
+                        writer.WriteAttributeString("fill", path.Fill switch { DiagramFill.Black => "black", DiagramFill.White => "white", _ => "none" });
                         writer.WriteAttributeString("stroke", "black");
                         writer.WriteAttributeString("stroke-width", N(path.Stroke));
                         writer.WriteAttributeString("stroke-linecap", "round");
@@ -486,7 +632,7 @@ public sealed class DiagramDrawing
                 break;
             case DiagramSymbol.Appliance:
                 Line(cx, t, cx, t + 8);
-                Path($"M {N(cx - 12)} {N(t + 8)} L {N(cx + 12)} {N(t + 8)} L {N(cx + 12)} {N(t + 32)} L {N(cx - 12)} {N(t + 32)} Z");
+                Path($"M {N(cx - 12)} {N(t + 8)} L {N(cx + 12)} {N(t + 8)} L {N(cx + 12)} {N(t + 32)} L {N(cx - 12)} {N(t + 32)} Z", DiagramFill.White);
                 Text(cx, t + 26, "E", 15, TextAnchor.Middle, bold: true);
                 break;
             default:
@@ -565,10 +711,11 @@ public sealed class DiagramDrawing
     private void Line(double x1, double y1, double x2, double y2, double stroke = 1.5)
         => _elements.Add(new DiagramPath($"M {N(x1)} {N(y1)} L {N(x2)} {N(y2)}", Stroke: stroke, Tone: _tone));
 
+    /// <summary>A circle filled white, so that cables ending at its centre stop at its edge.</summary>
     private void Circle(double cx, double cy, double r)
-        => Path($"M {N(cx - r)} {N(cy)} A {N(r)} {N(r)} 0 1 0 {N(cx + r)} {N(cy)} A {N(r)} {N(r)} 0 1 0 {N(cx - r)} {N(cy)} Z");
+        => Path($"M {N(cx - r)} {N(cy)} A {N(r)} {N(r)} 0 1 0 {N(cx + r)} {N(cy)} A {N(r)} {N(r)} 0 1 0 {N(cx - r)} {N(cy)} Z", DiagramFill.White);
 
-    private void Path(string data, bool filled = false) => _elements.Add(new DiagramPath(data, filled, Tone: _tone));
+    private void Path(string data, DiagramFill fill = DiagramFill.None) => _elements.Add(new DiagramPath(data, fill, Tone: _tone));
 
     private void Text(double x, double y, string text, double size, TextAnchor anchor = TextAnchor.Start, bool bold = false)
         => _elements.Add(new DiagramText(x, y, text, size, anchor, bold, _tone));
