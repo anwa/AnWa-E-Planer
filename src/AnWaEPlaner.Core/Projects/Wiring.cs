@@ -13,6 +13,21 @@ public enum WiringNodeKind
     Point,
 }
 
+/// <summary>Where a cable leaves a junction box.</summary>
+public enum BoxExit
+{
+    /// <summary>Straight when aligned, otherwise diagonally towards the other end.</summary>
+    Auto,
+
+    /// <summary>Horizontally towards the other end.</summary>
+    Horizontal,
+
+    Up,
+    Down,
+    Left,
+    Right,
+}
+
 /// <summary>A node of the wiring with its position in the diagram (WPF pixels).</summary>
 public sealed class WiringNode
 {
@@ -55,8 +70,15 @@ public sealed class WiringSection
     /// <summary>Where the conductor strokes and the cable text sit along the cable, 0 at the start, 1 at the end; null in the middle of the longest leg.</summary>
     public double? LabelAt { get; set; }
 
-    /// <summary>True lets the cable leave a junction box straight (horizontally first) instead of diagonally.</summary>
+    /// <summary>True lets the cable leave a junction box straight (horizontally first) instead of diagonally; kept from v0.10.1, <see cref="Exit"/> replaces it.</summary>
     public bool StraightExit { get; set; }
+
+    /// <summary>Where the cable leaves a junction box at one of its ends.</summary>
+    public BoxExit Exit { get; set; }
+
+    /// <summary>The exit that applies: <see cref="Exit"/>, or horizontal for a section saved with <see cref="StraightExit"/>.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public BoxExit EffectiveExit => Exit == BoxExit.Auto && StraightExit ? BoxExit.Horizontal : Exit;
 }
 
 /// <summary>
@@ -105,7 +127,7 @@ public sealed class CircuitWiring
         Nodes = [.. Nodes.Select(n => new WiringNode { Id = n.Id, Kind = n.Kind, PointKey = n.PointKey, Label = n.Label, X = n.X, Y = n.Y, HeightCm = n.HeightCm })],
         Sections = [.. Sections.Select(s => new WiringSection
         {
-            Id = s.Id, FromId = s.FromId, ToId = s.ToId, CableType = s.CableType, Conductors = s.Conductors, LengthM = s.LengthM, LabelAt = s.LabelAt, StraightExit = s.StraightExit,
+            Id = s.Id, FromId = s.FromId, ToId = s.ToId, CableType = s.CableType, Conductors = s.Conductors, LengthM = s.LengthM, LabelAt = s.LabelAt, StraightExit = s.StraightExit, Exit = s.Exit,
         })],
     };
 

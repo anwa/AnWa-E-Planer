@@ -112,9 +112,16 @@
                                          materialDesign:HintAssist.Hint="Adern (leer = aus dem Kabeltyp)" Style="{StaticResource Input}" />
                                 <TextBox x:Name="SectionLength" LostFocus="OnSectionChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Länge des Abschnitts"
                                          materialDesign:HintAssist.Hint="Länge in m" Style="{StaticResource Input}" />
-                                <CheckBox x:Name="StraightExit" Content="Gerade von der Dose abgehen (nicht schräg)" Margin="0,0,0,12"
-                                          Checked="OnStraightExitChanged" Unchecked="OnStraightExitChanged"
-                                          ToolTip="Die Leitung verlässt die Abzweigdose waagerecht statt schräg, z. B. als Fortsetzung der Hauptleitung" />
+                                <ComboBox x:Name="SectionExit" SelectionChanged="OnExitChanged" AutomationProperties.Name="Abgang an der Dose"
+                                          materialDesign:HintAssist.Hint="Abgang an der Abzweigdose" Style="{StaticResource MaterialDesignFloatingHintComboBox}" Margin="0,0,0,12"
+                                          ToolTip="Wo die Leitung die Abzweigdose verlässt; automatisch: gerade, wenn ausgerichtet, sonst schräg">
+                                    <ComboBoxItem Content="automatisch (gerade oder schräg)" />
+                                    <ComboBoxItem Content="waagerecht" />
+                                    <ComboBoxItem Content="oben" />
+                                    <ComboBoxItem Content="unten" />
+                                    <ComboBoxItem Content="links" />
+                                    <ComboBoxItem Content="rechts" />
+                                </ComboBox>
                             </StackPanel>
                             <StackPanel x:Name="BoxPanel" Visibility="Collapsed">
                                 <TextBox x:Name="BoxLabel" LostFocus="OnBoxChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Bezeichnung der Abzweigdose"
