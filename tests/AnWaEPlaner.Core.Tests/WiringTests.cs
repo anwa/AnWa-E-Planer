@@ -250,7 +250,7 @@ public sealed class WiringTests
     }
 
     [Fact]
-    public void Socket_above_its_box_is_fed_with_a_detour_from_above_and_lights_point_down()
+    public void Socket_above_its_box_is_fed_from_above_and_lights_point_down()
     {
         using var catalog = new TestCatalog();
         Project project = Project();
@@ -268,11 +268,16 @@ public sealed class WiringTests
         DiagramDrawing drawing = DiagramDrawing.Of(CircuitDiagram.Build(project, catalog.Store, circuit), new DateTime(2026, 12, 3));
         string socketSection = circuit.Wiring.Sections.Single(s => s.ToId == socket.Id).Id;
 
-        // The cable ends at the top of the socket, coming down from one grid above it, on the side of the box.
+        // The cable rises straight from the box to one grid above the socket, runs across and goes down into it.
         string path = drawing.Elements.OfType<DiagramPath>().Select(p => p.Data).Single(d => d.EndsWith($"L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y)}", StringComparison.Ordinal));
-        Assert.Contains($"L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y - 10)} L", path, StringComparison.Ordinal);
-        Assert.Contains($"L {DiagramDrawing.N(socket.X - 25)} {DiagramDrawing.N(socket.Y - 10)} L", path, StringComparison.Ordinal);
-        Assert.Equal(new DiagramHit(socketSection, true), drawing.HitTest(socket.X - 12, socket.Y - 10));
+        Assert.Equal($"M {DiagramDrawing.N(box.X)} {DiagramDrawing.N(box.Y - 9)} L {DiagramDrawing.N(box.X)} {DiagramDrawing.N(socket.Y - 10)} L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y - 10)} L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y)}", path);
+        Assert.Equal(new DiagramHit(socketSection, true), drawing.HitTest(box.X, box.Y - 60));
+
+        // Almost above the box the cable rises beside the socket instead, with the small detour.
+        socket.X = box.X + 10;
+        drawing = DiagramDrawing.Of(CircuitDiagram.Build(project, catalog.Store, circuit), new DateTime(2026, 12, 3));
+        path = drawing.Elements.OfType<DiagramPath>().Select(p => p.Data).Single(d => d.EndsWith($"L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y)}", StringComparison.Ordinal));
+        Assert.Contains($"L {DiagramDrawing.N(socket.X - 25)} {DiagramDrawing.N(socket.Y - 10)} L {DiagramDrawing.N(socket.X)} {DiagramDrawing.N(socket.Y - 10)} L", path, StringComparison.Ordinal);
 
         // The light above the box has its line downwards: a stroke below the circle.
         Assert.Contains(drawing.Elements.OfType<DiagramPath>(), p => p.Data == $"M {DiagramDrawing.N(lamp.X)} {DiagramDrawing.N(lamp.Y + 32)} L {DiagramDrawing.N(lamp.X)} {DiagramDrawing.N(lamp.Y + 40)}");
