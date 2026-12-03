@@ -112,10 +112,17 @@
                                          materialDesign:HintAssist.Hint="Adern (leer = aus dem Kabeltyp)" Style="{StaticResource Input}" />
                                 <TextBox x:Name="SectionLength" LostFocus="OnSectionChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Länge des Abschnitts"
                                          materialDesign:HintAssist.Hint="Länge in m" Style="{StaticResource Input}" />
+                                <CheckBox x:Name="StraightExit" Content="Gerade von der Dose abgehen (nicht schräg)" Margin="0,0,0,12"
+                                          Checked="OnStraightExitChanged" Unchecked="OnStraightExitChanged"
+                                          ToolTip="Die Leitung verlässt die Abzweigdose waagerecht statt schräg, z. B. als Fortsetzung der Hauptleitung" />
                             </StackPanel>
                             <StackPanel x:Name="BoxPanel" Visibility="Collapsed">
                                 <TextBox x:Name="BoxLabel" LostFocus="OnBoxChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Bezeichnung der Abzweigdose"
                                          materialDesign:HintAssist.Hint="Bezeichnung der Abzweigdose" Style="{StaticResource Input}" />
+                            </StackPanel>
+                            <StackPanel x:Name="HeightPanel" Visibility="Collapsed">
+                                <TextBox x:Name="NodeHeight" LostFocus="OnHeightChanged" KeyDown="OnFieldKeyDown" AutomationProperties.Name="Höhe in cm"
+                                         materialDesign:HintAssist.Hint="Höhe in cm über Fertigfußboden (leer = nicht angegeben)" Style="{StaticResource Input}" />
                             </StackPanel>
                             <StackPanel x:Name="SwitchPanel" />
                             <TextBlock x:Name="SelectionHint" Style="{StaticResource AnWaSoft.Text.Muted}" TextWrapping="Wrap" />

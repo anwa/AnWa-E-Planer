@@ -2,6 +2,15 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.10.1 (2026-12-03)
+
+- New: the conductor strokes and the cable text of a section are dragged along their cable with the mouse.
+- New: mounting height in cm for junction boxes and devices, shown in the diagram.
+- Changed: circles of junction boxes, switches, push-buttons and lights, and the appliance box, are filled white, so that cables end at their edge.
+- Changed: cables meet a switch, push-button or light at its circle; a cable from a switch to the next device is drawn from the switch.
+- Changed: a cable leaves a junction box diagonally, downwards or upwards, when its other end is neither beside nor directly below or above the box; Gerade von der Dose abgehen lets it leave horizontally. The automatic layout leaves more room below the boxes for that.
+- Fixed: the position of the cable text along diagonal parts of a cable.
+
 ## v0.10.0 (2026-12-02)
 
 - New: wiring editor in the diagram window (Verdrahtung bearbeiten). Junction boxes are set, moved and named, cable sections are drawn between the feed, the boxes and the devices, and devices are moved with the mouse on a grid. A section takes cable type, number of conductors and length; the diagram shows them with the conductor strokes. Zurücksetzen… returns to the automatic layout.

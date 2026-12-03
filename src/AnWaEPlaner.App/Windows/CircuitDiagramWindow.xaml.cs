@@ -43,6 +43,7 @@ public partial class CircuitDiagramWindow : ChromeWindow
     private string? _selectedSection;
     private string? _connectFrom;
     private (string NodeId, double DX, double DY, bool Moved)? _drag;
+    private (string SectionId, bool Moved)? _labelDrag;
 
     public CircuitDiagramWindow(BoardViewModel board, ISettingsService settings, CircuitViewModel? selected)
     {
@@ -179,6 +180,7 @@ public partial class CircuitDiagramWindow : ChromeWindow
         _selectedSection = null;
         _connectFrom = null;
         _drag = null;
+        _labelDrag = null;
     }
 
     /// <summary>Exactly one tool is active: checking one unchecks the others.</summary>
@@ -270,6 +272,13 @@ public partial class CircuitDiagramWindow : ChromeWindow
                 Sheet.CaptureMouse();
             }
         }
+        else if (hit is { IsLabel: true })
+        {
+            // The conductor strokes and the cable text are dragged along their cable.
+            SelectSection(hit.Id);
+            _labelDrag = (hit.Id, false);
+            Sheet.CaptureMouse();
+        }
         else if (hit is { IsSection: true })
         {
             SelectSection(hit.Id);
@@ -291,6 +300,21 @@ public partial class CircuitDiagramWindow : ChromeWindow
 
     private void OnSheetMouseMove(object sender, MouseEventArgs e)
     {
+        if (_labelDrag is { } labelDrag && e.LeftButton == MouseButtonState.Pressed && _drawing is not null)
+        {
+            Point at = e.GetPosition(Sheet);
+            if (_drawing.PositionOnSection(labelDrag.SectionId, at.X, at.Y) is { } along
+                && Modify().Sections.FirstOrDefault(s => s.Id == labelDrag.SectionId) is { } dragged
+                && dragged.LabelAt != along)
+            {
+                dragged.LabelAt = along;
+                _labelDrag = labelDrag with { Moved = true };
+                Redraw();
+            }
+
+            return;
+        }
+
         if (_drag is not { } drag || e.LeftButton != MouseButtonState.Pressed || EditWiring?.Find(drag.NodeId) is not { } node)
         {
             return;
@@ -312,6 +336,18 @@ public partial class CircuitDiagramWindow : ChromeWindow
 
     private void OnSheetMouseUp(object sender, MouseButtonEventArgs e)
     {
+        if (_labelDrag is { } labelDrag)
+        {
+            _labelDrag = null;
+            Sheet.ReleaseMouseCapture();
+            if (labelDrag.Moved)
+            {
+                Changed();
+            }
+
+            return;
+        }
+
         if (_drag is { } drag)
         {
             _drag = null;
@@ -399,6 +435,7 @@ public partial class CircuitDiagramWindow : ChromeWindow
     {
         SectionPanel.Visibility = Visibility.Collapsed;
         BoxPanel.Visibility = Visibility.Collapsed;
+        HeightPanel.Visibility = Visibility.Collapsed;
         SwitchPanel.Children.Clear();
         SelectionHint.Text = string.Empty;
         if (!Editing || EditWiring is not { } wiring)
@@ -413,7 +450,8 @@ public partial class CircuitDiagramWindow : ChromeWindow
             SectionCable.Text = section.CableType ?? string.Empty;
             SectionConductors.Text = section.Conductors?.ToString(s_german) ?? string.Empty;
             SectionLength.Text = section.LengthM?.ToString("0.##", s_german) ?? string.Empty;
-            SelectionHint.Text = "Ohne Kabeltyp gilt der Kabeltyp des Stromkreises. Sobald Leitungen Längen haben, ist die Kabellänge des Stromkreises ihre Summe je Kabeltyp.";
+            StraightExit.IsChecked = section.StraightExit;
+            SelectionHint.Text = "Ohne Kabeltyp gilt der Kabeltyp des Stromkreises. Sobald Leitungen Längen haben, ist die Kabellänge des Stromkreises ihre Summe je Kabeltyp. Aderzahl und Beschriftung kannst du mit der Maus entlang der Leitung ziehen.";
             return;
         }
 
@@ -424,6 +462,7 @@ public partial class CircuitDiagramWindow : ChromeWindow
                 SelectionTitle.Text = "Abzweigdose";
                 BoxPanel.Visibility = Visibility.Visible;
                 BoxLabel.Text = node.Label;
+                ShowHeight(node);
                 SelectionHint.Text = "Entf löscht die Dose mit ihren Leitungen. Abzweigdosen zählen für die Materialliste.";
                 break;
             case WiringNodeKind.Feed:
@@ -432,6 +471,7 @@ public partial class CircuitDiagramWindow : ChromeWindow
                 break;
             case WiringNodeKind.Point when _diagram?.Points.FirstOrDefault(p => p.Key == node.PointKey) is { } point:
                 SelectionTitle.Text = $"{point.Label} · {point.Room}";
+                ShowHeight(node);
                 SelectionHint.Text = point.Detail ?? string.Empty;
                 foreach ((Field field, int index) in (point.UniversalSwitches ?? []).Select((f, i) => (f, i)))
                 {
@@ -444,6 +484,40 @@ public partial class CircuitDiagramWindow : ChromeWindow
                 SelectionHint.Text = "Klicke eine Abzweigdose, ein Gerät oder eine Leitung an.";
                 break;
         }
+    }
+
+    private void ShowHeight(WiringNode node)
+    {
+        HeightPanel.Visibility = Visibility.Visible;
+        NodeHeight.Text = node.HeightCm?.ToString(s_german) ?? string.Empty;
+    }
+
+    private void OnHeightChanged(object sender, RoutedEventArgs e)
+    {
+        if (EditWiring?.Find(_selectedNode) is not { Kind: not WiringNodeKind.Feed } shown)
+        {
+            return;
+        }
+
+        int? height = int.TryParse(NodeHeight.Text.Replace("cm", string.Empty, StringComparison.Ordinal).Trim(), NumberStyles.Integer, s_german, out int h) && h > 0 ? h : null;
+        if (height == shown.HeightCm)
+        {
+            return;
+        }
+
+        Modify().Find(shown.Id)!.HeightCm = height;
+        Changed();
+    }
+
+    private void OnStraightExitChanged(object sender, RoutedEventArgs e)
+    {
+        if (EditWiring?.Sections.FirstOrDefault(s => s.Id == _selectedSection) is not { } shown || shown.StraightExit == (StraightExit.IsChecked == true))
+        {
+            return;
+        }
+
+        Modify().Sections.First(s => s.Id == shown.Id).StraightExit = StraightExit.IsChecked == true;
+        Changed();
     }
 
     /// <summary>A selection for the use of a universal switch insert: off or two-way switch.</summary>
@@ -485,6 +559,10 @@ public partial class CircuitDiagramWindow : ChromeWindow
             if (sender == BoxLabel)
             {
                 OnBoxChanged(sender, e);
+            }
+            else if (sender == NodeHeight)
+            {
+                OnHeightChanged(sender, e);
             }
             else
             {

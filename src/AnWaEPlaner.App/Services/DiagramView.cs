@@ -64,7 +64,13 @@ public sealed class DiagramView : FrameworkElement
                     Brush stroke = BrushOf(path.Tone);
                     var pen = new Pen(stroke, path.Tone == DiagramTone.Selected ? path.Stroke + 1 : path.Stroke) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round };
                     pen.Freeze();
-                    drawingContext.DrawGeometry(path.Filled ? stroke : null, pen, Geometry.Parse(path.Data));
+                    Brush? fill = path.Fill switch
+                    {
+                        DiagramFill.Black => stroke,
+                        DiagramFill.White => Brushes.White,
+                        _ => null,
+                    };
+                    drawingContext.DrawGeometry(fill, pen, Geometry.Parse(path.Data));
                     break;
                 case DiagramText text:
                     var typeface = new Typeface(s_font, FontStyles.Normal, text.Bold ? FontWeights.Bold : FontWeights.Normal, FontStretches.Normal);

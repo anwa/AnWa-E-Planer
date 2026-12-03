@@ -181,7 +181,70 @@ public sealed class WiringTests
         Assert.Equal(new DiagramHit(lamp.Id, false), drawing.HitTest(lamp.X, lamp.Y + 20));
         WiringNode box = circuit.Wiring.Find(section.FromId)!;
         WiringNode target = circuit.Wiring.Find(section.ToId)!;
-        Assert.Equal(new DiagramHit(section.Id, true), drawing.HitTest((box.X + target.X) / 2, box.Y));
+        Assert.Equal(new DiagramHit(section.Id, true), drawing.HitTest(box.X + 24 + ((target.X - box.X - 24) / 4), box.Y + 24));
+    }
+
+    [Fact]
+    public void Cables_leave_a_box_diagonally_unless_aligned_or_straight()
+    {
+        (double, double) box = (100, 100);
+
+        Assert.Equal([(100.0, 100.0), (124.0, 124.0), (300.0, 124.0), (300.0, 200.0)], DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, (300, 200), WiringNodeKind.Point));
+        Assert.Equal([(100.0, 100.0), (124.0, 76.0), (300.0, 76.0), (300.0, 20.0)], DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, (300, 20), WiringNodeKind.Point));
+        Assert.Equal([(100.0, 100.0), (100.0, 200.0)], DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, (100, 200), WiringNodeKind.Point));
+        Assert.Equal([(100.0, 100.0), (300.0, 100.0), (300.0, 200.0)], DiagramDrawing.Route(box, WiringNodeKind.JunctionBox, (300, 200), WiringNodeKind.Point, straightExit: true));
+
+        // Towards a box from a device, the same diagonal exit at the box.
+        Assert.Equal([(300.0, 200.0), (300.0, 124.0), (124.0, 124.0), (100.0, 100.0)], DiagramDrawing.Route((300, 200), WiringNodeKind.Point, box, WiringNodeKind.JunctionBox));
+    }
+
+    [Fact]
+    public void Cables_meet_a_switch_at_its_circle_and_circles_are_white()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        CircuitDiagram diagram = CircuitDiagram.Build(project, catalog.Store, circuit);
+        circuit.Wiring = WiringLayout.Default(diagram);
+        WiringNode switchNode = circuit.Wiring.Nodes.Single(n => n.PointKey == "c:k1");
+
+        Assert.Equal((switchNode.X, switchNode.Y + 24), DiagramDrawing.ConnectionOf(switchNode, diagram.Points.First()));
+
+        // A cable from the switch to the lamp is allowed.
+        WiringNode lamp = circuit.Wiring.Nodes.Last();
+        Assert.NotNull(circuit.Wiring.Connect(switchNode.Id, lamp.Id));
+        DiagramDrawing drawing = DiagramDrawing.Of(CircuitDiagram.Build(project, catalog.Store, circuit), new DateTime(2026, 12, 3));
+        Assert.Contains(drawing.Elements.OfType<DiagramPath>(), p => p.Fill == DiagramFill.White);
+        Assert.DoesNotContain(drawing.Elements.OfType<DiagramPath>(), p => p.Fill == DiagramFill.Black && !p.Data.Contains(" A 3 3 ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Label_moves_along_its_cable_and_heights_are_shown()
+    {
+        using var catalog = new TestCatalog();
+        Project project = Project();
+        Circuit circuit = project.Board.Circuits[0];
+        circuit.Wiring = WiringLayout.Default(CircuitDiagram.Build(project, catalog.Store, circuit));
+        WiringSection section = circuit.Wiring.Sections[1];
+        section.LengthM = 2;
+        section.LabelAt = 0.9;
+        WiringNode target = circuit.Wiring.Find(section.ToId)!;
+        target.HeightCm = 105;
+        circuit.Wiring.Find(section.FromId)!.HeightCm = 30;
+
+        DiagramDrawing drawing = DiagramDrawing.Of(CircuitDiagram.Build(project, catalog.Store, circuit), new DateTime(2026, 12, 3));
+
+        string[] texts = [.. drawing.Elements.OfType<DiagramText>().Select(t => t.Text)];
+        Assert.Contains("Höhe 105 cm", texts);
+        Assert.Contains("30 cm", texts);
+
+        // At 90 % the label sits on the vertical leg down to the switch, right of the cable.
+        DiagramText label = drawing.Elements.OfType<DiagramText>().Single(t => t.Text == "2 m");
+        Assert.Equal(target.X + 9, label.X, 1);
+        double? along = drawing.PositionOnSection(section.Id, label.X - 9, label.Y - 12);
+        Assert.NotNull(along);
+        Assert.Equal(0.9, along.Value, 2);
+        Assert.Equal(new DiagramHit(section.Id, true, IsLabel: true), drawing.HitTest(label.X, label.Y - 6));
     }
 
     [Fact]
