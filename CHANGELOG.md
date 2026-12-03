@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.10.3 (2026-12-03)
+
+- Changed: a socket or another device connected at its top that lies above its box is fed straight up from the box to one grid above it, then across and down into it, without a diagonal exit and without a second step. Only when the box lies almost below the device the cable still rises beside it with the small detour.
+
 ## v0.10.2 (2026-12-03)
 
 - Changed: a light has its line towards the other end of the cable: up when it is below the box, down when it is above, left or right when it is beside (within 2.5 grids in height); with several cables one line per side.

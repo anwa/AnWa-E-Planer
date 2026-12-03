@@ -651,8 +651,10 @@ public sealed class DiagramDrawing
     }
 
     /// <summary>
-    /// The legs of a section: its ends after the kinds and positions of the nodes, a small detour over a device that is
-    /// connected at its top but fed from below (one grid up, sideways, then down into it), and the route between.
+    /// The legs of a section: its ends after the kinds and positions of the nodes and the route between. A device that
+    /// is connected at its top but fed from below is entered from one grid above it: the cable rises straight from the
+    /// other end (from a box vertically, without a diagonal exit) to that height, runs across and goes down into the
+    /// device. Only when the other end lies almost below the device it rises beside it (a small detour).
     /// </summary>
     private static List<(double X, double Y)> Legs(WiringSection section, WiringNode from, DiagramPoint? fromPoint, WiringNode to, DiagramPoint? toPoint)
     {
@@ -660,19 +662,28 @@ public sealed class DiagramDrawing
         ((double X, double Y) b, CableAxis bAxis) = EndOf(to, toPoint, CentreOf(from, fromPoint));
         List<(double X, double Y)> head = [a];
         List<(double X, double Y)> tail = [b];
+        BoxExit exit = section.EffectiveExit;
         if (IsTopConnected(to, toPoint) && a.Y > b.Y + 5)
         {
-            tail = Detour(b, a);
+            (tail, bAxis) = Over(b, a);
+            if (exit == BoxExit.Auto && from.Kind == WiringNodeKind.JunctionBox && tail.Count == 2)
+            {
+                exit = BoxExit.Up;
+            }
         }
 
         if (IsTopConnected(from, fromPoint) && b.Y > a.Y + 5)
         {
-            head = Detour(a, b);
+            (head, aAxis) = Over(a, b);
             head.Reverse();
+            if (exit == BoxExit.Auto && to.Kind == WiringNodeKind.JunctionBox && head.Count == 2)
+            {
+                exit = BoxExit.Up;
+            }
         }
 
-        IReadOnlyList<(double X, double Y)> middle = Route(head[^1], head.Count > 1 ? WiringNodeKind.Point : from.Kind, head.Count > 1 ? CableAxis.Vertical : aAxis,
-            tail[0], tail.Count > 1 ? WiringNodeKind.Point : to.Kind, tail.Count > 1 ? CableAxis.Vertical : bAxis, section.EffectiveExit);
+        IReadOnlyList<(double X, double Y)> middle = Route(head[^1], head.Count > 1 ? WiringNodeKind.Point : from.Kind, aAxis,
+            tail[0], tail.Count > 1 ? WiringNodeKind.Point : to.Kind, bAxis, exit);
         List<(double X, double Y)> legs = [.. head.Take(head.Count - 1), .. middle, .. tail.Skip(1)];
         for (int i = legs.Count - 1; i > 0; i--)
         {
@@ -684,6 +695,15 @@ public sealed class DiagramDrawing
 
         return legs;
     }
+
+    /// <summary>
+    /// The way into the top of a device fed from below: from one grid above it, reached horizontally; or, when the
+    /// other end lies almost below it, from beside it with a small detour, reached vertically.
+    /// </summary>
+    private static (List<(double X, double Y)> Legs, CableAxis Axis) Over((double X, double Y) top, (double X, double Y) other)
+        => Math.Abs(other.X - top.X) >= DetourSide
+            ? ([(top.X, top.Y - DetourUp), top], CableAxis.Horizontal)
+            : (Detour(top, other), CableAxis.Vertical);
 
     /// <summary>The detour into the top of a device from below: up beside it, one grid above it, across, and down.</summary>
     private static List<(double X, double Y)> Detour((double X, double Y) top, (double X, double Y) other)

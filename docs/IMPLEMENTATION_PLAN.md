@@ -79,3 +79,4 @@ Each milestone is implemented on its own branch and merged into `main` when the 
 - [x] Board check: cable types of the sections against the MCB, devices the wiring does not reach
 - [x] Conductor strokes and cable text moved along their cable; circles of boxes, switches and lights stay white; cables meet a switch or light at its circle, so cables from a switch to the next device are drawn as such; diagonal exits from a box up and down, optionally straight; mounting height of boxes and devices (v0.10.1)
 - [x] Lights with their line towards the other end (up, down, left, right); a small detour into devices connected at their top from below; exit at the box chosen per section (automatic, horizontal, up, down, left, right); the whole sheet below the title usable for placing (v0.10.2)
+- [x] A device above its box fed straight up from the box to one grid above it, without a diagonal exit or a second step (v0.10.3)
