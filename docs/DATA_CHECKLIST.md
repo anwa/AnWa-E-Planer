@@ -1,6 +1,6 @@
 # Prüfliste: unbestätigte Daten
 
-Diese Liste nennt alle mitgelieferten Daten, die noch niemand bestätigt hat, jeweils mit Quelle. Stand der Daten: 30.11.2026, unverändert in Version 0.10.3. Bestätigen kannst nur du. Das Programm zeigt diese Daten bis dahin als „Prüfen“ oder „nicht bestätigt“.
+Diese Liste nennt alle mitgelieferten Daten, die noch niemand bestätigt hat, jeweils mit Quelle. Stand der Daten: 30.11.2026, unverändert in Version 0.11.0. Bestätigen kannst nur du. Das Programm zeigt diese Daten bis dahin als „Prüfen“ oder „nicht bestätigt“.
 
 Die Liste gilt für die mitgelieferten Daten. Hast du im Programm schon etwas geändert oder bestätigt, gilt dort deine eigene Fassung.
 
