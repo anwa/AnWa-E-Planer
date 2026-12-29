@@ -12,7 +12,7 @@
                  MinHeight="640"
                  WindowStartupLocation="CenterScreen">
 
-    <!-- Catalog, export, theme and about in the title bar -->
+    <!-- Catalog, export, theme, manual and about in the title bar -->
     <aw:ChromeWindow.TitleBarContent>
         <StackPanel Orientation="Horizontal">
             <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
@@ -68,6 +68,12 @@
                     Click="OnThemeClick"
                     AutomationProperties.Name="Design">
                 <materialDesign:PackIcon x:Name="ThemeIcon" Kind="ThemeLightDark" Width="22" Height="22" />
+            </Button>
+            <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
+                    Click="OnManualClick"
+                    ToolTip="Handbuch (F1)"
+                    AutomationProperties.Name="Handbuch">
+                <materialDesign:PackIcon Kind="BookOpenVariant" Width="22" Height="22" />
             </Button>
             <Button Style="{StaticResource AnWaSoft.TitleBarButton}"
                     Click="OnAboutClick"

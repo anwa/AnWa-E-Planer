@@ -533,6 +533,8 @@ public partial class MainWindow : ChromeWindow
         };
     }
 
+    private void OnManualClick(object sender, RoutedEventArgs e) => ManualService.Open(this);
+
     private void OnAboutClick(object sender, RoutedEventArgs e)
     {
         var about = new AboutWindow(_settings, _logPaths) { Owner = this };
