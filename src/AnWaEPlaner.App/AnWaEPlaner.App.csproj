@@ -36,6 +36,12 @@
     </None>
   </ItemGroup>
 
+  <!-- The manual that F1 opens; the page refers to its pictures as images/<name>.png. -->
+  <ItemGroup>
+    <Content Include="..\..\docs\manual\manual.de.html" Link="Manual\manual.de.html" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\docs\manual\images\*.png" Link="Manual\images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Build information for the About window: commit of the application and build date. -->
   <Target Name="AddBuildInfo" BeforeTargets="GetAssemblyAttributes">
     <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" StandardOutputImportance="low" ContinueOnError="true" WorkingDirectory="$(MSBuildThisFileDirectory)">

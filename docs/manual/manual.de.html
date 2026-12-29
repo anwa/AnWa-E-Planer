@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbuch AnWa-E-Planer</title>
+<style>
+:root{color-scheme:light dark;--text:#22252b;--back:#fff;--line:#d5d9e0;--soft:#f2f4fa;--link:#3f51b5}
+@media (prefers-color-scheme:dark){:root{--text:#e6e8ec;--back:#1e1f22;--line:#44474e;--soft:#2a2c31;--link:#9fa8da}}
+body{font:16px/1.6 "Segoe UI",sans-serif;color:var(--text);background:var(--back);max-width:860px;margin:0 auto;padding:32px 24px 80px}
+h1,h2,h3{line-height:1.25}h2{margin-top:2.2em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+a{color:var(--link)}img{max-width:100%;border:1px solid var(--line);border-radius:6px}
+blockquote{margin:1.2em 0;padding:.2em 1.2em;background:var(--soft);border-left:4px solid var(--link);border-radius:4px}
+table{border-collapse:collapse;width:100%;margin:1.2em 0}th,td{text-align:left;vertical-align:top;padding:.5em .7em;border:1px solid var(--line)}
+code{background:var(--soft);padding:.1em .3em;border-radius:3px}
+</style>
+</head>
+<body>
+<!-- Written by AnWaEPlaner.ManualBuilder from manual.de.md. Change that file. -->
+<h1 id="handbuch-anwa-e-planer">Handbuch AnWa-E-Planer</h1>
+<p>AnWa-E-Planer hilft dir, die Elektroinstallation eines Hauses zu planen und das Material zu bestellen: Räume mit Steckdosen, Schaltern und Leuchten, Verteiler und Stromkreise, Übersichtsschaltpläne, Materialliste und Bestellliste.</p>
+<blockquote>
+<p><strong>Planungshilfe:</strong> Das Programm ersetzt nicht die Planung, Installation und Abnahme durch eine Elektrofachkraft. Ein Teil der mitgelieferten Daten ist noch nicht bestätigt, siehe <a href="#unbest%C3%A4tigte-daten">Unbestätigte Daten</a>.</p>
+</blockquote>
+<h2 id="inhalt">Inhalt</h2>
+<ul>
+<li><a href="#erste-schritte">Erste Schritte</a></li>
+<li><a href="#projekte">Projekte</a></li>
+<li><a href="#geschosse-und-r%C3%A4ume">Geschosse und Räume</a></li>
+<li><a href="#schalterkombinationen">Schalterkombinationen</a></li>
+<li><a href="#weitere-ausstattung">Weitere Ausstattung</a></li>
+<li><a href="#mindestausstattung-nach-din-18015-2">Mindestausstattung nach DIN 18015-2</a></li>
+<li><a href="#verteiler-und-stromkreise">Verteiler und Stromkreise</a></li>
+<li><a href="#kabeltabelle">Kabeltabelle</a></li>
+<li><a href="#%C3%BCbersichtsschaltpl%C3%A4ne">Übersichtsschaltpläne</a></li>
+<li><a href="#verdrahtung-bearbeiten">Verdrahtung bearbeiten</a></li>
+<li><a href="#materialliste">Materialliste</a></li>
+<li><a href="#bestellliste">Bestellliste</a></li>
+<li><a href="#ger%C3%A4tedatenbank">Gerätedatenbank</a></li>
+<li><a href="#unbest%C3%A4tigte-daten">Unbestätigte Daten</a></li>
+<li><a href="#daten-sicherung-und-anderer-pc">Daten, Sicherung und anderer PC</a></li>
+<li><a href="#wenn-etwas-nicht-klappt">Wenn etwas nicht klappt</a></li>
+</ul>
+<h2 id="erste-schritte">Erste Schritte</h2>
+<p>Lade <code>AnWaEPlaner-Setup-X.Y.Z.msi</code> von <a href="https://github.com/anwa/AnWa-E-Planer/releases">GitHub</a> herunter und starte die Datei. Das Programm läuft unter Windows (x64) und liegt danach unter <code>C:\Program Files\AnWa-E-Planer</code> und im Startmenü. Eine neuere Version ersetzt die installierte. Deine Daten bleiben beim Aktualisieren und beim Deinstallieren erhalten.</p>
+<p><img src="images/main.png" alt="Hauptfenster: links die Räume, in der Mitte der gewählte Raum, rechts das Material" /></p>
+<p>So entsteht deine Planung:</p>
+<ol>
+<li>Lege ein Projekt an und darin Geschosse und Räume.</li>
+<li>Plane je Raum die Schalterkombinationen und die weitere Ausstattung.</li>
+<li>Wähle im Verteiler das Gehäuse, die FI-Schutzschalter und die Stromkreise.</li>
+<li>Ordne Geräte und Ausstattung in den Räumen den Stromkreisen zu.</li>
+<li>Trage Kabel und Längen ein, von Hand oder in der Verdrahtung.</li>
+<li>Prüfe Materialliste und Bestellliste und bestelle beim Lieferanten.</li>
+</ol>
+<p>Die Schaltflächen oben rechts, von links nach rechts:</p>
+<table>
+<thead>
+<tr>
+<th>Schaltfläche</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Projekt wechseln</strong></td>
+<td>Projekt öffnen, wechseln oder neu anlegen</td>
+</tr>
+<tr>
+<td><strong>Projektdaten</strong></td>
+<td>Name, Adresse und Notizen ändern</td>
+</tr>
+<tr>
+<td><strong>Gerätedatenbank</strong></td>
+<td>Artikel, Preise und Bestand</td>
+</tr>
+<tr>
+<td><strong>Verteiler und Stromkreise</strong></td>
+<td>FI, LS, Kabel, Längen und Schaltpläne</td>
+</tr>
+<tr>
+<td><strong>Mindestausstattung</strong></td>
+<td>Werte je Raumart</td>
+</tr>
+<tr>
+<td><strong>Bestellliste</strong></td>
+<td>Bestellung je Lieferant</td>
+</tr>
+<tr>
+<td><strong>Daten exportieren und importieren</strong></td>
+<td>Daten für einen anderen PC</td>
+</tr>
+<tr>
+<td><strong>CSV-Export</strong></td>
+<td>Materialliste und Raumliste für eine Tabellenkalkulation</td>
+</tr>
+<tr>
+<td><strong>Design</strong></td>
+<td>wechselt zwischen System, hell und dunkel</td>
+</tr>
+<tr>
+<td><strong>Handbuch</strong></td>
+<td>öffnet dieses Handbuch im Browser</td>
+</tr>
+<tr>
+<td><strong>Info</strong></td>
+<td>Version, Ordner und Kontakt, mit <strong>Kopieren</strong> für die Zwischenablage</td>
+</tr>
+</tbody>
+</table>
+<p>Diese Tasten gibt es:</p>
+<table>
+<thead>
+<tr>
+<th>Taste</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>dieses Handbuch, in jedem Fenster</td>
+</tr>
+<tr>
+<td>Eingabe im Projektdialog</td>
+<td>das ausgewählte Projekt öffnen</td>
+</tr>
+<tr>
+<td>Eingabe im Feld für den neuen Raum</td>
+<td>den Raum hinzufügen</td>
+</tr>
+<tr>
+<td>Entf in der Verdrahtung</td>
+<td>die ausgewählte Leitung oder Abzweigdose löschen</td>
+</tr>
+<tr>
+<td>Esc in der Verdrahtung</td>
+<td>eine begonnene Verbindung abbrechen</td>
+</tr>
+</tbody>
+</table>
+<p>Die Breite der Bereiche änderst du, indem du den Zwischenraum ziehst. Das Programm merkt sie sich.</p>
+<h2 id="projekte">Projekte</h2>
+<p>Jedes Haus ist ein Projekt. Beim Start zeigt der Projektdialog die zuletzt geöffneten Projekte, das letzte ist ausgewählt.</p>
+<p><img src="images/start.png" alt="Projektdialog beim Start" /></p>
+<ul>
+<li><strong>Öffnen</strong> oder ein Doppelklick öffnet das ausgewählte Projekt.</li>
+<li><strong>Neues Projekt…</strong> legt ein Projekt mit Namen an, auf Wunsch mit Adresse und Notizen.</li>
+<li><strong>Andere…</strong> öffnet eine Projektdatei, die nicht in der Liste steht. Sie bleibt an ihrem Ort und wird dort gespeichert.</li>
+<li><strong>Daten…</strong> übernimmt Daten von einem anderen PC, siehe <a href="#daten-sicherung-und-anderer-pc">Daten, Sicherung und anderer PC</a>.</li>
+</ul>
+<p>Änderungen speichert das Programm von selbst. Eine Schaltfläche dafür gibt es nicht, und auch kein Rückgängig.</p>
+<h2 id="geschosse-und-räume">Geschosse und Räume</h2>
+<p><strong>Geschosse…</strong> über der Raumliste öffnet die Geschosse in der Reihenfolge von unten nach oben, zum Beispiel Keller, Erdgeschoss, Obergeschoss. Du kannst sie hinzufügen, umbenennen, ordnen und löschen. Ein Geschoss, in dem noch Räume liegen, lässt sich nicht löschen.</p>
+<p>Einen Raum legst du unten links mit Name und Geschoss an. In der Mitte stehen dann seine Daten: Name, <strong>Geschoss</strong>, <strong>Raumart (DIN 18015-2)</strong> und <strong>Fläche m²</strong>. Raumart und Fläche braucht das Programm nur für die Mindestausstattung. Die Raumliste nennt je Raum die Zahl der Kombinationen und wie viele davon unvollständig sind.</p>
+<h2 id="schalterkombinationen">Schalterkombinationen</h2>
+<p>Eine Kombination ist ein Rahmen mit einem oder mehreren Feldern. In jedes Feld kommen ein Gerät, zum Beispiel ein Schaltereinsatz, und eine Abdeckung. Geräte, die ihre Abdeckung mitbringen, etwa die Steckdose 20 EUC-914, brauchen keine weitere.</p>
+<ol>
+<li>Klicke auf <strong>Kombination hinzufügen</strong> und trage die <strong>Position im Raum</strong> ein, zum Beispiel „Tür“.</li>
+<li>Wähle den <strong>Rahmen</strong>. Er bestimmt die Zahl der Felder. Wechselst du später auf einen kleineren Rahmen, entfallen die letzten Felder mit ihrem Inhalt.</li>
+<li>Wähle je Feld das <strong>Gerät</strong> und danach die Abdeckung. Zur Wahl stehen nur Abdeckungen, die laut Gerätedatenbank zum Gerät und zur Serie des Rahmens passen. Passt genau eine, trägt das Programm sie ein.</li>
+<li>Wähle je Feld den <strong>Stromkreis</strong>, sobald du Stromkreise angelegt hast.</li>
+</ol>
+<p>Jede Kombination zeigt ihren Zustand:</p>
+<table>
+<thead>
+<tr>
+<th>Anzeige</th>
+<th>Bedeutung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Vollständig</strong></td>
+<td>alle Teile gewählt, passend und bestätigt</td>
+</tr>
+<tr>
+<td><strong>Prüfen</strong></td>
+<td>alle Teile gewählt, aber eine Kompatibilität ist nicht bestätigt</td>
+</tr>
+<tr>
+<td><strong>Unvollständig</strong></td>
+<td>es fehlt ein Teil, oder ein Teil passt nicht</td>
+</tr>
+</tbody>
+</table>
+<p>Was fehlt, steht unter dem Feld. Der Mauszeiger darauf zeigt bei einer unbestätigten Kompatibilität die Quelle.</p>
+<p>Die Reihenfolge der Kombinationen änderst du, indem du eine Karte am Griff links oben auf eine andere ziehst. Ein Rechtsklick auf den Griff bietet <strong>Nach oben</strong> und <strong>Nach unten</strong>.</p>
+<h2 id="weitere-ausstattung">Weitere Ausstattung</h2>
+<p>Darunter planst du, wofür es keinen Artikel gibt: Leuchtenauslass, Netzwerkanschluss, TV/SAT-Anschluss, Telefonanschluss, UP-Dose, Kabel und Sonstiges. Wähle die Art und klicke auf <strong>Ausstattung hinzufügen</strong>. Beschreibung, Menge und Stromkreis trägst du in der Tabelle ein, Kabel in Metern.</p>
+<p>Diese Positionen haben keinen Preis. In der Materialliste stehen sie unter <strong>OHNE ARTIKEL</strong>. Ausnahmen sind UP-Dosen und Kabel: Findet das Programm dafür einen passenden Artikel, kommen sie in die Bestellung. Beim Kabel muss die Beschreibung dafür den Kabeltyp nennen, zum Beispiel <code>NYM-J 3×1,5</code>.</p>
+<h2 id="mindestausstattung-nach-din-18015-2">Mindestausstattung nach DIN 18015-2</h2>
+<p>Hat ein Raum eine Raumart, vergleicht das Programm <strong>Soll</strong> und <strong>Geplant</strong> für Steckdosen, Leuchtenauslässe, Datenanschlüsse, TV/SAT-Anschlüsse und Telefonanschlüsse. Steckdosen und Datenanschlüsse zählt es aus den Kombinationen, eine Doppel-Datendose also als zwei Anschlüsse. Leuchten, TV und Telefon zählt es aus der weiteren Ausstattung, zusätzliche Netzwerkanschlüsse ebenso.</p>
+<ul>
+<li><strong>Erfüllt</strong>: Kein geprüfter Wert ist unterschritten.</li>
+<li><strong>Unter Mindestausstattung</strong>: Mindestens ein Wert ist unterschritten. Das ist ein Hinweis und sperrt nichts.</li>
+<li><strong>Nicht geprüft</strong>: Es gibt keinen Wert, weil die Raumart fehlt, für sie oder für diese Fläche nichts eingetragen ist oder die Fläche fehlt.</li>
+</ul>
+<p>Ein Strich beim Soll heißt: kein Wert eingetragen. Das gilt nicht als erfüllt.</p>
+<p><img src="images/minimum.png" alt="Tabelle der Mindestausstattung" /></p>
+<p><strong>Mindestausstattung</strong> in der Titelleiste öffnet die Tabelle. Mitgeliefert sind die Werte, die ein veröffentlichter Auszug der DIN 18015-2:2021-10 zeigt; die Quelle steht über der Tabelle. Raumarten, die dort fehlen, zum Beispiel Flur und WC, haben keine Werte. Nicht enthalten sind auch die zusätzlichen Steckdosen je 1,20 m Arbeitsfläche in der Küche und die Anschlüsse für Kühlgerät, Dunstabzug und Herd.</p>
+<p>Trage die Werte aus deiner Ausgabe der Norm ein oder vergleiche sie damit. <strong>bis m²</strong> teilt eine Raumart nach der Fläche auf; bleibt es leer, gilt die Zeile für jede größere Fläche. Neue Zeilen entstehen in der letzten Tabellenzeile. Erst wenn alles stimmt, setzt du den Haken bei <strong>Werte von mir mit der Norm abgeglichen</strong>. Änderst du später einen Wert, bleibt der Haken stehen: Nimm ihn dann selbst heraus, bis du wieder verglichen hast.</p>
+<h2 id="verteiler-und-stromkreise">Verteiler und Stromkreise</h2>
+<p><img src="images/board.png" alt="Verteiler mit zwei FI-Schutzschaltern und Stromkreisen" /></p>
+<ol>
+<li>Wähle links den Verteiler. Darunter steht, wie viele Teilungseinheiten (TE) belegt sind.</li>
+<li>Lege mit <strong>FI hinzufügen</strong> die FI-Schutzschalter an. Jeder hat ein <strong>Kennzeichen</strong>, zum Beispiel FI 1.</li>
+<li>Lege mit <strong>Stromkreis hinzufügen</strong> die Stromkreise an. Jeder bekommt Kennzeichen, Name, FI, LS-Schalter, Kabel und Länge.</li>
+<li>Schließe das Fenster und ordne in den Räumen Geräte und Ausstattung den Stromkreisen zu.</li>
+</ol>
+<p>Die Stromkreise stehen nach FI gruppiert und sind nach ihrem Kennzeichen sortiert, F2 vor F10. Stromkreise ohne FI kommen zuletzt. Ein neuer Stromkreis bekommt die nächste Nummer. Die Spalte <strong>Punkte</strong> zählt die zugeordneten Geräte und Ausstattungen.</p>
+<p>Löschst du einen FI, stehen seine Stromkreise danach ohne FI da. Löschst du einen Stromkreis, sind seine Geräte keinem Stromkreis mehr zugeordnet.</p>
+<p>Das Programm prüft den Verteiler und nennt zum Beispiel:</p>
+<ul>
+<li>Stromkreise ohne LS-Schalter, ohne FI, ohne Kabel oder ohne Länge</li>
+<li>einen mehrpoligen LS-Schalter hinter einem zweipoligen FI</li>
+<li>einen LS-Schalter, der größer ist als der Wert der Kabeltabelle</li>
+<li>mehr Teilungseinheiten, als der Verteiler hat</li>
+<li>eine Verdrahtung, die nicht alle Geräte erreicht</li>
+</ul>
+<p>Diese Prüfung ist nicht vollständig. Selektivität, Spannungsfall, Abschaltbedingungen und Gleichzeitigkeit berechnet das Programm nicht.</p>
+<h2 id="kabeltabelle">Kabeltabelle</h2>
+<p><strong>Kabeltabelle…</strong> öffnet die Kabeltypen mit dem höchsten LS-Nennstrom. Die Tabelle wird ohne Werte ausgeliefert, denn der zulässige Wert hängt von Verlegeart, Häufung und Umgebungstemperatur ab (DIN VDE 0298-4). Trage die Werte für deine Verlegeart ein, nenne die Quelle und setze danach den Haken bei <strong>Werte von mir mit der Norm abgeglichen</strong>.</p>
+<p>Fehlt ein Wert, meldet der Verteiler das beim Stromkreis. Geprüft wird er dann nicht.</p>
+<h2 id="übersichtsschaltpläne">Übersichtsschaltpläne</h2>
+<p><strong>Schaltpläne…</strong> im Verteilerfenster zeigt je Stromkreis einen Übersichtsschaltplan: FI, LS-Schalter, Kabel mit Aderzahl und Länge, Abzweigdosen und Geräte mit den Zeichen des Installationsplans.</p>
+<p><img src="images/diagram.png" alt="Übersichtsschaltplan eines Lichtstromkreises" /></p>
+<p>Ohne eigene Verdrahtung ordnet das Programm den Plan selbst an: eine Abzweigdose je Raum, dahinter die Geräte des Raums. Das ist schematisch und steht so auch unter dem Plan.</p>
+<ul>
+<li>Eine Schalterkombination ist ein Punkt im Plan. Mehrere Steckdosen in einem Rahmen sind ein Zeichen mit einer Zahl.</li>
+<li>Das Zeichen eines Schalters folgt dem Feld <strong>Schaltung</strong> in der Gerätedatenbank.</li>
+<li><strong>Als SVG speichern…</strong> speichert den angezeigten Plan als Vektorgrafik.</li>
+<li><strong>Drucken / PDF…</strong> druckt im Querformat. Für eine PDF-Datei wählst du „Microsoft Print to PDF“ als Drucker. Mit <strong>Alle Stromkreise drucken</strong> bekommt jeder Stromkreis eine eigene Seite.</li>
+</ul>
+<h2 id="verdrahtung-bearbeiten">Verdrahtung bearbeiten</h2>
+<p>Schalte über dem Plan <strong>Verdrahtung bearbeiten</strong> ein. Ausgangspunkt ist die automatische Anordnung. Mit deiner ersten Änderung wird sie zur Verdrahtung dieses Stromkreises und mit dem Projekt gespeichert.</p>
+<p><img src="images/wiring.png" alt="Verdrahtung eines Flurs mit drei Abzweigdosen" /></p>
+<table>
+<thead>
+<tr>
+<th>Werkzeug</th>
+<th>So geht es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Auswählen und verschieben</strong></td>
+<td>Dosen und Geräte mit der Maus ziehen, sie rasten auf einem Raster ein und die Leitungen folgen</td>
+</tr>
+<tr>
+<td><strong>Abzweigdose setzen</strong></td>
+<td>in den Plan klicken</td>
+</tr>
+<tr>
+<td><strong>Verbinden</strong></td>
+<td>erst den Anfang, dann das Ende anklicken: Einspeisung, Dose oder Gerät</td>
+</tr>
+<tr>
+<td><strong>Löschen</strong></td>
+<td>entfernt die ausgewählte Leitung oder Abzweigdose</td>
+</tr>
+<tr>
+<td><strong>Zurücksetzen…</strong></td>
+<td>verwirft die Verdrahtung und ordnet wieder automatisch an</td>
+</tr>
+</tbody>
+</table>
+<p>Rechts stehen die Eigenschaften von dem, was ausgewählt ist:</p>
+<ul>
+<li><strong>Leitung:</strong> Kabeltyp (leer: wie der Stromkreis), Adern (leer: aus dem Kabeltyp), Länge und <strong>Abgang an der Abzweigdose</strong>. Der Abgang ist automatisch, waagerecht oder an einer festen Seite.</li>
+<li><strong>Abzweigdose:</strong> Bezeichnung und Höhe.</li>
+<li><strong>Gerät:</strong> Höhe. Bei einem Einsatz für Aus- und Wechselschaltung wählst du auch, ob er als Ausschalter oder als Wechselschalter dient. Davon hängt sein Zeichen ab.</li>
+</ul>
+<p>Aderzahl und Beschriftung kannst du mit der Maus entlang der Leitung ziehen. Eine Leitung darf auch von einem Schalter zum nächsten Gerät führen.</p>
+<p>Sobald eine Leitung eine Länge hat, gilt für den Stromkreis die Summe der Leitungen je Kabeltyp. Im Verteiler ist die Spalte <strong>Länge m</strong> dann gesperrt. Trage deshalb alle Längen ein, sonst fehlt Kabel in der Bestellung.</p>
+<p>Ordnest du einem Stromkreis später weitere Geräte zu, erscheinen sie unter dem Plan als „nicht angeschlossen“.</p>
+<h2 id="materialliste">Materialliste</h2>
+<p>Rechts im Hauptfenster steht das Material für alle Räume und den Verteiler: Menge, Bestand, was zu bestellen ist, und die Summe. <strong>Bestellwert (abzüglich Bestand)</strong> enthält nur Artikel mit Preis; fehlende Preise nennt das Programm darunter.</p>
+<ul>
+<li><strong>Gerätedosen:</strong> eine je Feld einer Kombination, dazu die UP-Dosen der weiteren Ausstattung. Bestellt werden ganze Packungen der gewählten <strong>Gerätedose</strong>.</li>
+<li><strong>Abzweigdosen:</strong> aus der Verdrahtung der Stromkreise. Wähle unter <strong>Abzweigdose</strong> einen Artikel, sonst werden sie nur gezählt.</li>
+<li><strong>Kabel:</strong> die Meter je Kabeltyp aus Stromkreisen und Räumen, als günstigste Wahl aus ganzen Ringen oder Meterware. Verschnitt rechnet das Programm nicht dazu.</li>
+</ul>
+<p><strong>CSV exportieren</strong> schreibt <code>Materialliste.csv</code> und <code>Raumliste.csv</code> in einen Ordner deiner Wahl. Die Raumliste nennt jedes Teil mit Geschoss, Raum und Position.</p>
+<h2 id="bestellliste">Bestellliste</h2>
+<p><img src="images/order.png" alt="Bestellliste nach Lieferant" /></p>
+<p>Die Bestellliste enthält, was nach Abzug von <strong>Mein Bestand</strong> fehlt, gruppiert nach Lieferant. Ein Doppelklick auf eine Zeile öffnet die Produktseite. Unter <strong>NOCH ZU BESCHAFFEN (OHNE ARTIKEL)</strong> steht, was du selbst besorgen musst.</p>
+<ul>
+<li><strong>CSV je Lieferant…</strong> speichert für jeden Lieferanten eine Datei, zum Beispiel für die Schnellbestellung im Shop.</li>
+<li><strong>Drucken / PDF…</strong> druckt die ganze Liste.</li>
+</ul>
+<p>Das Programm verschickt keine Bestellungen. Preise ändern sich; vergleiche sie vor dem Bestellen mit der Produktseite.</p>
+<h2 id="gerätedatenbank">Gerätedatenbank</h2>
+<p><img src="images/catalog.png" alt="Gerätedatenbank mit Artikelliste und Details" /></p>
+<p>Mitgeliefert sind Artikel aus dem Sortiment von Elektro-Wandelt: Rahmen, Einsätze und Abdeckungen der Serie Busch-balance® SI in alpinweiß, Netzwerkdosen, Verteiler, FI- und LS-Schalter von Hager, eine Gerätedose und Mantelleitungen. Jeder Artikel nennt Preis, Preisstand und Produktseite. Die Preise sind brutto. Produktbilder lädt das Programm von der Seite des Händlers; ohne Internet bleiben sie leer.</p>
+<ul>
+<li>Änderst du einen mitgelieferten Artikel, speichert <strong>Speichern</strong> ihn als eigenen Eintrag. Ab dann gilt deine Fassung, auch wenn eine neue Programmversion andere Preise mitbringt.</li>
+<li><strong>Eigenen Eintrag löschen</strong> entfernt deine Fassung. War der Artikel mitgeliefert, gilt wieder das Original.</li>
+<li><strong>Neuer Artikel</strong> legt einen eigenen Artikel an. Bei einer Abdeckung wählst du unter <strong>Passt auf diese Geräte</strong> die passenden Einsätze.</li>
+<li><strong>Mein Bestand</strong> trägst du beim Artikel ein. Materialliste und Bestellliste ziehen ihn ab. Der Bestand gilt für alle Projekte.</li>
+</ul>
+<h2 id="unbestätigte-daten">Unbestätigte Daten</h2>
+<p>Drei Dinge liefert das Programm mit, ohne dass sie jemand für dich geprüft hat:</p>
+<table>
+<thead>
+<tr>
+<th>Was</th>
+<th>Woher</th>
+<th>Wo du bestätigst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>welche Abdeckung auf welchen Einsatz passt</td>
+<td>Produkttexte und Produkt-Bundles des Händlers</td>
+<td><strong>Gerätedatenbank</strong>, Haken <strong>Kompatibilität von mir geprüft</strong></td>
+</tr>
+<tr>
+<td>Mindestausstattung je Raumart</td>
+<td>veröffentlichter Auszug der DIN 18015-2:2021-10</td>
+<td><strong>Mindestausstattung</strong>, Haken <strong>Werte von mir mit der Norm abgeglichen</strong></td>
+</tr>
+<tr>
+<td>höchster LS-Nennstrom je Kabel</td>
+<td>keine Werte, du trägst sie ein</td>
+<td><strong>Kabeltabelle…</strong>, Haken <strong>Werte von mir mit der Norm abgeglichen</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Bis dahin zeigt das Programm „Prüfen“ oder „nicht bestätigt“. Der Haken in der Gerätedatenbank gilt für den ganzen Artikel. Passt eine Abdeckung auf einen der Einsätze nicht, nimm diesen erst unter <strong>Passt auf diese Geräte</strong> heraus.</p>
+<p>Ist eine Kombination vollständig und bestätigt, heißt das nur, dass die Teile zusammenpassen. Über die Installation sagt es nichts.</p>
+<h2 id="daten-sicherung-und-anderer-pc">Daten, Sicherung und anderer PC</h2>
+<p>Alle Daten liegen unter <code>%LOCALAPPDATA%\AnWa-E-Planer</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Was</th>
+<th>Wo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Projekte</td>
+<td><code>Projects</code></td>
+</tr>
+<tr>
+<td>Eigene Artikel und Bestand</td>
+<td><code>Catalog</code></td>
+</tr>
+<tr>
+<td>Mindestausstattung</td>
+<td><code>minimum-equipment.json</code></td>
+</tr>
+<tr>
+<td>Kabeltabelle</td>
+<td><code>cables.json</code></td>
+</tr>
+<tr>
+<td>Einstellungen</td>
+<td><code>settings.json</code></td>
+</tr>
+<tr>
+<td>Sicherungen vor einem Import</td>
+<td><code>Backups</code></td>
+</tr>
+<tr>
+<td>Protokolle</td>
+<td><code>logs</code></td>
+</tr>
+</tbody>
+</table>
+<p><img src="images/transfer.png" alt="Daten exportieren und importieren" /></p>
+<p>So nimmst du die Daten auf einen anderen PC mit:</p>
+<ol>
+<li>Öffne <strong>Daten exportieren und importieren</strong> und klicke auf <strong>Exportieren…</strong>. Es entsteht eine ZIP-Datei mit deinen eigenen Artikeln, dem Bestand, beiden Tabellen und, wenn du <strong>Projekte einschließen</strong> gewählt hast, allen Projekten aus dem Ordner <code>Projects</code>.</li>
+<li>Klicke auf dem anderen PC auf <strong>Datei wählen…</strong>. Das Programm prüft die Datei und zeigt, was darin ist und welche Projekte ersetzt würden.</li>
+<li><strong>Importieren</strong> übernimmt die Daten. Eigene Artikel, Bestand und Tabellen dieses PCs werden dabei ersetzt. Projekte mit gleichem Dateinamen auch, andere bleiben.</li>
+</ol>
+<p>Vor jedem Import legt das Programm eine Sicherung aller vorhandenen Daten an. Du kannst sie genauso importieren und den Import damit zurücknehmen. Eine regelmäßige Sicherung macht das Programm nicht: Exportiere deine Daten ab und zu selbst. Einstellungen werden nicht übertragen.</p>
+<h2 id="wenn-etwas-nicht-klappt">Wenn etwas nicht klappt</h2>
+<ul>
+<li><strong>Eine Abdeckung fehlt in der Auswahl:</strong> In der Gerätedatenbank ist sie für dieses Gerät nicht eingetragen, oder sie gehört zu einer anderen Serie als der Rahmen.</li>
+<li><strong>Die Länge eines Stromkreises lässt sich nicht ändern:</strong> Sie kommt aus der Verdrahtung. Ändere die Längen dort.</li>
+<li><strong>Die Mindestausstattung wird nicht geprüft:</strong> Wähle eine Raumart und trage die Fläche ein. Manche Raumarten haben keine Werte.</li>
+<li><strong>Kabel stehen ohne Artikel in der Materialliste:</strong> Zum Kabeltyp gibt es keinen Artikel. Der Kabeltyp des Artikels muss so heißen wie in der Kabeltabelle.</li>
+<li><strong>Ein Projekt lässt sich nicht öffnen, weil es mit einer neueren Version gespeichert wurde:</strong> Installiere auf diesem PC dieselbe oder eine neuere Version des Programms.</li>
+<li><strong>Alles andere:</strong> <strong>Info</strong> nennt Version, Ordner und Kontakt. In den Protokollen stehen Einzelheiten zu Fehlern.</li>
+</ul>
+</body>
+</html>

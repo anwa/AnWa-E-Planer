@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AnWaEPlaner.Core\AnWaEPlaner.Core.csproj" />
+    <ProjectReference Include="..\..\src\AnWaEPlaner.ManualBuilder\AnWaEPlaner.ManualBuilder.csproj" />
   </ItemGroup>
 
   <ItemGroup>

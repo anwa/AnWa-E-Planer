@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## v0.11.0 (2026-12-29)
+
+- New: manual in German and English (`docs/manual`). The button Handbuch in the title bar and F1 in every window, also in dialogs, open the German manual in the browser.
+
 ## v0.10.3 (2026-12-03)
 
 - Changed: a socket or another device connected at its top that lies above its box is fed straight up from the box to one grid above it, then across and down into it, without a diagonal exit and without a second step. Only when the box lies almost below the device the cable still rises beside it with the small detour.
