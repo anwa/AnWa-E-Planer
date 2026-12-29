@@ -422,3 +422,6 @@ AnWa-Solar-Report.md
 
 # Build output of tools/Build-Installer.ps1
 dist/
+
+# Private sample files; never commit them, the repository is public
+samples/
