@@ -1,0 +1,583 @@
+{
+ "SchemaVersion": 4,
+ "Name": "Musterhaus",
+ "Address": "Musterweg 1, 12345 Musterstadt",
+ "Notes": "Beispiel mit erfundenen Daten",
+ "Floors": [
+  "Keller",
+  "Erdgeschoss",
+  "Obergeschoss"
+ ],
+ "Rooms": [
+  {
+   "Name": "Küche",
+   "Floor": "Erdgeschoss",
+   "RoomType": "Küche",
+   "AreaM2": 12.5,
+   "Combinations": [
+    {
+     "Id": "k1",
+     "Location": "Tür",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1069",
+       "CircuitId": "c1",
+       "CoverArticleNumber": "02.2CKA001731A2002"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c1"
+      }
+     ]
+    },
+    {
+     "Id": "k2",
+     "Location": "Arbeitsplatte links",
+     "FrameArticleNumber": "02.2CKA001725A1560",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c2"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c2"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c2"
+      }
+     ]
+    },
+    {
+     "Id": "k3",
+     "Location": "Arbeitsplatte rechts",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c2"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c2"
+      }
+     ]
+    }
+   ],
+   "Equipment": [
+    {
+     "Id": "e1",
+     "Kind": "LightOutlet",
+     "Description": "Deckenleuchte",
+     "Quantity": 1,
+     "CircuitId": "c1"
+    },
+    {
+     "Id": "e2",
+     "Kind": "LightOutlet",
+     "Description": "Arbeitsplatte",
+     "Quantity": 1,
+     "CircuitId": "c1"
+    }
+   ]
+  },
+  {
+   "Name": "Wohnzimmer",
+   "Floor": "Erdgeschoss",
+   "RoomType": "Wohnzimmer",
+   "AreaM2": 24,
+   "Combinations": [
+    {
+     "Id": "w1",
+     "Location": "Tür",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1085",
+       "CircuitId": "c1",
+       "CoverArticleNumber": "02.2CKA001731A2005"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c1"
+      }
+     ]
+    },
+    {
+     "Id": "w2",
+     "Location": "Fernseher",
+     "FrameArticleNumber": "02.2CKA001725A1561",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c3"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c3"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c3"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c3"
+      }
+     ]
+    },
+    {
+     "Id": "w3",
+     "Location": "Fernseher Netzwerk",
+     "FrameArticleNumber": "02.2CKA001725A1555",
+     "Fields": [
+      {
+       "InsertArticleNumber": "EW.NET2U",
+       "CircuitId": null,
+       "CoverArticleNumber": "02.2CKA001753A0226"
+      }
+     ]
+    },
+    {
+     "Id": "w4",
+     "Location": "Fensterseite",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c3"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c3"
+      }
+     ]
+    }
+   ],
+   "Equipment": [
+    {
+     "Id": "e3",
+     "Kind": "LightOutlet",
+     "Description": "Esstisch",
+     "Quantity": 1,
+     "CircuitId": "c1"
+    },
+    {
+     "Id": "e4",
+     "Kind": "LightOutlet",
+     "Description": "Sofa",
+     "Quantity": 1,
+     "CircuitId": "c1"
+    },
+    {
+     "Id": "e5",
+     "Kind": "Tv",
+     "Description": "Fernseher",
+     "Quantity": 1,
+     "CircuitId": null
+    }
+   ]
+  },
+  {
+   "Name": "Flur",
+   "Floor": "Erdgeschoss",
+   "RoomType": "Flur",
+   "AreaM2": 7,
+   "Combinations": [
+    {
+     "Id": "f1",
+     "Location": "Haustür",
+     "FrameArticleNumber": "02.2CKA001725A1555",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1069",
+       "CircuitId": "c4",
+       "CoverArticleNumber": "02.2CKA001731A2002",
+       "SwitchUse": "TwoWay"
+      }
+     ]
+    },
+    {
+     "Id": "f2",
+     "Location": "Mitte",
+     "FrameArticleNumber": "02.2CKA001725A1555",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1093",
+       "CircuitId": "c4",
+       "CoverArticleNumber": "02.2CKA001731A2002"
+      }
+     ]
+    },
+    {
+     "Id": "f3",
+     "Location": "Treppe",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1069",
+       "CircuitId": "c4",
+       "CoverArticleNumber": "02.2CKA001731A2002",
+       "SwitchUse": "TwoWay"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c4"
+      }
+     ]
+    }
+   ],
+   "Equipment": [
+    {
+     "Id": "e6",
+     "Kind": "LightOutlet",
+     "Description": "Flurleuchte",
+     "Quantity": 1,
+     "CircuitId": "c4"
+    }
+   ]
+  },
+  {
+   "Name": "Schlafzimmer",
+   "Floor": "Obergeschoss",
+   "RoomType": "Schlaf-/Kinder-/Gästezimmer",
+   "AreaM2": 15,
+   "Combinations": [
+    {
+     "Id": "s1",
+     "Location": "Tür",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1069",
+       "CircuitId": "c5",
+       "CoverArticleNumber": "02.2CKA001731A2002"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c5"
+      }
+     ]
+    },
+    {
+     "Id": "s2",
+     "Location": "Bett links",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c5"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c5"
+      }
+     ]
+    },
+    {
+     "Id": "s3",
+     "Location": "Bett rechts",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c5"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c5"
+      }
+     ]
+    }
+   ],
+   "Equipment": [
+    {
+     "Id": "e7",
+     "Kind": "LightOutlet",
+     "Description": "Deckenleuchte",
+     "Quantity": 1,
+     "CircuitId": "c5"
+    }
+   ]
+  },
+  {
+   "Name": "Bad",
+   "Floor": "Obergeschoss",
+   "RoomType": "Bad",
+   "AreaM2": 8,
+   "Combinations": [
+    {
+     "Id": "b1",
+     "Location": "Tür",
+     "FrameArticleNumber": "02.2CKA001725A1555",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1069",
+       "CircuitId": "c6",
+       "CoverArticleNumber": "02.2CKA001731A2002"
+      }
+     ]
+    },
+    {
+     "Id": "b2",
+     "Location": "Waschtisch",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c6"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c6"
+      }
+     ]
+    }
+   ],
+   "Equipment": [
+    {
+     "Id": "e8",
+     "Kind": "LightOutlet",
+     "Description": "Decke",
+     "Quantity": 1,
+     "CircuitId": "c6"
+    },
+    {
+     "Id": "e9",
+     "Kind": "LightOutlet",
+     "Description": "Spiegel",
+     "Quantity": 1,
+     "CircuitId": "c6"
+    }
+   ]
+  },
+  {
+   "Name": "Technik",
+   "Floor": "Keller",
+   "RoomType": "Keller/Boden",
+   "Combinations": [
+    {
+     "Id": "t1",
+     "Location": "Tür",
+     "FrameArticleNumber": "02.2CKA001725A1558",
+     "Fields": [
+      {
+       "InsertArticleNumber": "02.2CKA001012A1069",
+       "CircuitId": "c7",
+       "CoverArticleNumber": "02.2CKA001731A2002"
+      },
+      {
+       "InsertArticleNumber": "02.2CKA002011A6232",
+       "CircuitId": "c7"
+      }
+     ]
+    }
+   ],
+   "Equipment": [
+    {
+     "Id": "e10",
+     "Kind": "LightOutlet",
+     "Description": "Decke",
+     "Quantity": 1,
+     "CircuitId": "c7"
+    }
+   ]
+  }
+ ],
+ "Board": {
+  "EnclosureArticleNumber": "04.VU36NC",
+  "Rcds": [
+   {
+    "Id": "r1",
+    "Name": "FI 1",
+    "ArticleNumber": "04.CDA440D"
+   },
+   {
+    "Id": "r2",
+    "Name": "FI 2",
+    "ArticleNumber": "04.CDA440D"
+   }
+  ],
+  "Circuits": [
+   {
+    "Id": "c1",
+    "Designation": "F1",
+    "Name": "Licht Erdgeschoss",
+    "RcdId": "r1",
+    "BreakerArticleNumber": "04.MBN110",
+    "CableType": "NYM-J 3×1,5",
+    "CableLengthM": 38
+   },
+   {
+    "Id": "c4",
+    "Designation": "F2",
+    "Name": "Flur",
+    "RcdId": "r1",
+    "BreakerArticleNumber": "04.MBN110",
+    "CableType": "NYM-J 3×1,5",
+    "CableLengthM": null,
+    "Wiring": {
+     "Nodes": [
+      {
+       "Id": "n0",
+       "Kind": "Feed",
+       "X": 90,
+       "Y": 250
+      },
+      {
+       "Id": "x1",
+       "Kind": "JunctionBox",
+       "X": 260,
+       "Y": 330,
+       "Label": "X1",
+       "HeightCm": 230
+      },
+      {
+       "Id": "x2",
+       "Kind": "JunctionBox",
+       "X": 480,
+       "Y": 330,
+       "Label": "X2",
+       "HeightCm": 230
+      },
+      {
+       "Id": "x3",
+       "Kind": "JunctionBox",
+       "X": 700,
+       "Y": 330,
+       "Label": "X3",
+       "HeightCm": 230
+      },
+      {
+       "Id": "p1",
+       "Kind": "Point",
+       "X": 260,
+       "Y": 440,
+       "PointKey": "c:f1",
+       "HeightCm": 105
+      },
+      {
+       "Id": "p2",
+       "Kind": "Point",
+       "X": 480,
+       "Y": 440,
+       "PointKey": "c:f2",
+       "HeightCm": 105
+      },
+      {
+       "Id": "p3",
+       "Kind": "Point",
+       "X": 700,
+       "Y": 440,
+       "PointKey": "c:f3",
+       "HeightCm": 105
+      },
+      {
+       "Id": "l2",
+       "Kind": "Point",
+       "X": 860,
+       "Y": 310,
+       "PointKey": "e:e6:0"
+      }
+     ],
+     "Sections": [
+      {
+       "Id": "s0",
+       "FromId": "n0",
+       "ToId": "x1",
+       "LengthM": 6.5
+      },
+      {
+       "Id": "s1",
+       "FromId": "x1",
+       "ToId": "x2",
+       "LengthM": 3.5,
+       "CableType": "NYM-J 5×1,5"
+      },
+      {
+       "Id": "s2",
+       "FromId": "x2",
+       "ToId": "x3",
+       "LengthM": 3.5,
+       "CableType": "NYM-J 5×1,5"
+      },
+      {
+       "Id": "s3",
+       "FromId": "x1",
+       "ToId": "p1",
+       "LengthM": 1.5,
+       "CableType": "NYM-J 5×1,5"
+      },
+      {
+       "Id": "s4",
+       "FromId": "x2",
+       "ToId": "p2",
+       "LengthM": 1.5,
+       "CableType": "NYM-J 5×1,5"
+      },
+      {
+       "Id": "s5",
+       "FromId": "x3",
+       "ToId": "p3",
+       "LengthM": 1.5,
+       "CableType": "NYM-J 5×1,5"
+      },
+      {
+       "Id": "s7",
+       "FromId": "x3",
+       "ToId": "l2",
+       "LengthM": 2.5
+      }
+     ]
+    }
+   },
+   {
+    "Id": "c2",
+    "Designation": "F3",
+    "Name": "Steckdosen Küche",
+    "RcdId": "r1",
+    "BreakerArticleNumber": "04.MBN116",
+    "CableType": "NYM-J 3×2,5",
+    "CableLengthM": 22
+   },
+   {
+    "Id": "c3",
+    "Designation": "F4",
+    "Name": "Steckdosen Wohnzimmer",
+    "RcdId": "r1",
+    "BreakerArticleNumber": "04.MBN116",
+    "CableType": "NYM-J 3×2,5",
+    "CableLengthM": 27.5
+   },
+   {
+    "Id": "c5",
+    "Designation": "F5",
+    "Name": "Schlafzimmer",
+    "RcdId": "r2",
+    "BreakerArticleNumber": "04.MBN116",
+    "CableType": "NYM-J 3×2,5",
+    "CableLengthM": 31
+   },
+   {
+    "Id": "c6",
+    "Designation": "F6",
+    "Name": "Bad",
+    "RcdId": "r2",
+    "BreakerArticleNumber": "04.MBN116",
+    "CableType": "NYM-J 3×2,5",
+    "CableLengthM": 24
+   },
+   {
+    "Id": "c7",
+    "Designation": "F7",
+    "Name": "Technik",
+    "RcdId": null,
+    "BreakerArticleNumber": "04.MBN116",
+    "CableType": "NYM-J 3×2,5",
+    "CableLengthM": 9
+   }
+  ]
+ }
+}

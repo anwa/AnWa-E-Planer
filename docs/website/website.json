@@ -1,0 +1,97 @@
+{
+  "slug": "anwa-e-planer",
+  "reviewed": "0.11.0",
+  "name": "AnWa-E-Planer",
+  "order": 30,
+  "license": "MIT",
+  "github": "https://github.com/anwa/AnWa-E-Planer",
+  "platforms": "Windows 11 (x64)",
+  "icon": "assets/icon/AppIcon.svg",
+  "category": {
+    "de": "Energie",
+    "en": "Energy"
+  },
+  "status": {
+    "de": "In Entwicklung, gut nutzbar",
+    "en": "In development, usable"
+  },
+  "tagline": {
+    "de": "Plant die Elektroinstallation eines Hauses Raum für Raum, mit Verteiler, Schaltplänen und Bestellliste.",
+    "en": "Plans the electrical installation of a house room by room, with distribution board, circuit diagrams and order list."
+  },
+  "notice": {
+    "de": "Planungshilfe. Planung, Installation und Abnahme durch eine Elektrofachkraft ersetzt das Programm nicht.",
+    "en": "A planning aid. It does not replace planning, installation and acceptance by a qualified electrician."
+  },
+  "changelog_language": "en",
+  "screenshots": [
+    {
+      "path": "screenshots/main.png",
+      "own": true,
+      "title": {
+        "de": "Raumplanung mit Mindestausstattung und Materialliste",
+        "en": "Room planning with minimum equipment and material list"
+      }
+    },
+    {
+      "path": "screenshots/board.png",
+      "own": true,
+      "title": {
+        "de": "Verteiler: Stromkreise nach FI gruppiert und geprüft",
+        "en": "Distribution board: circuits grouped by RCD and checked"
+      }
+    },
+    {
+      "path": "screenshots/wiring.png",
+      "own": true,
+      "title": {
+        "de": "Verdrahtung eines Flurs mit Abzweigdosen, Adern und Längen",
+        "en": "Wiring of a hall with junction boxes, conductors and lengths"
+      }
+    },
+    {
+      "path": "screenshots/diagram.png",
+      "own": true,
+      "title": {
+        "de": "Übersichtsschaltplan eines Stromkreises",
+        "en": "Single-line diagram of a circuit"
+      }
+    },
+    {
+      "path": "screenshots/order.png",
+      "own": true,
+      "title": {
+        "de": "Bestellliste nach Lieferant",
+        "en": "Order list by supplier"
+      }
+    },
+    {
+      "path": "screenshots/catalog.png",
+      "own": true,
+      "title": {
+        "de": "Gerätedatenbank mit Preisen und eigenem Bestand",
+        "en": "Device database with prices and your own stock"
+      }
+    },
+    {
+      "path": "screenshots/dark.png",
+      "own": true,
+      "title": {
+        "de": "Dunkle Darstellung",
+        "en": "Dark mode"
+      }
+    }
+  ],
+  "manuals": {
+    "de": {
+      "kind": "file",
+      "path": "docs/manual/manual.de.md",
+      "split": 2
+    },
+    "en": {
+      "kind": "file",
+      "path": "docs/manual/manual.en.md",
+      "split": 2
+    }
+  }
+}
