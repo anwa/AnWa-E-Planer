@@ -1,0 +1,158 @@
+{
+  "product": "AnWa-E-Planer",
+  "version": "0.11.0",
+  "maxSeconds": 300,
+  "languages": [
+    { "id": "de", "track": "Deutsch", "iso": "deu", "voice": "rKiu7lQ4c5P3az3745s3", "voiceName": "Carla Blum" },
+    { "id": "by", "track": "Bairisch", "iso": "bar", "voice": "1kRkkTk6CySAmbtAq5Qe", "voiceName": "Bettina Bayrisch" }
+  ],
+  "scenes": [
+    {
+      "title": "Die Elektrik deines Hauses planen", "clip": "kueche", "card": true,
+      "text": {
+        "de": "Wo kommen Steckdosen und Schalter hin, welcher Stromkreis versorgt sie, und was musst du bestellen? AnWa-E-Planer hilft dir, die Elektroinstallation deines Hauses zu planen.",
+        "by": "Servus! Wo kemman Steckdosen und Schalter hi, wejcher Stromkreis versorgt s', und wos muasst bstelln? AnWa-E-Planer huift dir, de Elektroinstallation vo deim Haus zum plana."
+      }
+    },
+    {
+      "title": "Ein Projekt je Haus", "clip": "start", "click": "oeffnen",
+      "text": {
+        "de": "Jedes Haus ist ein eigenes Projekt. Deine Änderungen speichert das Programm von selbst.",
+        "by": "Jeds Haus is a eigns Projekt. Deine Änderungen speichert as Programm vo selber."
+      }
+    },
+    {
+      "title": "Geschosse und Räume", "clip": "kueche", "marks": [{ "point": "m-raeume", "from": 0.05, "to": 0.95 }],
+      "text": {
+        "de": "Links stehen deine Räume, nach Geschossen geordnet. Du planst einen nach dem anderen.",
+        "by": "Links stengan deine Räume, nach Geschosse gordnet. Du planst oan nach'm andern."
+      }
+    },
+    {
+      "title": "Schalterkombinationen", "marks": [{ "point": "m-kombi", "from": 0.05, "to": 0.95 }],
+      "text": {
+        "de": "Eine Schalterkombination besteht aus Rahmen, Geräten und Abdeckungen. Zur Auswahl stehen nur Abdeckungen, die laut Gerätedatenbank zum Gerät passen.",
+        "by": "A Schalterkombination besteht aus Rahmen, Geräte und Abdeckungen. Zur Auswahl stengan bloß Abdeckungen, de laut Gerätedatenbank zum Gerät passn."
+      }
+    },
+    {
+      "title": "Schalterkombinationen", "marks": [{ "point": "m-hinweis", "from": 0.05, "to": 0.95 }],
+      "text": {
+        "de": "Fehlt etwas oder ist es noch nicht bestätigt, steht das direkt am Feld.",
+        "by": "Fehlt wos oda is's no ned bestätigt, nacha steht des direkt am Feld."
+      }
+    },
+    {
+      "title": "Weitere Ausstattung", "clip": "wohnzimmer-unten", "marks": [{ "point": "m-ausstattung", "from": 0.05, "to": 0.95 }],
+      "text": {
+        "de": "Darunter planst du, was kein Schalter und keine Steckdose ist, zum Beispiel Leuchten oder den Fernsehanschluss.",
+        "by": "Drunter planst ois, wos koa Schalter und koa Steckdosn is, zum Beispui Leuchten oda an Fernsehanschluss."
+      }
+    },
+    {
+      "title": "Mindestausstattung", "clip": "wohnzimmer", "marks": [{ "point": "m-mindest", "from": 0.05, "to": 0.95 }],
+      "text": {
+        "de": "Reichen die Steckdosen? Das Programm vergleicht deine Planung mit der Mindestausstattung für Wohngebäude. In diesem Wohnzimmer fehlen noch drei.",
+        "by": "Langan de Steckdosn? As Programm vergleicht dei Planung mit der Mindestausstattung für Wohngebäude. In dem Wohnzimmer fehln no drei."
+      }
+    },
+    {
+      "title": "Mindestausstattung", "clip": "mindest",
+      "text": {
+        "de": "Die Werte stammen aus einem veröffentlichten Auszug der Norm. Du gleichst sie mit deiner Ausgabe ab und bestätigst sie selbst.",
+        "by": "De Werte kemman aus am veröffentlichten Auszug vo da Norm. Du gleichst as mit deiner Ausgabe ab und bestätigst as selber."
+      }
+    },
+    {
+      "title": "Verteiler und Stromkreise", "clip": "wohnzimmer", "click": "verteiler",
+      "text": {
+        "de": "Weiter geht es im Verteiler.",
+        "by": "Weida geht's im Verteiler."
+      }
+    },
+    {
+      "title": "Verteiler und Stromkreise", "clip": "verteiler",
+      "text": {
+        "de": "Hier legst du das Gehäuse, die FI-Schutzschalter und die Stromkreise fest. Zu jedem Stromkreis gehören ein Leitungsschutzschalter, ein Kabel und seine Länge.",
+        "by": "Do legst as Gehäuse, de FI-Schutzschalter und de Stromkreise fest. Zu jedm Stromkreis ghörn a Leitungsschutzschalter, a Kabel und sei Läng."
+      }
+    },
+    {
+      "title": "Verteiler und Stromkreise", "marks": [{ "point": "m-technik", "from": 0.35, "to": 0.95 }],
+      "text": {
+        "de": "Das Programm prüft die Zuordnung mit. Der Stromkreis Technik zum Beispiel hat noch keinen FI.",
+        "by": "As Programm prüft de Zuordnung mit. Da Stromkreis Technik zum Beispui hod no koan FI."
+      }
+    },
+    {
+      "title": "Kabeltabelle", "clip": "kabel",
+      "text": {
+        "de": "In der Kabeltabelle trägst du ein, wie hoch jedes Kabel bei deiner Verlegeart abgesichert werden darf. Diese Werte legst du am besten mit deiner Elektrofachkraft fest.",
+        "by": "In da Kabeltabelle tragst ei, wia hoch a jeds Kabel bei deiner Verlegeart abgsichert wern derf. De Werte legst am bestn mit deiner Elektrofachkraft fest."
+      }
+    },
+    {
+      "title": "Übersichtsschaltpläne", "clip": "plan",
+      "text": {
+        "de": "Aus der Zuordnung entsteht für jeden Stromkreis ein Übersichtsschaltplan. Du kannst ihn drucken, als PDF ausgeben oder als Bilddatei speichern.",
+        "by": "Aus der Zuordnung entsteht für an jedn Stromkreis a Übersichtsschaltplan. Den konnst drucka, ois PDF ausgem oda ois Buiddatei speichern."
+      }
+    },
+    {
+      "title": "Verdrahtung bearbeiten", "clip": "verdrahtung", "zoom": { "x": 324, "y": 116, "factor": 1.55, "at": 0.6 },
+      "text": {
+        "de": "Genauer wird es, wenn du die Verdrahtung selbst zeichnest: Abzweigdosen, Leitungen, Adern, Längen und Höhen. Hier schaltest du das Licht im Flur an drei Stellen.",
+        "by": "Gnauer werd's, wennst de Verdrahtung selber zeichnest: Abzweigdosen, Leitungen, Adern, Längen und Höhen. Do schaltst as Liacht im Flur an drei Stelln."
+      }
+    },
+    {
+      "title": "Materialliste", "clip": "kueche", "marks": [{ "point": "m-material", "from": 0.05, "to": 0.95 }],
+      "text": {
+        "de": "Die Materialliste rechnet währenddessen mit. Sie zählt alle Räume zusammen und zieht ab, was du schon hast.",
+        "by": "De Materiallistn rechnet de ganze Zeit mit. Sie zählt olle Räume zsamm und ziagt ab, wosd scho host."
+      }
+    },
+    {
+      "title": "Bestellliste", "clip": "kueche", "click": "bestellliste",
+      "text": {
+        "de": "Daraus wird deine Bestellliste.",
+        "by": "Draus werd dei Bestelllistn."
+      }
+    },
+    {
+      "title": "Bestellliste", "clip": "bestellung",
+      "text": {
+        "de": "Sie ist nach Lieferanten sortiert und rechnet Dosen und Kabel in ganzen Packungen und Ringen. Du druckst sie oder speicherst sie als Tabelle. Bestellen musst du selbst beim Lieferanten.",
+        "by": "De is nach Lieferanten sortiert und rechnet Dosn und Kabel in ganze Packungen und Ringe. Du druckst as oda speicherst as ois Tabelln. Bstelln muasst selber beim Lieferanten."
+      }
+    },
+    {
+      "title": "Gerätedatenbank", "clip": "datenbank",
+      "text": {
+        "de": "In der Gerätedatenbank stehen die mitgelieferten Artikel mit Preisen und dein Bestand. Eigene Artikel legst du dazu an.",
+        "by": "In da Gerätedatenbank stengan de mitgliefertn Artikel mit Preise und dei Bestand. Eigne Artikel legst dazua o."
+      }
+    },
+    {
+      "title": "Umzug und Hilfe", "clip": "umzug",
+      "text": {
+        "de": "Für einen anderen PC packst du deine Projekte und Daten in eine Datei. Und wenn du nicht weiterweißt, öffnet die Taste F1 das Handbuch.",
+        "by": "Für an andern PC packst deine Projekte und Daten in oa Datei. Und wennst ned weidawoaßt, macht de Tastn F1 as Handbuch auf."
+      }
+    },
+    {
+      "title": "Deine Planung bleibt bei dir", "card": true,
+      "text": {
+        "de": "Deine Planung bleibt auf deinem Computer. Aus dem Internet lädt das Programm nur Produktbilder vom Händler.",
+        "by": "Dei Planung bleibt auf deim Computer. Aus'm Internet lodt as Programm bloß Produktbuidl vom Händler."
+      }
+    },
+    {
+      "title": "Gut zu wissen", "card": true,
+      "text": {
+        "de": "AnWa-E-Planer ist eine Planungshilfe. Planung, Installation und Abnahme durch eine Elektrofachkraft ersetzt das Programm nicht. Spannungsfall und Abschaltbedingungen berechnet es nicht.",
+        "by": "AnWa-E-Planer is a Planungshuif. Planung, Installation und Abnahme durch a Elektrofachkraft ersetzt as Programm ned. Spannungsfall und Abschaltbedingungen rechnet's ned aus. Pfiat di!"
+      }
+    }
+  ]
+}

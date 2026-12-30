@@ -4,7 +4,8 @@ The program gets a data folder of its own through ANWA_E_PLANER_DATA and never s
 product pictures of the supplier out of the pictures.
 #>
 . "$PSScriptRoot\..\..\..\video-kit\capture.ps1"
-$script:data = Join-Path ([IO.Path]::GetTempPath()) "anwa-e-planer-pictures-$PID"
+# The start dialog shows the path, so the folder must not lie in the profile of the user.
+$script:data = "$env:PUBLIC\AnWa-E-Planer-Beispiel"
 
 function Start-Program([string]$theme) {
     [void](New-Item -ItemType Directory -Force "$data\Projects", "$data\Catalog")
