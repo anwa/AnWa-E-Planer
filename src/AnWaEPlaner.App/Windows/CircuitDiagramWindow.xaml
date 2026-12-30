@@ -138,12 +138,17 @@
                 </materialDesign:Card>
 
                 <materialDesign:Card Style="{StaticResource AnWaSoft.Card}">
-                    <ScrollViewer x:Name="SheetScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                        <Viewbox Width="{Binding ViewportWidth, ElementName=SheetScroll}" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
-                            <services:DiagramView x:Name="Sheet" AutomationProperties.Name="Übersichtsschaltplan"
-                                                  MouseLeftButtonDown="OnSheetMouseDown" MouseMove="OnSheetMouseMove" MouseLeftButtonUp="OnSheetMouseUp" />
-                        </Viewbox>
-                    </ScrollViewer>
+                    <Grid>
+                        <!-- Width of the drawing with room for the scroll bar. The viewport must not give it: its width changes with the scroll bar,
+                             which depends on the height of the drawing, and the layout would never settle. -->
+                        <Border x:Name="SheetArea" Margin="0,0,20,0" />
+                        <ScrollViewer x:Name="SheetScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                            <Viewbox Width="{Binding ActualWidth, ElementName=SheetArea}" HorizontalAlignment="Left" Stretch="Uniform" StretchDirection="Both" VerticalAlignment="Top">
+                                <services:DiagramView x:Name="Sheet" AutomationProperties.Name="Übersichtsschaltplan"
+                                                      MouseLeftButtonDown="OnSheetMouseDown" MouseMove="OnSheetMouseMove" MouseLeftButtonUp="OnSheetMouseUp" />
+                            </Viewbox>
+                        </ScrollViewer>
+                    </Grid>
                 </materialDesign:Card>
             </DockPanel>
         </Grid>

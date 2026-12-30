@@ -6,7 +6,7 @@ AnWa-E-Planer ist ein Windows-Programm, das hilft, die Elektroinstallation eines
 
 ## Stand
 
-Die Oberfläche ist deutsch und nutzt das AnWa-Soft-Design (das Aussehen von AnWa-Solar). Version 0.11.0 plant die Schalter-, Steckdosen- und Datenkombinationen und die weitere Ausstattung eines Hauses Geschoss für Geschoss und Raum für Raum, dazu den Verteiler mit FI-Schutzschaltern und Stromkreisen, prüft Mindestausstattung und Verteiler und erstellt die Materialliste und die Bestellliste je Lieferant. Installiert wird es mit einem MSI. Die Meilensteine stehen in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (englisch).
+Die Oberfläche ist deutsch und nutzt das AnWa-Soft-Design (das Aussehen von AnWa-Solar). Version 0.11.1 plant die Schalter-, Steckdosen- und Datenkombinationen und die weitere Ausstattung eines Hauses Geschoss für Geschoss und Raum für Raum, dazu den Verteiler mit FI-Schutzschaltern und Stromkreisen, prüft Mindestausstattung und Verteiler und erstellt die Materialliste und die Bestellliste je Lieferant. Installiert wird es mit einem MSI. Die Meilensteine stehen in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) (englisch).
 
 Das [Handbuch](docs/manual/manual.de.md) erklärt alle Funktionen Schritt für Schritt, auch [auf Englisch](docs/manual/manual.en.md); im Programm öffnet F1 das deutsche Handbuch.
 
