@@ -14,7 +14,7 @@ try {
     Set-Size 'Verteiler und Stromkreise'
     Save-Still 'board' 'Verteiler und Stromkreise'
     Invoke-Button 'Schaltpläne'
-    # This window keeps its own size of 1460 x 900: at 1440 x 900 its scroll bar comes and goes without end with this diagram.
+    # This window keeps its own size of 1460 x 900: up to version 0.11.0, at 1440 x 900 its scroll bar comes and goes without end with this diagram.
     [void](Find-Window 'Übersichtsschaltpläne')
     Select-Entry 'F1 Licht Erdgeschoss'
     Save-Still 'diagram' 'Übersichtsschaltpläne'

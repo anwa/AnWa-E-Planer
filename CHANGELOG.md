@@ -2,6 +2,10 @@
 
 All user-visible changes of AnWa-E-Planer.
 
+## Unreleased
+
+- Fixed: the window Übersichtsschaltpläne no longer keeps a processor core busy at certain window sizes, where its scroll bar came and went without end.
+
 ## v0.11.0 (2026-12-29)
 
 - New: manual in German and English (`docs/manual`). The button Handbuch in the title bar and F1 in every window, also in dialogs, open the German manual in the browser.
