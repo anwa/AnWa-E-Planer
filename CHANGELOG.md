@@ -2,7 +2,7 @@
 
 All user-visible changes of AnWa-E-Planer.
 
-## Unreleased
+## v0.11.1 (2026-12-30)
 
 - Fixed: the window Übersichtsschaltpläne no longer keeps a processor core busy at certain window sizes, where its scroll bar came and went without end.
 
